@@ -62,7 +62,7 @@ const LogItem: FunctionComponent<{
         <Pointer>
           <u>
             {head && head.length > 0
-              ? head.match(new RegExp(String.raw`[^\.]+$`))
+              ? new RegExp(String.raw`[^\.]+$`).exec(head)
               : null}
           </u>
         </Pointer>
@@ -170,7 +170,7 @@ export const LogicReasoning: FunctionComponent = () => {
             <Pointer>
               <Tag invert={headFilter === head}>
                 {head.length > 0
-                  ? head.match(new RegExp(String.raw`[^\.]+$`))
+                  ? new RegExp(String.raw`[^\.]+$`).exec(head)
                   : '""'}
               </Tag>
             </Pointer>

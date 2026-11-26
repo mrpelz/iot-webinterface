@@ -10,55 +10,58 @@ import './state/theme.js';
 import './state/translation.js';
 import './state/visibility.js';
 
-import { setup } from 'goober';
-import { createGlobalStyles as createGlobalStyle } from 'goober/global';
-import { prefix } from 'goober/prefixer';
-import { FunctionComponent, h, render as preactRender } from 'preact';
+import { List, Settings, Styles, Toolbar, Viewport } from '@mrpelz/uikit-ish';
+import { FunctionComponent, render as preactRender } from 'preact';
+import { useCallback } from 'preact/hooks';
 
-import { dimensions, strings } from './style.js';
-import { App } from './views/app.js';
+import { pkgName, pkgVersion } from './env.js';
+import { swProxy } from './sw.js';
 
-const GlobalStyles = createGlobalStyle`
-  *:not(input, select, button) {
-    box-sizing: border-box;
-    scrollbar-width: none;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-    -webkit-touch-callout: none;
-    user-select: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
-
-  :root,
-  body {
-    padding: 0;
-    margin: 0;
-  }
-
-  :root {
-    display: flow-root;
-
-    /* --safe-area-inset-top: 20px; */
-    color-scheme: ${strings.colorScheme};
-    font-family: ${strings.font};
-    font-size: ${dimensions.fontSize};
-    scroll-padding: ${dimensions.headerHeight} 0 0 0;
-    scroll-snap-type: block;
-  }
-` as unknown as FunctionComponent;
+// import { App } from './views/app.js';
 
 export const Root: FunctionComponent = () => (
   <>
-    <GlobalStyles />
-    <App />
+    <Styles />
+    <Settings.Provider>
+      <Viewport.Provider>
+        <Viewport.Content>
+          <Viewport.Padding edge="block-start" />
+          <List.Root>
+            <List.Section>
+              <List.Group>
+                <List.Item>
+                  <List.Content>
+                    <List.Title>
+                      {pkgName}@{pkgVersion}
+                    </List.Title>
+                  </List.Content>
+                </List.Item>
+              </List.Group>
+            </List.Section>
+          </List.Root>
+          <Viewport.Padding edge="block-end" />
+        </Viewport.Content>
+        <Viewport.BlockStart>
+          <Toolbar.Root placement="block-start">
+            <Toolbar.Title>Hello World!</Toolbar.Title>
+            <Toolbar.Trailing>
+              <Toolbar.Button
+                variant="glass-prominent"
+                onClick={useCallback(
+                  () => (swProxy ? swProxy.reload() : location.reload()),
+                  [],
+                )}
+              >
+                Reload
+              </Toolbar.Button>
+            </Toolbar.Trailing>
+          </Toolbar.Root>
+        </Viewport.BlockStart>
+      </Viewport.Provider>
+    </Settings.Provider>
   </>
 );
 
 export const render = (): void => {
-  setup(h, prefix);
-
   preactRender(<Root />, document.body);
 };
