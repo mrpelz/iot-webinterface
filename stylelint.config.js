@@ -11,6 +11,7 @@ export default {
       'stylelint.config.js',
     ),
   ],
+  ignoreFiles: 'dist/**/*',
   overrides: [
     {
       customSyntax: 'postcss-styled-syntax',

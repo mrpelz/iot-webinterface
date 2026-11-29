@@ -10,7 +10,18 @@ import './state/theme.js';
 import './state/translation.js';
 import './state/visibility.js';
 
-import { List, Settings, Styles, Toolbar, Viewport } from '@mrpelz/uikit-ish';
+import { sfRepeat } from '@bradleyhodges/sfsymbols/sfRepeat';
+import {
+  Button,
+  Header,
+  List,
+  Page,
+  Settings,
+  Styles,
+  Symbol,
+  Toolbar,
+  Viewport,
+} from '@mrpelz/uikit-ish';
 import { FunctionComponent, render as preactRender } from 'preact';
 import { useCallback } from 'preact/hooks';
 
@@ -25,38 +36,46 @@ export const Root: FunctionComponent = () => (
     <Settings.Provider>
       <Viewport.Provider>
         <Viewport.Content>
-          <Viewport.Padding edge="block-start" />
-          <List.Root>
-            <List.Section>
-              <List.Group>
-                <List.Item>
-                  <List.Content>
-                    <List.Title>
-                      {pkgName}@{pkgVersion}
-                    </List.Title>
-                  </List.Content>
-                </List.Item>
-              </List.Group>
-            </List.Section>
-          </List.Root>
-          <Viewport.Padding edge="block-end" />
+          <Header.Root>
+            <Viewport.BlockStart>
+              <Toolbar.Root placement="block-start">
+                <Toolbar.Title>Hello World!</Toolbar.Title>
+                <Toolbar.Trailing>
+                  <Toolbar.Button
+                    variant="glass-prominent"
+                    onClick={useCallback(
+                      () => (swProxy ? swProxy.reload() : location.reload()),
+                      [],
+                    )}
+                  >
+                    <Button.Icon>
+                      <Symbol icon={sfRepeat} />
+                    </Button.Icon>
+                    Reload
+                  </Toolbar.Button>
+                </Toolbar.Trailing>
+              </Toolbar.Root>
+            </Viewport.BlockStart>
+            <Page.Root>
+              <Viewport.Padding edge="block-start" />
+              <Header.LargeTitle>Hello World!</Header.LargeTitle>
+              <List.Root>
+                <List.Section>
+                  <List.Group>
+                    <List.Item>
+                      <List.Content>
+                        <List.Title>
+                          {pkgName}@{pkgVersion}
+                        </List.Title>
+                      </List.Content>
+                    </List.Item>
+                  </List.Group>
+                </List.Section>
+              </List.Root>
+              <Viewport.Padding edge="block-end" />
+            </Page.Root>
+          </Header.Root>
         </Viewport.Content>
-        <Viewport.BlockStart>
-          <Toolbar.Root placement="block-start">
-            <Toolbar.Title>Hello World!</Toolbar.Title>
-            <Toolbar.Trailing>
-              <Toolbar.Button
-                variant="glass-prominent"
-                onClick={useCallback(
-                  () => (swProxy ? swProxy.reload() : location.reload()),
-                  [],
-                )}
-              >
-                Reload
-              </Toolbar.Button>
-            </Toolbar.Trailing>
-          </Toolbar.Root>
-        </Viewport.BlockStart>
       </Viewport.Provider>
     </Settings.Provider>
   </>

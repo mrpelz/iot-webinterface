@@ -9,6 +9,7 @@
       "version": "2.43.5",
       "license": "UNLICENSED",
       "dependencies": {
+        "@bradleyhodges/sfsymbols": "8.1.3",
         "@iot/iot-monolith": "latest",
         "@mrpelz/misc-utils": "7.29.3",
         "@mrpelz/modifiable-date": "7.29.3",
@@ -1965,6 +1966,19 @@
       "integrity": "sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==",
       "dev": true,
       "license": "MIT"
+    },
+    "node_modules/@bradleyhodges/sfsymbols": {
+      "version": "8.1.3",
+      "resolved": "https://registry.npmjs.org/@bradleyhodges/sfsymbols/-/sfsymbols-8.1.3.tgz",
+      "integrity": "sha512-qX6Y0cfuRQkEZ2Bu+DKnpK8/Y7o1gIgv/wOSW5aoINabbQaSUrVTHedFVK4HxbapUmZgi87iXwgn3LhDbGJ91A==",
+      "dependencies": {
+        "@bradleyhodges/sfsymbols-types": "8.1.3"
+      }
+    },
+    "node_modules/@bradleyhodges/sfsymbols-types": {
+      "version": "8.1.3",
+      "resolved": "https://registry.npmjs.org/@bradleyhodges/sfsymbols-types/-/sfsymbols-types-8.1.3.tgz",
+      "integrity": "sha512-5sD1CeQklZviXDmQn6NQXeRaNetCwN1GFnCm/OBNkoqP4c6yEEeyuPmLtzyygxjnXPbEj8sqRtxDv1oIZzfhsQ=="
     },
     "node_modules/@cacheable/memory": {
       "version": "2.2.0",

@@ -1,3 +1,5 @@
+import './main.css';
+
 import { stripIndents } from 'proper-tags';
 
 import { Api } from './api.js';

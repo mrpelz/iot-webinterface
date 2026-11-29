@@ -1,16 +1,36 @@
 <!DOCTYPE html>
 <head>
-  <title>wurstsalat IoT</title>
-
   <meta charset="utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
+  <title>wurstsalat IoT</title>
+  <meta name="apple-mobile-web-app-title" content="wurstsalat IoT">
+
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>
+    (() => {
+      const agent = navigator.userAgent;
+
+      const isIos =
+        ['iPhone', 'iPad', 'iPod'].some((device) => agent.includes(device)) ||
+        (agent.includes('Macintosh') && navigator.maxTouchPoints > 1);
+
+        const version = Number(agent.split('Version/')[1]?.split('.')[0]);
+
+      if (isIos && version >= 27) {
+        document.documentElement.setAttribute('data-ios27', '');
+        document
+          .querySelector('meta[name=apple-mobile-web-app-status-bar-style]')
+          ?.setAttribute('content', 'default');
+      }
+    })();
+  </script>
+
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="wurstsalat IoT">
-  <link rel="manifest" href="/main.webmanifest" />
+
+  <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" sizes="196x196" href="/assets/favicon-196.png">
   <link rel="apple-touch-icon" href="/assets/apple-icon-180.png">
 
