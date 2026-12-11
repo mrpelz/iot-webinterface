@@ -18,11 +18,9 @@ export const pushSubscribeResult$ = readOnly(pushSubscribeResult$_);
 
 const wrapSw = (sw: ServiceWorker) => {
   swProxy = wrap({
-    addEventListener: (...args) =>
-      navigator.serviceWorker.addEventListener(...args),
+    addEventListener: (...args) => sw.addEventListener(...args),
     postMessage: (message, transfer) => sw.postMessage(message, transfer ?? []),
-    removeEventListener: (...args) =>
-      navigator.serviceWorker.removeEventListener(...args),
+    removeEventListener: (...args) => sw.removeEventListener(...args),
   });
 };
 

@@ -90,7 +90,7 @@ const configDownstream = {
       return middlewares;
     },
   },
-  devtool: webpackServe ? false : 'source-map',
+  devtool: 'source-map',
   optimization: {
     minimize: !webpackServe,
   },
