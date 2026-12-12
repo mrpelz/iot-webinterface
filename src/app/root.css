@@ -9,7 +9,3 @@ body {
     overscroll-behavior: none;
   }
 }
-
-.inset {
-  --uikit-safe-area-inset-top: calc(env(safe-area-inset-top, 0px) + 8px);
-}

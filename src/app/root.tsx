@@ -42,10 +42,6 @@ import { Dispatch, StateUpdater, useCallback, useState } from 'preact/hooks';
 import { pkgName, pkgVersion } from './env.js';
 import { swProxy } from './sw.js';
 
-const isStandalone = () =>
-  matchMedia('(display-mode: standalone)').matches ||
-  (navigator as { standalone?: boolean }).standalone === true;
-
 export const Sidebar_: FunctionComponent<{
   setIsSidebarOpen?: Dispatch<StateUpdater<boolean>>;
 }> = ({ setIsSidebarOpen }) => (
@@ -169,7 +165,6 @@ export const Sidebar_: FunctionComponent<{
 
 export const App: FunctionComponent = () => {
   const isCompact = useSizeClass() === 'compact';
-  const inset = isStandalone() ? undefined : 'inset';
 
   const drawerHandle = useCreateDrawerHandle();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -249,15 +244,14 @@ export const App: FunctionComponent = () => {
   return isCompact ? (
     <>
       <Drawer.Root handle={drawerHandle}>
+        <Drawer.SwipeArea />
         <Drawer.Popup
           floating
           aria-label="Sidebar"
-          className={inset}
           size={300}
         >
           <Sidebar_ />
         </Drawer.Popup>
-        <Drawer.SwipeArea />
       </Drawer.Root>
       {content}
     </>
@@ -267,13 +261,12 @@ export const App: FunctionComponent = () => {
         closeOnDrag
         floating
         aria-label="Sidebar"
-        className={inset}
         defaultSize={300}
         open={isSidebarOpen}
         onOpenChange={setIsSidebarOpen}
       >
-        <Sidebar_ setIsSidebarOpen={setIsSidebarOpen} />
         <Layout.SwipeArea />
+        <Sidebar_ setIsSidebarOpen={setIsSidebarOpen} />
       </Layout.Column>
       <Layout.Column clearFloating>{content}</Layout.Column>
     </Layout.Root>
@@ -288,7 +281,7 @@ export const Root: FunctionComponent = () => {
     <>
       <Styles />
       <Settings.Provider>
-        <Viewport.Provider>
+        <Viewport.Provider minSafeArea={{ top: 8 }}>
           <Viewport.Content>
             <App />
           </Viewport.Content>
