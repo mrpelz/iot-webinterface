@@ -7,6 +7,7 @@ import { serialized } from '../../api.js';
 import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { useCloseOnLeave } from '../../hooks/use-route.js';
 import {
+  nextSecond,
   nextSecondIncrement,
   useAbsoluteTimeLabel,
   useDateFromEpoch,
@@ -49,10 +50,10 @@ const RemainingItem: FunctionComponent<{
           <Progress.Root
             aria-label={getTranslationFallback('remainingTime').value}
             max={end - start}
-            value={remaining}
+            value={nextSecond(remaining)}
           >
             <Progress.Track>
-              <Progress.Indicator />
+              <Progress.Indicator className="smooth-progress" />
             </Progress.Track>
           </Progress.Root>
           <Typography

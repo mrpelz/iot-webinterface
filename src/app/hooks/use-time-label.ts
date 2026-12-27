@@ -58,6 +58,13 @@ export const msToNextDay = (increaseDays: number): number => {
   return next.getTime() - Date.now();
 };
 
+/**
+ * For bars of what is updated each second: where it is with the next update.
+ * They move there in the meantime (see `.smooth-progress`), so don't jump.
+ */
+export const nextSecond = (remaining: number): number =>
+  Math.max(0, remaining - epochs.second);
+
 export const nextSecondIncrement = (): number => msToNextSecond(1);
 export const nextMinuteIncrement = (): number => msToNextMinute(1);
 export const nextDayIncrement = (): number => msToNextDay(1);

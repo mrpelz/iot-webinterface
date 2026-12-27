@@ -4,6 +4,7 @@ import { FunctionComponent } from 'preact';
 
 import { useAutomation } from '../../hooks/use-automation.js';
 import { useOffTimer } from '../../hooks/use-off-timer.js';
+import { nextSecond } from '../../hooks/use-time-label.js';
 import { TAutomatedInputLogic, TOffTimer } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
 import { CardItem } from './item.js';
@@ -23,9 +24,9 @@ const State: FunctionComponent<{
     <Card.Progress
       getAriaValueText={() => label}
       max={duration}
-      value={Math.min(remaining, duration)}
+      value={nextSecond(Math.min(remaining, duration))}
     >
-      <Card.ProgressBar>
+      <Card.ProgressBar className="smooth-progress">
         <Card.ProgressLabel>{getLabel(state)}</Card.ProgressLabel>
         <Card.ProgressDetail>{label}</Card.ProgressDetail>
       </Card.ProgressBar>
