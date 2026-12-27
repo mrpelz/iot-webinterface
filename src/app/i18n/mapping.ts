@@ -51,6 +51,7 @@ export const measuredNumberFormats: Record<string, Intl.NumberFormatOptions> = {
     ...defaultNumberFormat,
     maximumFractionDigits: 0,
     minimumFractionDigits: 0,
+    useGrouping: false,
   },
   relativeHumidity: defaultNumberFormat,
   temperature: defaultNumberFormat,

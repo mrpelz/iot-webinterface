@@ -1,4 +1,4 @@
-import { computed, ReadonlySignal, signal } from '@preact/signals';
+import { computed, effect, ReadonlySignal, signal } from '@preact/signals';
 
 import {
   I18nTranslation,
@@ -42,6 +42,11 @@ export const i18n$ = computed(() => {
     translationLanguage,
     translationLocale,
   };
+});
+
+// e.g. for hyphens where a word doesn’t fit
+effect(() => {
+  document.documentElement.lang = i18n$.value.translationLanguage;
 });
 
 export const getTranslation = (
@@ -105,3 +110,7 @@ export const getCapitalization = (
       input: isSignal(input$) ? input$ : signal(input$),
     },
   )();
+
+/** A label where only plain text can be used. */
+export const getLabel = (i18nKey: string): string =>
+  getCapitalization(getTranslationFallback(i18nKey)).value ?? i18nKey;
