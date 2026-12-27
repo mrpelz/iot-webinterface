@@ -1,0 +1,10 @@
+/* fades from the page's own background to the picture behind it */
+.screen-page {
+  transition: background-color 500ms;
+}
+
+.screen-page[data-has-picture] {
+  --uikit-list-container-background: transparent;
+
+  background-color: transparent;
+}

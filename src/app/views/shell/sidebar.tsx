@@ -1,0 +1,250 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
+import { sfDoorLeftHandOpen } from '@bradleyhodges/sfsymbols/sfDoorLeftHandOpen';
+import { sfGearshape } from '@bradleyhodges/sfsymbols/sfGearshape';
+import { sfInsetFilledLeadinghalfArrowLeadingRectangle } from '@bradleyhodges/sfsymbols/sfInsetFilledLeadinghalfArrowLeadingRectangle';
+import { sfLightbulbFill } from '@bradleyhodges/sfsymbols/sfLightbulbFill';
+import { sfWindowVerticalOpen } from '@bradleyhodges/sfsymbols/sfWindowVerticalOpen';
+import {
+  excludePattern,
+  Level,
+  levelObjectMatch,
+} from '@iot/iot-monolith/tree';
+import {
+  Button,
+  Header,
+  List,
+  Page,
+  Sidebar as SidebarComponent,
+  Stack,
+  Symbol,
+  useSizeClass,
+  Viewport,
+} from '@mrpelz/uikit-ish';
+import { ComponentChildren, FunctionComponent } from 'preact';
+import { useMemo } from 'preact/hooks';
+
+import { LevelObject, serialized, sortBy } from '../../api.js';
+import { useTypedEmitter } from '../../hooks/use-api.js';
+import { roomSorting } from '../../i18n/mapping.js';
+import { api } from '../../main.js';
+import { setMenuVisible, setSidebarOpen } from '../../state/menu.js';
+import {
+  floors$,
+  staticPagesBottom,
+  staticPagesTop,
+} from '../../state/navigation.js';
+import { goRoot, rootPath$, setRootPath } from '../../state/path.js';
+import { getTranslationFallback } from '../../state/translation.js';
+import { Translation } from '../translation.js';
+import { getPageIcon } from './icons.js';
+
+const SETTINGS_PAGE = 'settings';
+
+const openPage = (page: string) => {
+  if (rootPath$.value === page) {
+    goRoot();
+  } else {
+    setRootPath(page);
+  }
+
+  setMenuVisible(false);
+};
+
+// @ts-ignore
+const AllLightState: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
+  room,
+}) => {
+  const { main: allLights } = 'allLights' in room ? room.allLights : {};
+  const { value: isOn } = useTypedEmitter(serialized(allLights));
+
+  return isOn ? (
+    <Symbol
+      icon={sfLightbulbFill}
+      style={{ color: 'var(--color-ui-system-yellow)' }}
+    />
+  ) : null;
+};
+
+const AllWindowsState: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
+  room,
+}) => {
+  const allWindows = 'allWindows' in room ? room.allWindows.main : undefined;
+  const { value: isOpen } = useTypedEmitter(serialized(allWindows));
+
+  return isOpen ? (
+    <Symbol
+      icon={sfWindowVerticalOpen}
+      style={{ color: 'var(--color-ui-system-red)' }}
+    />
+  ) : null;
+};
+
+const DoorState: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
+  room,
+}) => {
+  // @ts-ignore
+  const door = 'door' in room ? room.door.open.main : undefined;
+  const { value: isOpen } = useTypedEmitter(serialized(door));
+
+  return isOpen ? <Symbol icon={sfDoorLeftHandOpen} /> : null;
+};
+
+const PageItem: FunctionComponent<{
+  page: string;
+  state?: ComponentChildren;
+}> = ({ page, state }) => {
+  const isActive = rootPath$.value === page;
+
+  return (
+    <List.Item selected={isActive}>
+      <List.Leading>
+        <List.Image variant="symbol">
+          <Symbol icon={getPageIcon(page)} />
+        </List.Image>
+      </List.Leading>
+      <List.Content>
+        <List.Title
+          render={
+            <button
+              aria-current={isActive ? 'page' : undefined}
+              type="button"
+              onClick={() => openPage(page)}
+            />
+          }
+        >
+          <Translation
+            capitalize
+            i18nKey={page}
+          />
+        </List.Title>
+      </List.Content>
+      {state ? <List.Trailing>{state}</List.Trailing> : null}
+    </List.Item>
+  );
+};
+
+const Floor: FunctionComponent<{
+  // @ts-ignore
+  floor: LevelObject[Level.FLOOR];
+}> = ({ floor }) => {
+  const rooms = useMemo(
+    () =>
+      sortBy(
+        api.match(levelObjectMatch[Level.ROOM], excludePattern, floor),
+        '$',
+        roomSorting,
+      ).all,
+    [floor],
+  );
+
+  return (
+    <List.Section>
+      <List.Header prominence="nested">
+        <List.Title>
+          <Translation
+            capitalize
+            i18nKey={floor.$}
+          />
+        </List.Title>
+      </List.Header>
+      <List.Group>
+        {rooms.map((room) => (
+          <PageItem
+            key={room.$}
+            page={room.$}
+            state={
+              <Stack
+                axis="horizontal"
+                spacing="small"
+              >
+                <AllWindowsState room={room} />
+                <DoorState room={room} />
+                <AllLightState room={room} />
+              </Stack>
+            }
+          />
+        ))}
+      </List.Group>
+    </List.Section>
+  );
+};
+
+export const Sidebar: FunctionComponent = () => {
+  const isCompact = useSizeClass() === 'compact';
+
+  return (
+    <SidebarComponent.Root aria-label={getTranslationFallback('menu').value}>
+      <Header.Root>
+        {isCompact ? null : (
+          <Viewport.BlockStart>
+            <SidebarComponent.Toolbar>
+              <Button.Root
+                aria-label={getTranslationFallback('menu').value}
+                tint="var(--uikit-glass-content)"
+                onClick={() => setSidebarOpen(false)}
+              >
+                <Button.Icon>
+                  <Symbol
+                    icon={sfInsetFilledLeadinghalfArrowLeadingRectangle}
+                  />
+                </Button.Icon>
+              </Button.Root>
+            </SidebarComponent.Toolbar>
+          </Viewport.BlockStart>
+        )}
+        <Page.Root>
+          <Viewport.Padding edge="block-start" />
+          <List.Root listStyle="sidebar">
+            <List.Section>
+              <List.Group>
+                {staticPagesTop.map((page) => (
+                  <PageItem
+                    key={page}
+                    page={page}
+                  />
+                ))}
+              </List.Group>
+            </List.Section>
+            {floors$.value?.map((floor) => (
+              <Floor
+                key={floor.$}
+                floor={floor}
+              />
+            ))}
+            <List.Section>
+              <List.Group>
+                {staticPagesBottom
+                  .filter((page) => page !== SETTINGS_PAGE)
+                  .map((page) => (
+                    <PageItem
+                      key={page}
+                      page={page}
+                    />
+                  ))}
+              </List.Group>
+            </List.Section>
+          </List.Root>
+          <Viewport.Padding edge="block-end" />
+        </Page.Root>
+      </Header.Root>
+      <Viewport.BlockEnd>
+        <SidebarComponent.Toolbar>
+          <Button.Root
+            aria-label={getTranslationFallback(SETTINGS_PAGE).value}
+            shape="circle"
+            tint={
+              rootPath$.value === SETTINGS_PAGE
+                ? undefined
+                : 'var(--uikit-glass-content)'
+            }
+            onClick={() => openPage(SETTINGS_PAGE)}
+          >
+            <Button.Icon>
+              <Symbol icon={sfGearshape} />
+            </Button.Icon>
+          </Button.Root>
+        </SidebarComponent.Toolbar>
+      </Viewport.BlockEnd>
+    </SidebarComponent.Root>
+  );
+};

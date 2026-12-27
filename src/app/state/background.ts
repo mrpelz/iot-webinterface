@@ -19,6 +19,14 @@ const backgroundOverride$ = signal<string | NoBackground | undefined>(
   undefined,
 );
 
+export const getBackground = (identifier: string): string => {
+  const baseName = encodeURIComponent(
+    identifier.replaceAll(camelCase, (letter) => `-${letter.toLowerCase()}`),
+  );
+
+  return [BACKGROUND_PATH, baseName, BACKGROUND_EXTENSION].join('');
+};
+
 export const background$ = computed(() => {
   if (!initialDelay$.value || backgroundOverride$.value === noBackground) {
     return undefined;
@@ -27,11 +35,7 @@ export const background$ = computed(() => {
   const identifier = backgroundOverride$.value ?? background$_.value;
   if (!identifier) return undefined;
 
-  const baseName = encodeURIComponent(
-    identifier.replaceAll(camelCase, (letter) => `-${letter.toLowerCase()}`),
-  );
-
-  return [BACKGROUND_PATH, baseName, BACKGROUND_EXTENSION].join('');
+  return getBackground(identifier);
 });
 
 export const setBackground = (background?: string): void => {

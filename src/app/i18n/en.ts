@@ -7,6 +7,7 @@ const s = {
   area: 'area',
   astronomic: 'astronomic',
   auto: 'auto',
+  back: 'back',
   bath: 'bath',
   bed: 'bed',
   blue: 'blue',
