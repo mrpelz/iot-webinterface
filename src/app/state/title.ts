@@ -29,7 +29,11 @@ export const getObjectName = (object: AnyObject): string => {
     return String($path.at(-2));
   }
 
-  const name = shortenedPath($path).value?.join(' ') ?? String($path.at(-1));
+  // what a device can do, but isn't used by a room, is named after the device
+  const name =
+    shortenedPath($path)
+      .value?.filter((segment) => segment !== 'devices')
+      .join(' ') ?? String($path.at(-1));
 
   return getCapitalization(getTranslationFallback(name)).value ?? name;
 };

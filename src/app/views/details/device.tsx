@@ -32,7 +32,7 @@ import {
   TDevice,
   useLink,
 } from './connection.js';
-import { hasDetails } from './has-details.js';
+import { FunctionItem } from './function-item.js';
 
 type Hello = Exclude<
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -165,30 +165,15 @@ const FunctionsSection: FunctionComponent<{ device: TDevice }> = ({
       </List.Header>
       <List.Group>
         {functions.map(([key, object]) => (
-          <List.Item key={key}>
-            <List.Content>
-              <List.Title
-                render={
-                  hasDetails(object) ? (
-                    <button
-                      type="button"
-                      onClick={() => pushRoute(object.$id)}
-                    />
-                  ) : undefined
-                }
-              >
-                {object.$path
-                  ? getObjectName(object)
-                  : camelCaseToWords(key).join(' ')}
-              </List.Title>
-            </List.Content>
-            <List.Trailing>
-              <List.Detail>
-                <Translation i18nKey={object.$ ?? key} />
-              </List.Detail>
-              {hasDetails(object) ? <List.DrillIn /> : null}
-            </List.Trailing>
-          </List.Item>
+          <FunctionItem
+            key={key}
+            object={object}
+            name={
+              object.$path
+                ? getObjectName(object)
+                : camelCaseToWords(key).join(' ')
+            }
+          />
         ))}
       </List.Group>
     </List.Section>
