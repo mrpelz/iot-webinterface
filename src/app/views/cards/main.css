@@ -3,6 +3,22 @@
   margin-inline: 16px;
 }
 
+.cards-actions {
+  display: flex;
+  justify-content: center;
+  margin-block-end: 24px;
+}
+
+/* Among the cards, but not one of them: the picture shines through. */
+.cards .cards-hidden {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-ui-system-background) 60%, transparent);
+  color: var(--color-ui-label);
+  gap: 6px;
+}
+
 .uikit-list-root + .cards {
   margin-block-start: 24px;
 }

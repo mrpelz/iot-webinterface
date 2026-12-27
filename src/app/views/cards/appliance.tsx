@@ -1,6 +1,6 @@
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
 import { epochs } from '@mrpelz/modifiable-date';
-import { Card, ControlCards, Grid } from '@mrpelz/uikit-ish';
+import { Card, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { serialized } from '../../api.js';
@@ -13,6 +13,7 @@ import {
 import { warningIcons } from '../../icons.js';
 import { TAppliance } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
+import { CardItem } from './item.js';
 import { PageButton, WarningButton } from './page-button.js';
 import { getCardProps } from './props.js';
 
@@ -59,9 +60,10 @@ export const ApplianceCard: FunctionComponent<{
   const props = getCardProps(appliance);
 
   return (
-    <Grid.Item
-      size={isRunning ? '3x1' : '1x1'}
-      supportedSizes={['1x1', '3x1']}
+    <CardItem
+      object={appliance}
+      // its stages need the width
+      supportedSizes={isRunning ? ['3x1'] : ['1x1']}
     >
       <ControlCards.Stages
         {...props}
@@ -95,6 +97,6 @@ export const ApplianceCard: FunctionComponent<{
         ) : null}
         <PageButton object={appliance} />
       </ControlCards.Stages>
-    </Grid.Item>
+    </CardItem>
   );
 };

@@ -1,11 +1,12 @@
 import { sfArrowClockwise } from '@bradleyhodges/sfsymbols/sfArrowClockwise';
-import { Card, cardSizes, ControlCards, Grid } from '@mrpelz/uikit-ish';
+import { Card, cardSizes, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { useAutomation } from '../../hooks/use-automation.js';
 import { useOffTimer } from '../../hooks/use-off-timer.js';
 import { TAutomatedInputLogic, TOffTimer } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
+import { CardItem } from './item.js';
 import { PageButton } from './page-button.js';
 import { getCardProps } from './props.js';
 
@@ -41,8 +42,9 @@ export const OffTimerCard: FunctionComponent<{
   const { cancel, flip, isEnabled, restart, running } = useOffTimer(timer);
 
   return (
-    <Grid.Item
+    <CardItem
       defaultSize="2x1"
+      object={timer}
       supportedSizes={cardSizes.progressDisplay}
     >
       <ControlCards.Progress
@@ -64,7 +66,7 @@ export const OffTimerCard: FunctionComponent<{
         ) : null}
         <PageButton object={timer} />
       </ControlCards.Progress>
-    </Grid.Item>
+    </CardItem>
   );
 };
 
@@ -81,8 +83,9 @@ export const AutomationCard: FunctionComponent<{
     useAutomation(automation);
 
   return (
-    <Grid.Item
+    <CardItem
       defaultSize="2x1"
+      object={automation}
       supportedSizes={cardSizes.progressDisplay}
     >
       <ControlCards.Progress
@@ -96,6 +99,6 @@ export const AutomationCard: FunctionComponent<{
         />
         <PageButton object={automation} />
       </ControlCards.Progress>
-    </Grid.Item>
+    </CardItem>
   );
 };

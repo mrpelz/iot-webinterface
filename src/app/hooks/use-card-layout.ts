@@ -1,0 +1,95 @@
+import { Grid, GridReorderHandle, GridSize } from '@mrpelz/uikit-ish';
+import { createContext } from 'preact';
+import { Dispatch, StateUpdater, useContext } from 'preact/hooks';
+
+import { useLocalStorage } from './use-local-storage.js';
+import { RouteContext } from './use-route.js';
+
+/** What was changed about the cards of a section, by the `$id`s of objects. */
+type SectionLayout = {
+  hidden?: string[];
+  order?: readonly string[];
+  sizes?: Record<string, GridSize>;
+};
+
+type PageLayout = Record<string, SectionLayout | undefined>;
+
+type PageLayoutState = readonly [
+  layout: PageLayout | undefined,
+  setLayout: Dispatch<StateUpdater<PageLayout | undefined>>,
+];
+
+type EditingState = readonly [
+  isEditing: boolean,
+  setEditing: (isEditing: boolean) => void,
+];
+
+/** Whether the cards of a page are being edited. */
+export const EditingContext = createContext<EditingState>([
+  false,
+  () => undefined,
+]);
+
+export const PageLayoutContext = createContext<PageLayoutState>([
+  undefined,
+  () => undefined,
+]);
+
+/** The layout of the page it's used on, kept on this device. */
+export const usePageLayout = (): PageLayoutState => {
+  const { route } = useContext(RouteContext);
+
+  return useLocalStorage<PageLayout>(`${route}-cards`);
+};
+
+export type CardLayout = {
+  handle: GridReorderHandle;
+  hide: (id: string) => void;
+  resize: (id: string, size: GridSize) => void;
+  sizes: NonNullable<SectionLayout['sizes']>;
+};
+
+/** Undefined for a card which is not in a section. */
+export const CardLayoutContext = createContext<CardLayout | undefined>(
+  undefined,
+);
+
+/** Puts the cards of a section in order, those not known yet are the last. */
+export const useSectionLayout = (
+  section: string,
+  ids: readonly string[],
+): CardLayout & {
+  hidden: string[];
+  isChanged: boolean;
+  show: (id: string) => void;
+  shown: string[];
+} => {
+  const [pageLayout, setPageLayout] = useContext(PageLayoutContext);
+
+  const layout = pageLayout?.[section];
+  const { hidden = [], order = [], sizes = {} } = layout ?? {};
+
+  const change = (changes: SectionLayout) =>
+    setPageLayout((previous) => ({
+      ...previous,
+      [section]: { ...previous?.[section], ...changes },
+    }));
+
+  const ordered = [...new Set([...order, ...ids])].filter((id) =>
+    ids.includes(id),
+  );
+
+  return {
+    handle: Grid.useCreateReorderHandle({
+      onReorder: (reordering) =>
+        change({ order: Grid.reorder(ordered, reordering, (id) => id) }),
+    }),
+    hidden: ordered.filter((id) => hidden.includes(id)),
+    hide: (id) => change({ hidden: [...hidden, id] }),
+    isChanged: Boolean(layout),
+    resize: (id, size) => change({ sizes: { ...sizes, [id]: size } }),
+    show: (id) => change({ hidden: hidden.filter((other) => other !== id) }),
+    shown: ordered.filter((id) => !hidden.includes(id)),
+    sizes,
+  };
+};

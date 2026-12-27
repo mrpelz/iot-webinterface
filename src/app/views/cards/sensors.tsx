@@ -1,9 +1,10 @@
-import { cardSizes, ControlCards, Grid } from '@mrpelz/uikit-ish';
+import { cardSizes, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { useBinarySensor, useMeasurement } from '../../hooks/use-sensor.js';
 import { warningIcons } from '../../icons.js';
 import { TBinarySensor, TNumericSensor, TOpenSensor } from '../../objects.js';
+import { CardItem } from './item.js';
 import { PageButton, WarningButton } from './page-button.js';
 import { getCardProps } from './props.js';
 
@@ -15,7 +16,10 @@ export const BinarySensorCard: FunctionComponent<{
   const { isOn, isTampered, states } = useBinarySensor(sensor);
 
   return (
-    <Grid.Item supportedSizes={cardSizes.binaryDisplay}>
+    <CardItem
+      object={sensor}
+      supportedSizes={cardSizes.binaryDisplay}
+    >
       <ControlCards.State
         {...getCardProps(sensor)}
         active={isOn}
@@ -34,7 +38,7 @@ export const BinarySensorCard: FunctionComponent<{
           />
         )}
       </ControlCards.State>
-    </Grid.Item>
+    </CardItem>
   );
 };
 
@@ -46,7 +50,10 @@ export const NumericSensorCard: FunctionComponent<{
   const { isOutdated, label } = useMeasurement(sensor, sensor.$);
 
   return (
-    <Grid.Item supportedSizes={cardSizes.numericalDisplay}>
+    <CardItem
+      object={sensor}
+      supportedSizes={cardSizes.numericalDisplay}
+    >
       <ControlCards.Value
         {...getCardProps(sensor)}
         data-outdated={isOutdated ? '' : undefined}
@@ -65,6 +72,6 @@ export const NumericSensorCard: FunctionComponent<{
           />
         )}
       </ControlCards.Value>
-    </Grid.Item>
+    </CardItem>
   );
 };

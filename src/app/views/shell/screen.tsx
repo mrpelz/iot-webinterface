@@ -1,6 +1,7 @@
 import './screen.css';
 
 import { sfArrowUturnBackward } from '@bradleyhodges/sfsymbols/sfArrowUturnBackward';
+import { sfCheckmark } from '@bradleyhodges/sfsymbols/sfCheckmark';
 import { sfChevronBackward } from '@bradleyhodges/sfsymbols/sfChevronBackward';
 import { sfInsetFilledLeadingthirdRectangle } from '@bradleyhodges/sfsymbols/sfInsetFilledLeadingthirdRectangle';
 import { sfListBullet } from '@bradleyhodges/sfsymbols/sfListBullet';
@@ -20,6 +21,7 @@ import {
 import { ComponentChildren, FunctionComponent } from 'preact';
 import { useContext, useRef, useState } from 'preact/hooks';
 
+import { EditingContext } from '../../hooks/use-card-layout.js';
 import { RouteContext } from '../../hooks/use-route.js';
 import { api } from '../../main.js';
 import {
@@ -86,6 +88,19 @@ const MapButton: FunctionComponent = () => {
   );
 };
 
+const DoneButton: FunctionComponent<{ onDone: () => void }> = ({ onDone }) => (
+  <Toolbar.Button
+    prominent
+    aria-label={getTranslationFallback('done').value}
+    shape="circle"
+    onClick={onDone}
+  >
+    <Button.Icon>
+      <Symbol icon={sfCheckmark} />
+    </Button.Icon>
+  </Toolbar.Button>
+);
+
 const Picture: FunctionComponent<{
   isShown: boolean;
   onLoad: () => void;
@@ -118,6 +133,10 @@ export const Screen: FunctionComponent<{
   // not every page has a picture, so only show it after it could be loaded
   const [hasPicture, setHasPicture] = useState(false);
 
+  // starts below the cards of a page, but has to be at hand to be ended
+  const editing = useState(false);
+  const [isEditing, setEditing] = editing;
+
   return (
     <Header.Root>
       {picture ? (
@@ -149,7 +168,13 @@ export const Screen: FunctionComponent<{
               display={isOnline ? 'finish-and-hide' : 'animate'}
               size="small"
             />
-            {isRoot ? <MapButton /> : <MenuButton />}
+            {(() => {
+              if (isEditing) {
+                return <DoneButton onDone={() => setEditing(false)} />;
+              }
+
+              return isRoot ? <MapButton /> : <MenuButton />;
+            })()}
           </Toolbar.Trailing>
         </Toolbar.Root>
       </Viewport.BlockStart>
@@ -162,7 +187,9 @@ export const Screen: FunctionComponent<{
         <Header.LargeTitle>
           <Readable>{title}</Readable>
         </Header.LargeTitle>
-        {children}
+        <EditingContext.Provider value={editing}>
+          {children}
+        </EditingContext.Provider>
         <Viewport.Padding edge="block-end" />
       </Page.Root>
     </Header.Root>

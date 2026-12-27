@@ -1,4 +1,4 @@
-import { Card, cardSizes, ControlCards, Grid } from '@mrpelz/uikit-ish';
+import { Card, cardSizes, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 
@@ -7,6 +7,7 @@ import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { useDraft } from '../../hooks/use-draft.js';
 import { TBuzzer, TRGBLight } from '../../objects.js';
 import { getLabel, i18n$ } from '../../state/translation.js';
+import { CardItem } from './item.js';
 import { PageButton } from './page-button.js';
 import { getCardProps } from './props.js';
 
@@ -55,8 +56,9 @@ export const RGBCard: FunctionComponent<{ light: TRGBLight }> = ({ light }) => {
   const lastOnRef = useLastOn(color, isOn, WHITE);
 
   return (
-    <Grid.Item
+    <CardItem
       defaultSize="3x2"
+      object={light}
       supportedSizes={['2x2', '3x2']}
     >
       <ControlCards.Light
@@ -87,7 +89,7 @@ export const RGBCard: FunctionComponent<{ light: TRGBLight }> = ({ light }) => {
         </Card.Channels>
         <PageButton object={light} />
       </ControlCards.Light>
-    </Grid.Item>
+    </CardItem>
   );
 };
 
@@ -104,8 +106,9 @@ export const BuzzerCard: FunctionComponent<{ buzzer: TBuzzer }> = ({
   const lastOnRef = useLastOn(frequency, isOn, DEFAULT_FREQUENCY);
 
   return (
-    <Grid.Item
+    <CardItem
       defaultSize="2x1"
+      object={buzzer}
       supportedSizes={cardSizes.numericalControl}
     >
       <ControlCards.Slider
@@ -121,6 +124,6 @@ export const BuzzerCard: FunctionComponent<{ buzzer: TBuzzer }> = ({
       >
         <PageButton object={buzzer} />
       </ControlCards.Slider>
-    </Grid.Item>
+    </CardItem>
   );
 };

@@ -1,4 +1,4 @@
-import { cardSizes, ControlCards, Grid } from '@mrpelz/uikit-ish';
+import { cardSizes, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { serialized } from '../../api.js';
@@ -7,6 +7,7 @@ import { useOccupancy } from '../../hooks/use-occupancy.js';
 import { sunIcons } from '../../icons.js';
 import { TRoomTracking, TSun } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
+import { CardItem } from './item.js';
 import { PageButton } from './page-button.js';
 import { getCardProps } from './props.js';
 
@@ -16,7 +17,10 @@ export const OccupancyCard: FunctionComponent<{ tracking: TRoomTracking }> = ({
   const { isOccupied = false, states } = useOccupancy(tracking);
 
   return (
-    <Grid.Item supportedSizes={cardSizes.binaryDisplay}>
+    <CardItem
+      object={tracking}
+      supportedSizes={cardSizes.binaryDisplay}
+    >
       <ControlCards.State
         {...getCardProps(tracking)}
         active={isOccupied}
@@ -27,7 +31,7 @@ export const OccupancyCard: FunctionComponent<{ tracking: TRoomTracking }> = ({
           object={tracking}
         />
       </ControlCards.State>
-    </Grid.Item>
+    </CardItem>
   );
 };
 
@@ -54,8 +58,9 @@ export const SunCard: FunctionComponent<{ sun: TSun }> = ({ sun }) => {
   const isKnown = typeof elevation === 'number';
 
   return (
-    <Grid.Item
+    <CardItem
       defaultSize="2x1"
+      object={sun}
       supportedSizes={cardSizes.numericalDisplay}
     >
       <ControlCards.Value
@@ -63,6 +68,6 @@ export const SunCard: FunctionComponent<{ sun: TSun }> = ({ sun }) => {
         icon={sunIcons[phase]}
         value={isKnown ? `${getLabel(phase)} · ${Math.round(elevation)}°` : '—'}
       />
-    </Grid.Item>
+    </CardItem>
   );
 };

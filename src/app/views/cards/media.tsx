@@ -1,5 +1,5 @@
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
-import { cardSizes, ControlCards, Grid } from '@mrpelz/uikit-ish';
+import { cardSizes, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { serialized } from '../../api.js';
@@ -7,6 +7,7 @@ import { useActuator } from '../../hooks/use-actuator.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { TMediaDevice } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
+import { CardItem } from './item.js';
 import { PageButton } from './page-button.js';
 import { getCardProps } from './props.js';
 
@@ -51,7 +52,10 @@ export const MediaCard: FunctionComponent<{
   })();
 
   return (
-    <Grid.Item supportedSizes={cardSizes.binaryControl}>
+    <CardItem
+      object={device}
+      supportedSizes={cardSizes.binaryControl}
+    >
       <ControlCards.Switch
         {...getCardProps(device)}
         checked={isOn}
@@ -60,6 +64,6 @@ export const MediaCard: FunctionComponent<{
       >
         <PageButton object={power} />
       </ControlCards.Switch>
-    </Grid.Item>
+    </CardItem>
   );
 };

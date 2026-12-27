@@ -1,4 +1,4 @@
-import { CardActions, cardSizes, ControlCards, Grid } from '@mrpelz/uikit-ish';
+import { CardActions, cardSizes, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useRef } from 'preact/hooks';
 
@@ -15,6 +15,7 @@ import {
   TTrigger,
 } from '../../objects.js';
 import { i18n$ } from '../../state/translation.js';
+import { CardItem } from './item.js';
 import { PageButton } from './page-button.js';
 import { getCardProps } from './props.js';
 
@@ -34,7 +35,10 @@ export const SwitchCard: FunctionComponent<{
   const { flip, isOn, states } = useActuator(actuator);
 
   return (
-    <Grid.Item supportedSizes={cardSizes.binaryControl}>
+    <CardItem
+      object={actuator}
+      supportedSizes={cardSizes.binaryControl}
+    >
       <ControlCards.Switch
         {...getCardProps(actuator)}
         checked={isOn}
@@ -44,7 +48,7 @@ export const SwitchCard: FunctionComponent<{
       >
         <PageButton object={actuator} />
       </ControlCards.Switch>
-    </Grid.Item>
+    </CardItem>
   );
 };
 
@@ -64,8 +68,9 @@ export const BrightnessCard: FunctionComponent<{
   );
 
   return (
-    <Grid.Item
+    <CardItem
       defaultSize="2x1"
+      object={actuator}
       supportedSizes={cardSizes.numericalControl}
     >
       <ControlCards.Slider
@@ -83,7 +88,7 @@ export const BrightnessCard: FunctionComponent<{
       >
         <PageButton object={actuator} />
       </ControlCards.Slider>
-    </Grid.Item>
+    </CardItem>
   );
 };
 
@@ -102,13 +107,16 @@ export const TriggerCard: FunctionComponent<{
   useOnChange(value, () => actionsRef.current?.flash());
 
   return (
-    <Grid.Item supportedSizes={cardSizes.binaryControl}>
+    <CardItem
+      object={trigger}
+      supportedSizes={cardSizes.binaryControl}
+    >
       <ControlCards.Button
         {...getCardProps(trigger)}
         actionsRef={actionsRef}
         status={lastSeen ?? '—'}
         onClick={() => setTrigger(null)}
       />
-    </Grid.Item>
+    </CardItem>
   );
 };

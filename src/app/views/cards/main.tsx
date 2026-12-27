@@ -1,10 +1,29 @@
 import './main.css';
 
-import { Grid, Typography } from '@mrpelz/uikit-ish';
+import { sfEye } from '@bradleyhodges/sfsymbols/sfEye';
+import {
+  Button,
+  Grid,
+  Menu,
+  Symbol,
+  Typography,
+  useSizeClass,
+} from '@mrpelz/uikit-ish';
 import { FunctionComponent, VNode } from 'preact';
+import { useContext } from 'preact/hooks';
 
 import { AnyObject, getId } from '../../api.js';
+import {
+  CardLayoutContext,
+  EditingContext,
+  PageLayoutContext,
+  usePageLayout,
+  useSectionLayout,
+} from '../../hooks/use-card-layout.js';
+import { getCardIcon } from '../../icons.js';
 import { isRoomTracking, TBuzzer, TRGBLight } from '../../objects.js';
+import { getObjectName } from '../../state/title.js';
+import { getLabel } from '../../state/translation.js';
 import { Readable } from '../readable.js';
 import { Translation } from '../translation.js';
 import { BrightnessCard, SwitchCard, TriggerCard } from './actuators.js';
@@ -163,14 +182,87 @@ const getCard = (object: AnyObject): VNode | null => {
   }
 };
 
-/** A grid of cards. Gaps left by wide ones are filled by those after them. */
-export const Cards: FunctionComponent = ({ children }) => (
-  <Grid.Root
-    dense
-    className="cards"
-  >
-    {children}
-  </Grid.Root>
+/**
+ * A grid of cards, which can be put in order, resized and hidden. Gaps left by
+ * wide ones are filled by those after them.
+ */
+export const Cards: FunctionComponent = ({ children }) => {
+  const [isEditing, setEditing] = useContext(EditingContext);
+  const pageLayout = usePageLayout();
+  const [layout, setLayout] = pageLayout;
+
+  return (
+    <PageLayoutContext.Provider value={pageLayout}>
+      <Grid.Root
+        dense
+        className="cards"
+        editing={isEditing}
+      >
+        {children}
+      </Grid.Root>
+      <div className="cards-actions">
+        {isEditing ? (
+          <Button.Root
+            context="adaptive"
+            disabled={!layout}
+            variant="glass"
+            onClick={() => setLayout(undefined)}
+          >
+            <Translation
+              capitalize
+              i18nKey="resetToDefault"
+            />
+          </Button.Root>
+        ) : (
+          <Button.Root
+            context="adaptive"
+            variant="glass"
+            onClick={() => setEditing(true)}
+          >
+            <Translation
+              capitalize
+              i18nKey="edit"
+            />
+          </Button.Root>
+        )}
+      </div>
+    </PageLayoutContext.Provider>
+  );
+};
+
+/** A place among the cards, which offers those that were hidden. */
+const HiddenCards: FunctionComponent<{
+  objects: object[];
+  show: (id: string) => void;
+}> = ({ objects, show }) => (
+  <Menu.Root size={useSizeClass()}>
+    <Grid.Spawn
+      aria-label={getLabel('showHidden')}
+      render={
+        <Menu.Trigger className="cards-hidden">
+          <Symbol icon={sfEye} />
+          {objects.length}
+        </Menu.Trigger>
+      }
+    />
+    <Menu.Portal>
+      <Menu.Positioner>
+        <Menu.Popup>
+          {objects.map((object) => (
+            <Menu.Item
+              key={getId(object)}
+              onClick={() => show(getId(object))}
+            >
+              <Menu.Icon>
+                <Symbol icon={getCardIcon(object).icon} />
+              </Menu.Icon>
+              <Menu.Label>{getObjectName(object)}</Menu.Label>
+            </Menu.Item>
+          ))}
+        </Menu.Popup>
+      </Menu.Positioner>
+    </Menu.Portal>
+  </Menu.Root>
 );
 
 /** The cards of some objects, what there is no card for is left out. */
@@ -178,14 +270,27 @@ export const CardSection: FunctionComponent<{
   i18nKey?: string;
   objects: object[];
 }> = ({ i18nKey, objects }) => {
-  const cards = objects
-    .map((object) => getCard(object as AnyObject))
-    .filter(Boolean);
+  const [isEditing] = useContext(EditingContext);
 
-  if (cards.length === 0) return null;
+  const cards = new Map(
+    objects.map((object) => [getId(object), getCard(object as AnyObject)]),
+  );
+  const withCard = objects.filter((object) => cards.get(getId(object)));
+
+  const layout = useSectionLayout(
+    i18nKey ?? 'main',
+    withCard.map((object) => getId(object)),
+  );
+  const { handle, hidden, isChanged, show, shown } = layout;
+
+  if (shown.length === 0 && !(isEditing && hidden.length > 0)) return null;
 
   return (
-    <Grid.Section>
+    <Grid.Section
+      // once it was edited, it stays as it looked then
+      dense={!isChanged}
+      reorderHandle={handle}
+    >
       {i18nKey ? (
         <Grid.Header>
           <Typography
@@ -201,7 +306,15 @@ export const CardSection: FunctionComponent<{
           </Typography>
         </Grid.Header>
       ) : null}
-      {cards}
+      <CardLayoutContext.Provider value={layout}>
+        {shown.map((id) => cards.get(id))}
+      </CardLayoutContext.Provider>
+      {isEditing && hidden.length > 0 ? (
+        <HiddenCards
+          objects={withCard.filter((object) => hidden.includes(getId(object)))}
+          show={show}
+        />
+      ) : null}
     </Grid.Section>
   );
 };
