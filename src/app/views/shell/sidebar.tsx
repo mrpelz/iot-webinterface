@@ -21,9 +21,16 @@ import { useMemo } from 'preact/hooks';
 
 import { LevelObject, serialized, sortBy } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
+import { useAppliance } from '../../hooks/use-appliance.js';
 import { roomSorting } from '../../i18n/mapping.js';
-import { getPageIcon, pageIcons, roomStateIcons } from '../../icons.js';
+import {
+  getCardIcon,
+  getPageIcon,
+  pageIcons,
+  roomStateIcons,
+} from '../../icons.js';
 import { api } from '../../main.js';
+import { TAppliance } from '../../objects.js';
 import { setMenuVisible, setSidebarOpen } from '../../state/menu.js';
 import {
   floors$,
@@ -31,7 +38,8 @@ import {
   staticPagesTop,
 } from '../../state/navigation.js';
 import { activeRoot$, openStack, resetStack } from '../../state/stacks.js';
-import { getTranslationFallback } from '../../state/translation.js';
+import { getObjectName } from '../../state/title.js';
+import { getLabel, getTranslationFallback } from '../../state/translation.js';
 import { Translation } from '../translation.js';
 
 const SETTINGS_PAGE = 'settings';
@@ -84,6 +92,40 @@ const DoorState: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
 
   return isOpen ? <Symbol icon={roomStateIcons.doorOpen} /> : null;
 };
+
+/** While a washer or dryer runs, and once it wants to be emptied. */
+const ApplianceState: FunctionComponent<{ appliance: TAppliance }> = ({
+  appliance,
+}) => {
+  const { isFinished, isRunning } = useAppliance(appliance);
+
+  if (!isRunning && !isFinished) return null;
+
+  return (
+    <Symbol
+      icon={getCardIcon(appliance).icon}
+      aria-label={[
+        getObjectName(appliance),
+        getLabel(isRunning ? 'running' : 'finished'),
+      ].join(', ')}
+      style={{
+        color: `var(--color-ui-system-${isRunning ? 'blue' : 'green'})`,
+      }}
+    />
+  );
+};
+
+const AppliancesState: FunctionComponent<{
+  room: LevelObject[Level.ROOM];
+}> = ({ room }) =>
+  (['washer', 'dryer'] as const).map((name) =>
+    name in room ? (
+      <ApplianceState
+        key={name}
+        appliance={room[name as keyof typeof room] as unknown as TAppliance}
+      />
+    ) : null,
+  );
 
 const PageItem: FunctionComponent<{
   page: string;
@@ -153,6 +195,7 @@ const Floor: FunctionComponent<{
                 axis="horizontal"
                 spacing="small"
               >
+                <AppliancesState room={room} />
                 <AllWindowsState room={room} />
                 <DoorState room={room} />
                 <AllLightState room={room} />

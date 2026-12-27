@@ -1,15 +1,10 @@
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
-import { epochs } from '@mrpelz/modifiable-date';
 import { Card, cardSizes, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { serialized } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { useAppliance } from '../../hooks/use-appliance.js';
-import {
-  nextMinuteIncrement,
-  useTimeIncrement,
-} from '../../hooks/use-time-label.js';
 import { warningIcons } from '../../icons.js';
 import { TAppliance } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
@@ -17,23 +12,14 @@ import { DetailsButton, WarningButton } from './details-button.js';
 import { CardItem } from './item.js';
 import { useCardProps } from './props.js';
 
-// how long it's worth telling that it's done, its page always tells when it was
-const FINISHED_TIME = 12 * epochs.hour;
-
 /** A washer or dryer: while it runs, a wide card with its stages. */
 export const ApplianceCard: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   appliance: TAppliance;
 }> = ({ appliance }) => {
-  const { isRunning, remainingMinutes, stage, stages, state } =
+  const { isFinished, isRunning, remainingMinutes, stage, stages, state } =
     useAppliance(appliance);
-
-  const { value: finished } = useTypedEmitter(
-    serialized(appliance.isFinished.lastSeen.main),
-  );
-  const now = useTimeIncrement(nextMinuteIncrement)?.getTime() ?? 0;
-  const isFinished = Boolean(finished && now - finished < FINISHED_TIME);
 
   // only the dryer has a filter
   const { isBottomFilterNeedsCleaning, isBottomFilterPresent } = ensureKeys(
@@ -53,7 +39,7 @@ export const ApplianceCard: FunctionComponent<{
       return `${remainingMinutes} min`;
     }
 
-    return getLabel(state === 'off' && isFinished ? 'finished' : state);
+    return getLabel(isFinished ? 'finished' : state);
   })();
 
   // there is no room for more than a title above the stages
