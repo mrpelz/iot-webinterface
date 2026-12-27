@@ -9,24 +9,26 @@ import {
   useTimeIncrement,
 } from './use-time-label.js';
 
-/** A timer: `running` is only set while it is, times are in milliseconds. */
+/** A timer, if there is one: `running` is only set while it is, times are in milliseconds. */
 export const useOffTimer = (
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
-  timer: TOffTimer,
+  timer?: TOffTimer,
 ): {
   cancel: () => void;
   flip: () => void;
   isEnabled: boolean;
+  restart: () => void;
   running?: { duration: number; label: string; remaining: number };
 } => {
-  const { value: isEnabled = false } = useTypedEmitter(serialized(timer.main));
-  const { value: isActive } = useTypedEmitter(serialized(timer.active.main));
-  const { value: start } = useTypedEmitter(serialized(timer.triggerTime.main));
-  const { value: end } = useTypedEmitter(serialized(timer.runoutTime.main));
+  const { value: isEnabled = false } = useTypedEmitter(serialized(timer?.main));
+  const { value: isActive } = useTypedEmitter(serialized(timer?.active.main));
+  const { value: start } = useTypedEmitter(serialized(timer?.triggerTime.main));
+  const { value: end } = useTypedEmitter(serialized(timer?.runoutTime.main));
 
-  const setCancel = useTypedCollector(serialized(timer.active.cancel.main));
-  const setFlip = useTypedCollector(serialized(timer.flip.main));
+  const setCancel = useTypedCollector(serialized(timer?.active.cancel.main));
+  const setRestart = useTypedCollector(serialized(timer?.active.reset.main));
+  const setFlip = useTypedCollector(serialized(timer?.flip.main));
 
   const isRunning = Boolean(isActive && start && end);
   const now = useTimeIncrement(isRunning ? nextSecondIncrement : undefined);
@@ -38,6 +40,7 @@ export const useOffTimer = (
     cancel: useCallback(() => setCancel(null), [setCancel]),
     flip: useCallback(() => setFlip(null), [setFlip]),
     isEnabled,
+    restart: useCallback(() => setRestart(null), [setRestart]),
     running:
       isRunning && start && end
         ? { duration: end - start, label, remaining }

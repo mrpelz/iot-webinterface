@@ -1,7 +1,9 @@
 const TYPES = [
   'automatedInputLogic',
+  'brightness',
   'door',
   'hmmdMotion',
+  'humidity',
   'input',
   'inputGrouping',
   'led',
@@ -10,7 +12,10 @@ const TYPES = [
   'offTimer',
   'output',
   'outputGrouping',
+  'pressure',
   'scene',
+  'temperature',
+  'tvoc',
   'window',
 ];
 

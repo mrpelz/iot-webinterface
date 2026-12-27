@@ -1,7 +1,7 @@
 import { Level } from '@iot/iot-monolith/tree';
 import { computed, effect } from '@preact/signals';
 
-import { AnyObject, getId, LevelObject, serialized } from '../api.js';
+import { getId } from '../api.js';
 import { api } from '../main.js';
 import { isPWA } from '../util/useragent.js';
 import {
@@ -19,12 +19,8 @@ const appName = (
   ) as HTMLMetaElement
 )?.content;
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-const getObjectPath = (object: AnyObject): PropertyKey[] =>
-  serialized(object as LevelObject[Level.PROPERTY]).$path ??
-  api.findPath(getId(object)) ??
-  [];
+const getObjectPath = (object: { $path?: PropertyKey[] }): PropertyKey[] =>
+  object.$path ?? api.findPath(getId(object)) ?? [];
 
 // where the devices of a room are, by their name
 const DEVICES = 'devices';
@@ -33,14 +29,10 @@ const DEVICES = 'devices';
  * Whether an object only has a technical name: devices, and what they can do as
  * long as no room uses it.
  */
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-export const isTechnical = (object: AnyObject): boolean =>
+export const isTechnical = (object: object): boolean =>
   getObjectPath(object).includes(DEVICES);
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-export const getObjectName = (object: AnyObject): string => {
+export const getObjectName = (object: object): string => {
   const path = getObjectPath(object).map(String);
 
   // `[…, device name, 'device']`
@@ -50,7 +42,10 @@ export const getObjectName = (object: AnyObject): string => {
 
   // e.g. `deskLeds.ledR`, nothing to be translated
   if (path.includes(DEVICES)) {
-    return path.slice(path.indexOf(DEVICES) + 1).join('.');
+    return path
+      .slice(path.indexOf(DEVICES) + 1)
+      .filter((segment) => segment !== 'device')
+      .join('.');
   }
 
   const name = shortenedPath(path).value?.join(' ') ?? '';

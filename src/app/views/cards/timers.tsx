@@ -1,3 +1,4 @@
+import { sfArrowClockwise } from '@bradleyhodges/sfsymbols/sfArrowClockwise';
 import { Card, cardSizes, ControlCards, Grid } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
@@ -37,7 +38,7 @@ export const OffTimerCard: FunctionComponent<{
   // @ts-ignore
   timer: TOffTimer;
 }> = ({ timer }) => {
-  const { cancel, flip, isEnabled, running } = useOffTimer(timer);
+  const { cancel, flip, isEnabled, restart, running } = useOffTimer(timer);
 
   return (
     <Grid.Item
@@ -53,6 +54,14 @@ export const OffTimerCard: FunctionComponent<{
           running={running}
           state={isEnabled ? 'on' : 'off'}
         />
+        {running ? (
+          <Card.CornerButton
+            aria-label={getLabel('restartTimer')}
+            corner="top-trailing"
+            icon={sfArrowClockwise}
+            onClick={restart}
+          />
+        ) : null}
         <PageButton object={timer} />
       </ControlCards.Progress>
     </Grid.Item>

@@ -1,11 +1,13 @@
-import { cardSizes, ControlCards, Grid } from '@mrpelz/uikit-ish';
+import { CardActions, cardSizes, ControlCards, Grid } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
+import { useRef } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
 import { getLightColor } from '../../colors.js';
 import { useActuator } from '../../hooks/use-actuator.js';
 import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { useDraft } from '../../hooks/use-draft.js';
+import { useOnChange } from '../../hooks/use-on-change.js';
 import { useDateFromEpoch, useTimeLabel } from '../../hooks/use-time-label.js';
 import {
   TBinaryActuator,
@@ -95,10 +97,15 @@ export const TriggerCard: FunctionComponent<{
   const { value } = useTypedEmitter(serialized(trigger.lastSeen.main));
   const lastSeen = useTimeLabel(useDateFromEpoch(value), undefined, NARROW);
 
+  // also lights up when triggered from elsewhere
+  const actionsRef = useRef<CardActions>(null);
+  useOnChange(value, () => actionsRef.current?.flash());
+
   return (
     <Grid.Item supportedSizes={cardSizes.binaryControl}>
       <ControlCards.Button
         {...getCardProps(trigger)}
+        actionsRef={actionsRef}
         status={lastSeen ?? '—'}
         onClick={() => setTrigger(null)}
       />

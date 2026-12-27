@@ -1,3 +1,4 @@
+import { ensureKeys } from '@mrpelz/misc-utils/oop';
 import { useMemo } from 'preact/hooks';
 
 import { serialized } from '../api.js';
@@ -9,59 +10,97 @@ import {
   i18n$,
 } from '../state/translation.js';
 import { useTypedEmitter } from './use-api.js';
+import { useDateFromEpoch, useElapsedLabel } from './use-time-label.js';
 
-/** What is either the one or the other: its state, and in words. */
+/**
+ * What is either the one or the other: its state, and in words. Doors and
+ * windows also tell since when they are open, motion sensors how far away.
+ */
 export const useBinarySensor = (
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   sensor: TBinarySensor | TOpenSensor,
-): { isOn: boolean; states: readonly [on: string, off: string] } => {
-  const { value } = useTypedEmitter(
-    serialized('open' in sensor ? sensor.open.main : sensor.main),
-  );
+): {
+  isOn: boolean;
+  isTampered: boolean;
+  states: readonly [on: string, off: string];
+} => {
+  const { open } = ensureKeys(sensor, 'open');
+  const { main = open?.main, topic } = ensureKeys(sensor, 'main', 'topic');
+  const { value } = useTypedEmitter(serialized(main));
 
-  const isUnknown = value === undefined || value === null;
-  const isOpenSensor = 'open' in sensor || sensor.topic === 'open';
+  const { value: isTampered = false } = useTypedEmitter(
+    serialized(open?.tamperSwitch.main),
+  );
+  const { value: lastChange } = useTypedEmitter(
+    serialized(open?.lastChange.main),
+  );
+  const since = useDateFromEpoch(lastChange);
+  const elapsed = useElapsedLabel(value ? since : undefined);
+
+  const { distance } = ensureKeys(sensor, 'distance');
+  const { value: distanceValue } = useTypedEmitter(serialized(distance?.main));
+
+  const states = ((): [string, string] => {
+    if (value === undefined || value === null) return ['—', '—'];
+
+    if (open || topic === 'open') {
+      return [
+        [getLabel('open'), elapsed ?? []].flat().join(' · '),
+        getLabel('closed'),
+      ];
+    }
+
+    return [
+      [getLabel('yes'), distanceValue || []].flat().join(' · '),
+      getLabel('no'),
+    ];
+  })();
 
   return {
     isOn: value ?? false,
-    states: useMemo(() => {
-      if (isUnknown) return ['—', '—'];
-
-      return isOpenSensor
-        ? [getLabel('open'), getLabel('closed')]
-        : [getLabel('yes'), getLabel('no')];
-    }, [isOpenSensor, isUnknown]),
+    isTampered: isTampered ?? false,
+    states,
   };
 };
 
-/** A measured value with its unit, e.g. “21.50 °C”. */
-export const useNumericSensor = (
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  sensor: TNumericSensor,
-): string => {
+type Measurement = Pick<TNumericSensor, 'main' | 'metricStaleness'>;
+
+/**
+ * A measured value with its unit, e.g. “21.50 °C”, and whether it is outdated:
+ * then the sensor hasn't told anything for a while.
+ */
+export const useMeasurement = (
+  { main, metricStaleness }: Measurement,
+  kind = '',
+): { isOutdated: boolean; label: string } => {
   const { translationLanguage, translationLocale } = i18n$.value;
-  const { value } = useTypedEmitter(serialized(sensor.main));
+  const { value } = useTypedEmitter(serialized(main));
+  const { value: isOutdated = false } = useTypedEmitter(
+    serialized(metricStaleness.main),
+  );
 
   const numberFormat = useMemo(
     () =>
       new Intl.NumberFormat(
         translationLocale || translationLanguage,
-        measuredNumberFormats[sensor.$] ?? defaultNumberFormat,
+        measuredNumberFormats[kind] ?? defaultNumberFormat,
       ),
-    [sensor.$, translationLanguage, translationLocale],
+    [kind, translationLanguage, translationLocale],
   );
 
-  if (value === undefined || value === null) return '—';
-
-  const { unit } = sensor.main;
+  if (value === undefined || value === null) {
+    return { isOutdated: false, label: '—' };
+  }
 
   // the unit stays on the same line
-  return [
-    numberFormat.format(value),
-    unit ? getTranslationFallback(unit).value : [],
-  ]
-    .flat()
-    .join(' ');
+  return {
+    isOutdated,
+    label: [
+      numberFormat.format(value),
+      main.unit ? getTranslationFallback(main.unit).value : [],
+    ]
+      .flat()
+      .join(' '),
+  };
 };

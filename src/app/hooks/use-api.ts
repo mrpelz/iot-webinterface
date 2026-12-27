@@ -10,7 +10,7 @@ import {
   InteractionType,
 } from '@iot/iot-monolith/tree-serialization';
 import { ReadonlySignal } from '@preact/signals';
-import { useCallback, useMemo } from 'preact/hooks';
+import { useCallback, useEffect, useMemo } from 'preact/hooks';
 
 import { TSystem } from '../../common/types.js';
 import { api } from '../main.js';
@@ -135,6 +135,30 @@ export const useTypedEmitter = <
     useCallback((...args) => api.typedEmitter$(...args), []),
     [usePromisify(object)],
   );
+};
+
+/** The values of several objects at once, e.g. of all members of a group. */
+export const useTypedEmitters = <
+  R extends string,
+  S extends InteractionReference<R, InteractionType.EMIT>,
+  T extends ValueType,
+>(
+  objects: { state: S; valueType: T }[],
+): (TValueType[T] | undefined)[] => {
+  const objects_ = useArray(objects);
+
+  const [signals, abort] = useMemo(() => {
+    const abort_ = new AbortController();
+
+    return [
+      objects_.map((object) => api.typedEmitter$(object, abort_)),
+      abort_,
+    ] as const;
+  }, [objects_]);
+
+  useEffect(() => () => abort.abort(), [abort]);
+
+  return signals.map(({ value }) => value);
 };
 
 export const useWebSocketCount = (): ReadonlySignal<number | undefined> =>

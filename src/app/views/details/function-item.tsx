@@ -6,7 +6,7 @@ import { AnyObject, getId, serialized } from '../../api.js';
 import { useActuator } from '../../hooks/use-actuator.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { useOffTimer } from '../../hooks/use-off-timer.js';
-import { useBinarySensor, useNumericSensor } from '../../hooks/use-sensor.js';
+import { useBinarySensor, useMeasurement } from '../../hooks/use-sensor.js';
 import { useDateFromEpoch, useTimeLabel } from '../../hooks/use-time-label.js';
 import {
   TActuator,
@@ -72,7 +72,9 @@ const NumericSensorState: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   sensor: TNumericSensor;
-}> = ({ sensor }) => <List.Detail>{useNumericSensor(sensor)}</List.Detail>;
+}> = ({ sensor }) => (
+  <List.Detail>{useMeasurement(sensor, sensor.$).label}</List.Detail>
+);
 
 const OffTimerState: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment

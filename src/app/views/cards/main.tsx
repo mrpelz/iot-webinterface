@@ -3,7 +3,7 @@ import './main.css';
 import { Grid, Typography } from '@mrpelz/uikit-ish';
 import { FunctionComponent, VNode } from 'preact';
 
-import { AnyObject, serialized } from '../../api.js';
+import { AnyObject, getId } from '../../api.js';
 import { Readable } from '../readable.js';
 import { Translation } from '../translation.js';
 import { BrightnessCard, SwitchCard, TriggerCard } from './actuators.js';
@@ -14,9 +14,9 @@ import { AutomationCard, OffTimerCard } from './timers.js';
 // @ts-ignore
 // eslint-disable-next-line complexity
 const getCard = (object: AnyObject): VNode | null => {
-  if (!('$' in object)) return null;
+  const key = getId(object);
 
-  const { $id: key } = serialized(object);
+  if (!('$' in object)) return null;
 
   switch (object.$) {
     case 'output':
@@ -113,11 +113,11 @@ export const Cards: FunctionComponent = ({ children }) => (
 /** The cards of some objects, what there is no card for is left out. */
 export const CardSection: FunctionComponent<{
   i18nKey?: string;
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  objects: AnyObject[];
+  objects: object[];
 }> = ({ i18nKey, objects }) => {
-  const cards = objects.map((object) => getCard(object)).filter(Boolean);
+  const cards = objects
+    .map((object) => getCard(object as AnyObject))
+    .filter(Boolean);
 
   if (cards.length === 0) return null;
 

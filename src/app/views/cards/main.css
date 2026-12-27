@@ -12,3 +12,12 @@
   -webkit-line-clamp: 1;
   line-clamp: 1;
 }
+
+/* An old value is still shown, but not as if it was measured just now. */
+.cards [data-outdated] .uikit-card-value {
+  opacity: 0.5;
+}
+
+.cards .card-warning {
+  color: var(--color-ui-system-orange);
+}

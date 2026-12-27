@@ -1,9 +1,10 @@
 import { cardSizes, ControlCards, Grid } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
-import { useBinarySensor, useNumericSensor } from '../../hooks/use-sensor.js';
+import { useBinarySensor, useMeasurement } from '../../hooks/use-sensor.js';
+import { warningIcons } from '../../icons.js';
 import { TBinarySensor, TNumericSensor, TOpenSensor } from '../../objects.js';
-import { PageButton } from './page-button.js';
+import { PageButton, WarningButton } from './page-button.js';
 import { getCardProps } from './props.js';
 
 export const BinarySensorCard: FunctionComponent<{
@@ -11,7 +12,7 @@ export const BinarySensorCard: FunctionComponent<{
   // @ts-ignore
   sensor: TBinarySensor | TOpenSensor;
 }> = ({ sensor }) => {
-  const { isOn, states } = useBinarySensor(sensor);
+  const { isOn, isTampered, states } = useBinarySensor(sensor);
 
   return (
     <Grid.Item supportedSizes={cardSizes.binaryDisplay}>
@@ -20,7 +21,18 @@ export const BinarySensorCard: FunctionComponent<{
         active={isOn}
         states={states}
       >
-        <PageButton object={sensor} />
+        {isTampered ? (
+          <WarningButton
+            i18nKey="tamperSwitch"
+            icon={warningIcons.tampered}
+            object={sensor}
+          />
+        ) : (
+          <PageButton
+            atTop
+            object={sensor}
+          />
+        )}
       </ControlCards.State>
     </Grid.Item>
   );
@@ -30,11 +42,29 @@ export const NumericSensorCard: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   sensor: TNumericSensor;
-}> = ({ sensor }) => (
-  <Grid.Item supportedSizes={cardSizes.numericalDisplay}>
-    <ControlCards.Value
-      {...getCardProps(sensor)}
-      value={useNumericSensor(sensor)}
-    />
-  </Grid.Item>
-);
+}> = ({ sensor }) => {
+  const { isOutdated, label } = useMeasurement(sensor, sensor.$);
+
+  return (
+    <Grid.Item supportedSizes={cardSizes.numericalDisplay}>
+      <ControlCards.Value
+        {...getCardProps(sensor)}
+        data-outdated={isOutdated ? '' : undefined}
+        value={label}
+      >
+        {isOutdated ? (
+          <WarningButton
+            i18nKey="outdated"
+            icon={warningIcons.outdated}
+            object={sensor}
+          />
+        ) : (
+          <PageButton
+            atTop
+            object={sensor}
+          />
+        )}
+      </ControlCards.Value>
+    </Grid.Item>
+  );
+};

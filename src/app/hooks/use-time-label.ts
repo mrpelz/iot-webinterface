@@ -85,6 +85,31 @@ export const useTimeIncrement = (
   return incrementCb ? compareDate : undefined;
 };
 
+// the largest unit a duration has at least one of
+const getUnit = (duration: number): Unit =>
+  units.findLast((unit) => duration >= epochs[unit]) ?? 'second';
+
+/** How long something lasts since, e.g. “12m”. */
+export const useElapsedLabel = (since?: Date): string | undefined => {
+  const {
+    value: { translationLanguage, translationLocale },
+  } = i18n$;
+  const now = useTimeIncrement(since ? nextSecondIncrement : undefined);
+
+  return useMemo(() => {
+    if (!since || !now) return undefined;
+
+    const elapsed = Math.max(0, now.getTime() - since.getTime());
+    const unit = getUnit(elapsed);
+
+    return new Intl.NumberFormat(translationLocale || translationLanguage, {
+      style: 'unit',
+      unit,
+      unitDisplay: 'narrow',
+    }).format(Math.floor(elapsed / epochs[unit]));
+  }, [now, since, translationLanguage, translationLocale]);
+};
+
 const nowLabel$ = getTranslation('now');
 
 export const useRelativeTimeLabel = (
@@ -119,14 +144,7 @@ export const useRelativeTimeLabel = (
 
     if (delta <= nowSpan) return nowLabel;
 
-    let matchingUnit: Unit = 'second';
-
-    for (const unit of units) {
-      const epoch = epochs[unit];
-      if (epoch > delta) break;
-
-      matchingUnit = unit;
-    }
+    const matchingUnit = getUnit(delta);
 
     const value = Math.round(diff / epochs[matchingUnit]);
 

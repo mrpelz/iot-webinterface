@@ -7,6 +7,7 @@ import { Automation } from './automation.js';
 import { BinarySensor } from './binary-sensor.js';
 import { TDevice } from './connection.js';
 import { Device } from './device.js';
+import { NumericSensor } from './numeric-sensor.js';
 import { OffTimer } from './off-timer.js';
 import { OpenSensor } from './open-sensor.js';
 
@@ -14,6 +15,7 @@ export const Details: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   object: AnyObject;
+  // eslint-disable-next-line complexity
 }> = ({ object }) => {
   if ('level' in object && object.level === Level.DEVICE) {
     return <Device device={object as TDevice} />;
@@ -44,6 +46,14 @@ export const Details: FunctionComponent<{
     case 'outputGrouping':
     case 'scene': {
       return <Actuator actuator={object} />;
+    }
+
+    case 'brightness':
+    case 'humidity':
+    case 'pressure':
+    case 'temperature':
+    case 'tvoc': {
+      return <NumericSensor sensor={object} />;
     }
 
     case 'automatedInputLogic': {
