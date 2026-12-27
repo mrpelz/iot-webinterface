@@ -16,6 +16,7 @@ import {
 } from '../../objects.js';
 import { i18n$ } from '../../state/translation.js';
 import { DetailsButton } from './details-button.js';
+import { GroupCard, useMembers } from './group.js';
 import { CardItem } from './item.js';
 import { useCardProps } from './props.js';
 
@@ -33,21 +34,28 @@ export const SwitchCard: FunctionComponent<{
   actuator: TBinaryActuator;
 }> = ({ actuator }) => {
   const { flip, isOn, states } = useActuator(actuator);
+  const members = useMembers(actuator);
 
   return (
     <CardItem
       object={actuator}
+      openSize={members.length > 0 ? '3x+' : undefined}
       supportedSizes={cardSizes.binaryControl}
     >
-      <ControlCards.Switch
-        {...useCardProps(actuator)}
-        checked={isOn}
-        states={states}
-        tint={getTint(actuator)}
-        onCheckedChange={flip}
+      <GroupCard
+        group={actuator}
+        members={members}
       >
-        <DetailsButton object={actuator} />
-      </ControlCards.Switch>
+        <ControlCards.Switch
+          {...useCardProps(actuator)}
+          checked={isOn}
+          states={states}
+          tint={getTint(actuator)}
+          onCheckedChange={flip}
+        >
+          <DetailsButton object={actuator} />
+        </ControlCards.Switch>
+      </GroupCard>
     </CardItem>
   );
 };
@@ -59,6 +67,7 @@ export const BrightnessCard: FunctionComponent<{
 }> = ({ actuator }) => {
   const { translationLanguage, translationLocale } = i18n$.value;
   const { flip, isOn, states } = useActuator(actuator);
+  const members = useMembers(actuator);
 
   const { value } = useTypedEmitter(serialized(actuator.brightness));
   const [brightness, setBrightness] = useDraft(
@@ -72,23 +81,29 @@ export const BrightnessCard: FunctionComponent<{
       defaultSize="2x1"
       hasMenu={false}
       object={actuator}
+      openSize={members.length > 0 ? '3x+' : undefined}
       supportedSizes={cardSizes.numericalControl}
     >
-      <ControlCards.Slider
-        {...useCardProps(actuator)}
-        brightness
-        checked={isOn}
-        format={PERCENT}
-        locale={translationLocale ?? translationLanguage}
-        max={1}
-        states={states}
-        tint={getTint(actuator)}
-        value={brightness}
-        onCheckedChange={flip}
-        onValueChange={setBrightness}
+      <GroupCard
+        group={actuator}
+        members={members}
       >
-        <DetailsButton object={actuator} />
-      </ControlCards.Slider>
+        <ControlCards.Slider
+          {...useCardProps(actuator)}
+          brightness
+          checked={isOn}
+          format={PERCENT}
+          locale={translationLocale ?? translationLanguage}
+          max={1}
+          states={states}
+          tint={getTint(actuator)}
+          value={brightness}
+          onCheckedChange={flip}
+          onValueChange={setBrightness}
+        >
+          <DetailsButton object={actuator} />
+        </ControlCards.Slider>
+      </GroupCard>
     </CardItem>
   );
 };

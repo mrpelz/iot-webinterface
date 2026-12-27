@@ -1,4 +1,4 @@
-import { Card, gridIcons, SymbolIcon } from '@mrpelz/uikit-ish';
+import { Card, gridIcons, SymbolIcon, useGridItem } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useContext } from 'preact/hooks';
 
@@ -23,7 +23,10 @@ export const DetailsButton: FunctionComponent<{
   const id = getId(object);
   const kind = getDetailsKind(object);
 
+  const canOpen = useGridItem()?.canOpen;
+
   if (route === id || !kind) return null;
+  if (canOpen) return <Card.OpenButton aria-label={getLabel('showMembers')} />;
 
   const corner = atTop ? 'top-trailing' : 'bottom-trailing';
 
