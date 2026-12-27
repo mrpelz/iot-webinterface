@@ -4,12 +4,14 @@ import { Grid, Typography } from '@mrpelz/uikit-ish';
 import { FunctionComponent, VNode } from 'preact';
 
 import { AnyObject, getId } from '../../api.js';
+import { isRoomTracking } from '../../objects.js';
 import { Readable } from '../readable.js';
 import { Translation } from '../translation.js';
 import { BrightnessCard, SwitchCard, TriggerCard } from './actuators.js';
 import { ApplianceCard } from './appliance.js';
 import { MediaCard } from './media.js';
 import { BinarySensorCard, NumericSensorCard } from './sensors.js';
+import { OccupancyCard, SunCard } from './surroundings.js';
 import { AutomationCard, OffTimerCard } from './timers.js';
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -17,6 +19,15 @@ import { AutomationCard, OffTimerCard } from './timers.js';
 // eslint-disable-next-line complexity
 const getCard = (object: AnyObject): VNode | null => {
   const key = getId(object);
+
+  if (isRoomTracking(object)) {
+    return (
+      <OccupancyCard
+        key={key}
+        tracking={object}
+      />
+    );
+  }
 
   if (!('$' in object)) return null;
 
@@ -113,6 +124,15 @@ const getCard = (object: AnyObject): VNode | null => {
         <ApplianceCard
           key={key}
           appliance={object}
+        />
+      );
+    }
+
+    case 'sunElevation': {
+      return (
+        <SunCard
+          key={key}
+          sun={object}
         />
       );
     }

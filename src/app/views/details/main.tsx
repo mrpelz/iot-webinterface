@@ -2,6 +2,7 @@ import { Level } from '@iot/iot-monolith/tree';
 import { FunctionComponent } from 'preact';
 
 import { AnyObject } from '../../api.js';
+import { isRoomTracking } from '../../objects.js';
 import { Actuator } from './actuator.js';
 import { Appliance } from './appliance.js';
 import { Automation } from './automation.js';
@@ -9,6 +10,7 @@ import { BinarySensor } from './binary-sensor.js';
 import { TDevice } from './connection.js';
 import { Device } from './device.js';
 import { NumericSensor } from './numeric-sensor.js';
+import { Occupancy } from './occupancy.js';
 import { OffTimer } from './off-timer.js';
 import { OpenSensor } from './open-sensor.js';
 
@@ -21,6 +23,8 @@ export const Details: FunctionComponent<{
   if ('level' in object && object.level === Level.DEVICE) {
     return <Device device={object as TDevice} />;
   }
+
+  if (isRoomTracking(object)) return <Occupancy tracking={object} />;
 
   if (!('$' in object)) return null;
 
