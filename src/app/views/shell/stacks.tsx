@@ -16,6 +16,7 @@ import { getPath } from '../../util/path.js';
 import { Details } from '../details/main.js';
 import { Devices } from '../pages/devices.js';
 import { Diagnostics } from '../pages/diagnostics.js';
+import { FloorPlan } from '../pages/floor-plan.js';
 import { Hierarchy } from '../pages/hierarchy.js';
 import { Log } from '../pages/log.js';
 import { Test } from '../pages/navigation-test.js';
@@ -37,6 +38,9 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
     }
     case 'logicReasoning': {
       return <Log path="/api/logic-reasoning" />;
+    }
+    case 'map': {
+      return <FloorPlan />;
     }
     case 'settings': {
       return <Settings />;

@@ -1,0 +1,7 @@
+/* Fills the page next to the sidebar. Its title is below, but visible: only the
+   plan is opaque. */
+.floor-plan {
+  position: absolute;
+  inset: 0;
+  inset-inline-start: var(--uikit-layout-inset-start, 0);
+}
