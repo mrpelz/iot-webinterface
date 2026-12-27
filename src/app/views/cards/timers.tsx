@@ -47,6 +47,8 @@ export const OffTimerCard: FunctionComponent<{
       defaultSize="2x1"
       object={timer}
       supportedSizes={cardSizes.progressDisplay}
+      // there is no room for more above the bar
+      titleLines={1}
     >
       <ControlCards.Progress
         {...useCardProps(timer)}
@@ -88,6 +90,8 @@ export const AutomationCard: FunctionComponent<{
       defaultSize="2x1"
       object={automation}
       supportedSizes={cardSizes.progressDisplay}
+      // there is no room for more above the bar
+      titleLines={1}
     >
       <ControlCards.Progress
         {...useCardProps(automation)}

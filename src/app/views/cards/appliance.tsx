@@ -1,6 +1,6 @@
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
 import { epochs } from '@mrpelz/modifiable-date';
-import { Card, ControlCards } from '@mrpelz/uikit-ish';
+import { Card, cardSizes, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { serialized } from '../../api.js';
@@ -63,7 +63,7 @@ export const ApplianceCard: FunctionComponent<{
     <CardItem
       object={appliance}
       // its stages need the width
-      supportedSizes={isRunning ? ['3x1'] : ['1x1']}
+      supportedSizes={isRunning ? ['3x1'] : cardSizes.binaryDisplay}
     >
       <ControlCards.Stages
         {...props}
