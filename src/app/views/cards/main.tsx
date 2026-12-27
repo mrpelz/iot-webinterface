@@ -9,9 +9,10 @@ import {
   Symbol,
   Typography,
   useSizeClass,
+  useTextActionsPrevention,
 } from '@mrpelz/uikit-ish';
 import { FunctionComponent, VNode } from 'preact';
-import { useContext } from 'preact/hooks';
+import { useContext, useRef } from 'preact/hooks';
 
 import { AnyObject, getId } from '../../api.js';
 import {
@@ -227,9 +228,14 @@ export const Cards: FunctionComponent = ({ children }) => {
   const pageLayout = usePageLayout();
   const [layout, setLayout] = pageLayout;
 
+  // a long press opens a menu or moves a card, it doesn't select text
+  const ref = useRef<HTMLDivElement>(null);
+  useTextActionsPrevention(ref);
+
   return (
     <PageLayoutContext.Provider value={pageLayout}>
       <Grid.Root
+        ref={ref}
         dense
         className="cards"
         editing={isEditing}
