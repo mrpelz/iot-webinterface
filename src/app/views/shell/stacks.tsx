@@ -8,11 +8,11 @@ import { useMatch } from '../../hooks/use-api.js';
 import { RouteContext } from '../../hooks/use-route.js';
 import { getHierarchyPath, isPage } from '../../state/navigation.js';
 import { activeRoot$, popRoute, stacks$ } from '../../state/stacks.js';
-import { getObjectName } from '../../state/title.js';
 import { getTranslation } from '../../state/translation.js';
 import { getBackground } from '../../util/background.js';
 import { getPath } from '../../util/path.js';
 import { Details } from '../details/main.js';
+import { ObjectName } from '../key.js';
 import { Devices } from '../pages/devices.js';
 import { Diagnostics } from '../pages/diagnostics.js';
 import { FloorPlan } from '../pages/floor-plan.js';
@@ -79,7 +79,7 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
 
   if (object) {
     return (
-      <Screen title={getObjectName(object)}>
+      <Screen title={<ObjectName object={object} />}>
         <Details object={object} />
       </Screen>
     );

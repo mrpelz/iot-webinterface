@@ -1,12 +1,10 @@
 import { cardSizes, ControlCards, Grid } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
-import { serialized } from '../../api.js';
 import { useBinarySensor, useNumericSensor } from '../../hooks/use-sensor.js';
-import { getCardIcon } from '../../icons.js';
 import { TBinarySensor, TNumericSensor, TOpenSensor } from '../../objects.js';
-import { getObjectName } from '../../state/title.js';
 import { PageButton } from './page-button.js';
+import { getCardProps } from './props.js';
 
 export const BinarySensorCard: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -18,9 +16,8 @@ export const BinarySensorCard: FunctionComponent<{
   return (
     <Grid.Item supportedSizes={cardSizes.binaryDisplay}>
       <ControlCards.State
-        {...getCardIcon(serialized(sensor))}
+        {...getCardProps(sensor)}
         active={isOn}
-        label={getObjectName(sensor)}
         states={states}
       >
         <PageButton object={sensor} />
@@ -36,8 +33,7 @@ export const NumericSensorCard: FunctionComponent<{
 }> = ({ sensor }) => (
   <Grid.Item supportedSizes={cardSizes.numericalDisplay}>
     <ControlCards.Value
-      {...getCardIcon(serialized(sensor))}
-      label={getObjectName(sensor)}
+      {...getCardProps(sensor)}
       value={useNumericSensor(sensor)}
     />
   </Grid.Item>

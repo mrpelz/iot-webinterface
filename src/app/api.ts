@@ -12,6 +12,7 @@ import {
   InteractionReference,
   InteractionType,
 } from '@iot/iot-monolith/tree-serialization';
+import { isPlainObject } from '@mrpelz/misc-utils/oop';
 import { SharedWorkerSupported } from '@okikio/sharedworker';
 import { computed, ReadonlySignal, signal } from '@preact/signals';
 import { Remote, wrap } from 'comlink';
@@ -46,6 +47,7 @@ export class Api {
   private readonly _api: Remote<API_WORKER_API>;
   private _hierarchy?: TSystem;
   private readonly _notifier: BroadcastChannel;
+  private _paths?: Map<string, string[]>;
   private readonly _stateStore = createStore('api_state', 'state');
   private readonly _valuesStore = createStore('api_values', 'values');
 
@@ -88,6 +90,7 @@ export class Api {
       'hierarchy',
       (hierarchy) => {
         this._hierarchy = hierarchy;
+        this._paths = undefined;
         resolve();
       },
       this._stateStore,
@@ -171,6 +174,34 @@ export class Api {
     }
 
     return computed(() => signal$.value);
+  }
+
+  /**
+   * Where an object is found, by its `$id`: not all have a main reference
+   * (`$path`), e.g. what a device can do without a room using it. Lists are left
+   * out, they only refer to what has its place elsewhere.
+   */
+  findPath(id: string): string[] | undefined {
+    if (!this._paths) {
+      const paths = new Map<string, string[]>();
+
+      const visit = (object: object, path: string[]) => {
+        if ('$id' in object && !paths.has(object.$id as string)) {
+          paths.set(object.$id as string, path);
+        }
+
+        for (const [key, value] of Object.entries(object)) {
+          if (isPlainObject(value) && !Array.isArray(value)) {
+            visit(value, [...path, key]);
+          }
+        }
+      };
+
+      if (this.hierarchy) visit(this.hierarchy, []);
+      this._paths = paths;
+    }
+
+    return this._paths.get(id);
   }
 
   /** An object by its place in the hierarchy (`$path`). */

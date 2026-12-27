@@ -7,15 +7,14 @@ import { useActuator } from '../../hooks/use-actuator.js';
 import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { useDraft } from '../../hooks/use-draft.js';
 import { useDateFromEpoch, useTimeLabel } from '../../hooks/use-time-label.js';
-import { getCardIcon } from '../../icons.js';
 import {
   TBinaryActuator,
   TBrightnessActuator,
   TTrigger,
 } from '../../objects.js';
-import { getObjectName } from '../../state/title.js';
 import { i18n$ } from '../../state/translation.js';
 import { PageButton } from './page-button.js';
+import { getCardProps } from './props.js';
 
 const NARROW = { style: 'narrow' } as const;
 const PERCENT = { style: 'percent' } as const;
@@ -35,9 +34,8 @@ export const SwitchCard: FunctionComponent<{
   return (
     <Grid.Item supportedSizes={cardSizes.binaryControl}>
       <ControlCards.Switch
-        {...getCardIcon(serialized(actuator))}
+        {...getCardProps(actuator)}
         checked={isOn}
-        label={getObjectName(actuator)}
         states={states}
         tint={getTint(actuator)}
         onCheckedChange={flip}
@@ -69,11 +67,10 @@ export const BrightnessCard: FunctionComponent<{
       supportedSizes={cardSizes.numericalControl}
     >
       <ControlCards.Slider
-        {...getCardIcon(serialized(actuator))}
+        {...getCardProps(actuator)}
         brightness
         checked={isOn}
         format={PERCENT}
-        label={getObjectName(actuator)}
         locale={translationLocale ?? translationLanguage}
         max={1}
         states={states}
@@ -101,8 +98,7 @@ export const TriggerCard: FunctionComponent<{
   return (
     <Grid.Item supportedSizes={cardSizes.binaryControl}>
       <ControlCards.Button
-        {...getCardIcon(serialized(trigger))}
-        label={getObjectName(trigger)}
+        {...getCardProps(trigger)}
         status={lastSeen ?? '—'}
         onClick={() => setTrigger(null)}
       />

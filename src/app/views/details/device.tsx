@@ -20,7 +20,6 @@ import { api } from '../../main.js';
 import { getHierarchyRoute } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
-import { camelCaseToWords } from '../../util/string.js';
 import { ButtonItem, DetailItem, FlipItem, TriggerItem } from '../items.js';
 import { Translation } from '../translation.js';
 import {
@@ -145,7 +144,7 @@ const FunctionsSection: FunctionComponent<{ device: TDevice }> = ({
         'offTimer' in object
           ? [
               [key, object] as const,
-              [`${key}OffTimer`, object.offTimer] as const,
+              [`${key}.offTimer`, object.offTimer] as const,
             ]
           : [[key, object] as const],
       );
@@ -168,11 +167,7 @@ const FunctionsSection: FunctionComponent<{ device: TDevice }> = ({
           <FunctionItem
             key={key}
             object={object}
-            name={
-              object.$path
-                ? getObjectName(object)
-                : camelCaseToWords(key).join(' ')
-            }
+            objectKey={key}
           />
         ))}
       </List.Group>

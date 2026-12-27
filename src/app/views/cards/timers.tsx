@@ -1,14 +1,12 @@
 import { Card, cardSizes, ControlCards, Grid } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
-import { serialized } from '../../api.js';
 import { useAutomation } from '../../hooks/use-automation.js';
 import { useOffTimer } from '../../hooks/use-off-timer.js';
-import { getCardIcon } from '../../icons.js';
 import { TAutomatedInputLogic, TOffTimer } from '../../objects.js';
-import { getObjectName } from '../../state/title.js';
 import { getLabel } from '../../state/translation.js';
 import { PageButton } from './page-button.js';
+import { getCardProps } from './props.js';
 
 /** A bar with the time a timer has left, or if it isn't running just a state. */
 const State: FunctionComponent<{
@@ -47,9 +45,8 @@ export const OffTimerCard: FunctionComponent<{
       supportedSizes={cardSizes.progressDisplay}
     >
       <ControlCards.Progress
-        {...getCardIcon(serialized(timer))}
+        {...getCardProps(timer)}
         active={isEnabled}
-        label={getObjectName(timer)}
         onClick={running ? cancel : flip}
       >
         <State
@@ -80,9 +77,8 @@ export const AutomationCard: FunctionComponent<{
       supportedSizes={cardSizes.progressDisplay}
     >
       <ControlCards.Progress
-        {...getCardIcon(serialized(automation))}
+        {...getCardProps(automation)}
         active={isEnabled}
-        label={getObjectName(automation)}
         onClick={isRunning ? cancel : flip}
       >
         <State

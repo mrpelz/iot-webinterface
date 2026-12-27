@@ -29,6 +29,7 @@ import {
   useDateFromEpoch,
   useRelativeTimeLabel,
 } from '../hooks/use-time-label.js';
+import { Key } from './key.js';
 import { Translation } from './translation.js';
 
 const Label: FunctionComponent<{ i18nKey?: string }> = ({ i18nKey }) => (
@@ -39,14 +40,19 @@ const Label: FunctionComponent<{ i18nKey?: string }> = ({ i18nKey }) => (
 );
 
 // a value with its label
-export const DetailItem: FunctionComponent<{
-  i18nKey: string;
-  subtitle?: ComponentChildren;
-}> = ({ children, i18nKey, subtitle }) => (
+export const DetailItem: FunctionComponent<
+  { subtitle?: ComponentChildren } & (
+    { i18nKey: string } | { technicalKey: string }
+  )
+> = ({ children, subtitle, ...label }) => (
   <List.Item>
     <List.Content className="detail-item-label">
       <List.Title>
-        <Label i18nKey={i18nKey} />
+        {'technicalKey' in label ? (
+          <Key>{label.technicalKey}</Key>
+        ) : (
+          <Label i18nKey={label.i18nKey} />
+        )}
       </List.Title>
       {subtitle ? <List.Subtitle>{subtitle}</List.Subtitle> : null}
     </List.Content>

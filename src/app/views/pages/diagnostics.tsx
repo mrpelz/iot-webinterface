@@ -54,7 +54,7 @@ const ValuesSection: FunctionComponent<{
       {Object.entries(values).map(([key, value]) => (
         <DetailItem
           key={key}
-          i18nKey={key}
+          technicalKey={key}
         >
           {typeof value === 'string' ? value : JSON.stringify(value)}
         </DetailItem>

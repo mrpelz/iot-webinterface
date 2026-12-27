@@ -12,7 +12,6 @@ import { useMatch, useTypedEmitter } from '../../hooks/use-api.js';
 import { useDateFromEpoch, useTimeLabel } from '../../hooks/use-time-label.js';
 import { roomSorting } from '../../i18n/mapping.js';
 import { pushRoute } from '../../state/stacks.js';
-import { getObjectName } from '../../state/title.js';
 import {
   ConnectionSymbol,
   getConnections,
@@ -21,6 +20,7 @@ import {
   TDevice,
   useLink,
 } from '../details/connection.js';
+import { ObjectName } from '../key.js';
 import { Readable } from '../readable.js';
 import { Translation } from '../translation.js';
 
@@ -95,7 +95,7 @@ const DeviceItem: FunctionComponent<{ device: TDevice }> = ({ device }) => {
             />
           }
         >
-          {getObjectName(device)}
+          <ObjectName object={device} />
         </List.Title>
       </List.Content>
       <List.Trailing>

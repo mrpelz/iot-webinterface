@@ -17,6 +17,8 @@ import {
   TOpenSensor,
 } from '../../objects.js';
 import { pushRoute } from '../../state/stacks.js';
+import { getObjectName, isTechnical } from '../../state/title.js';
+import { Key } from '../key.js';
 import { Translation } from '../translation.js';
 import { hasDetails } from './has-details.js';
 
@@ -138,20 +140,23 @@ const FunctionState: FunctionComponent<{
     default: {
       return (
         <List.Detail>
-          <Translation i18nKey={object.$} />
+          <Key>{object.$}</Key>
         </List.Detail>
       );
     }
   }
 };
 
-/** Something a device can do, with its state or a switch. */
+/**
+ * Something a device can do, with its state or a switch. Its key tells which
+ * channel it is, its name what a room uses that for.
+ */
 export const FunctionItem: FunctionComponent<{
-  name: string;
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   object: AnyObject;
-}> = ({ name, object }) => (
+  objectKey: string;
+}> = ({ object, objectKey }) => (
   <List.Item>
     <List.Content>
       <List.Title
@@ -164,8 +169,13 @@ export const FunctionItem: FunctionComponent<{
           ) : undefined
         }
       >
-        {name}
+        {isTechnical(object) ? <Key>{objectKey}</Key> : getObjectName(object)}
       </List.Title>
+      {isTechnical(object) ? null : (
+        <List.Subtitle>
+          <Key>{objectKey}</Key>
+        </List.Subtitle>
+      )}
     </List.Content>
     <List.Trailing>
       <Stack
@@ -174,7 +184,7 @@ export const FunctionItem: FunctionComponent<{
         spacing="small"
       >
         <FunctionState
-          name={name}
+          name={getObjectName(object)}
           object={object}
         />
         {hasDetails(object) ? <List.DrillIn /> : null}
