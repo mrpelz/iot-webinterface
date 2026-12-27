@@ -18,6 +18,7 @@ import {
 import { Cards, CardSection } from '../cards/main.js';
 import { ButtonItem, StepperItem, TimeItem } from '../items.js';
 import { Translation } from '../translation.js';
+import { ColorItem } from './color.js';
 import { Members } from './members.js';
 import { ButtonsSection, DeviceItem } from './origin.js';
 
@@ -55,6 +56,9 @@ const RampTimeItem: FunctionComponent<{
   );
 };
 
+const isRGBLight = (actuator: object): actuator is TRGBLight =>
+  '$' in actuator && actuator.$ === 'ledRGB';
+
 export const Actuator: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
@@ -88,6 +92,7 @@ export const Actuator: FunctionComponent<{
       <List.Root>
         <List.Section>
           <List.Group>
+            {isRGBLight(actuator) ? <ColorItem light={actuator} /> : null}
             <DeviceItem object={actuator} />
             {lastChange && lastSeen ? (
               <>
