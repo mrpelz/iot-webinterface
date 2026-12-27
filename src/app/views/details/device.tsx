@@ -20,6 +20,7 @@ import { api } from '../../main.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
 import { camelCaseToWords } from '../../util/string.js';
+import { DetailItem, FlipItem, TriggerItem } from '../items.js';
 import { Translation } from '../translation.js';
 import {
   ConnectionSymbol,
@@ -31,7 +32,6 @@ import {
   useLink,
 } from './connection.js';
 import { hasDetails } from './has-details.js';
-import { DetailItem, FlipItem, TriggerItem } from './items.js';
 
 type Hello = Exclude<
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment

@@ -1,16 +1,5 @@
-import { sfChevronUpChevronDown } from '@bradleyhodges/sfsymbols/sfChevronUpChevronDown';
-import {
-  Button,
-  forwardClick,
-  List,
-  Menu,
-  Switch,
-  Symbol,
-  TextField,
-  useSizeClass,
-} from '@mrpelz/uikit-ish';
-import { FunctionComponent, InputHTMLAttributes } from 'preact';
-import { useId } from 'preact/hooks';
+import { List, Menu } from '@mrpelz/uikit-ish';
+import { FunctionComponent } from 'preact';
 
 import type { Flags } from '../../../common/types.js';
 import { I18nKey, I18nLanguage, i18nLanguages } from '../../i18n/main.js';
@@ -29,7 +18,13 @@ import { Theme, themes } from '../../state/theme.js';
 import { swProxy } from '../../sw.js';
 import { clear, flags$ } from '../../util/flags.js';
 import { baseUrl } from '../../util/path.js';
-import { Translation } from '../translation.js';
+import {
+  ButtonItem,
+  Option,
+  SelectItem,
+  SwitchItem,
+  TextItem,
+} from '../items.js';
 
 const AUTO = 'auto';
 
@@ -37,149 +32,17 @@ type BooleanFlag = {
   [K in keyof Flags]: Flags[K] extends boolean ? K : never;
 }[keyof Flags];
 
-const SwitchItem: FunctionComponent<{
+const FlagItem: FunctionComponent<{
   flag: BooleanFlag;
-  label: I18nKey;
-}> = ({ flag, label }) => {
-  const id = useId();
-
-  return (
-    <List.Item onClick={forwardClick('[role=switch]')}>
-      <List.Content>
-        <List.Title id={id}>
-          <Translation
-            capitalize
-            i18nKey={label}
-          />
-        </List.Title>
-      </List.Content>
-      <List.Trailing>
-        <Switch.Root
-          aria-labelledby={id}
-          checked={flags$[flag].value}
-          onCheckedChange={(checked) => {
-            flags$[flag].value = checked;
-          }}
-        >
-          <Switch.Thumb />
-        </Switch.Root>
-      </List.Trailing>
-    </List.Item>
-  );
-};
-
-const Option: FunctionComponent<{ value: string }> = ({ value }) => (
-  <Menu.RadioItem
-    closeOnClick
-    value={value}
-  >
-    <Menu.RadioItemIndicator />
-    <Menu.Label>
-      <Translation
-        capitalize
-        i18nKey={value}
-      />
-    </Menu.Label>
-  </Menu.RadioItem>
-);
-
-// `children` are the `Option`s
-const SelectItem: FunctionComponent<{
-  disabled?: boolean;
-  label: I18nKey;
-  onChange: (value: string) => void;
-  value?: string;
-}> = ({ children, disabled = false, label, onChange, value }) => {
-  const id = useId();
-  const size = useSizeClass();
-
-  return (
-    <List.Item onClick={forwardClick('[aria-haspopup=menu]')}>
-      <List.Content>
-        <List.Title id={id}>
-          <Translation
-            capitalize
-            i18nKey={label}
-          />
-        </List.Title>
-      </List.Content>
-      <List.Trailing>
-        <Menu.Root size={size}>
-          <Menu.Trigger
-            aria-describedby={id}
-            disabled={disabled}
-            render={<Button.Root variant="borderless" />}
-          >
-            <Translation
-              capitalize
-              i18nKey={value}
-            />
-            <Button.Icon>
-              <Symbol icon={sfChevronUpChevronDown} />
-            </Button.Icon>
-          </Menu.Trigger>
-          <Menu.Portal>
-            <Menu.Positioner align="end">
-              <Menu.Popup>
-                <Menu.RadioGroup
-                  value={value}
-                  onValueChange={onChange}
-                >
-                  {children}
-                </Menu.RadioGroup>
-              </Menu.Popup>
-            </Menu.Positioner>
-          </Menu.Portal>
-        </Menu.Root>
-      </List.Trailing>
-    </List.Item>
-  );
-};
-
-// `onChange` is called when leaving the field, not for each character
-const TextItem: FunctionComponent<
-  Pick<InputHTMLAttributes, 'inputMode' | 'placeholder' | 'type'> & {
-    label: I18nKey;
-    onChange: (value: string) => void;
-    unit?: string;
-    value: number | string | null;
-  }
-> = ({ label, onChange, unit, value, ...inputProps }) => (
-  <TextField.Root render={<List.Item />}>
-    <List.Content>
-      <TextField.Label>
-        <Translation
-          capitalize
-          i18nKey={label}
-        />
-      </TextField.Label>
-    </List.Content>
-    <List.Trailing>
-      <TextField.Control
-        {...inputProps}
-        key={value}
-        defaultValue={value ?? ''}
-        onBlur={({ currentTarget }) => onChange(currentTarget.value.trim())}
-      />
-      {unit ? <List.Detail>{unit}</List.Detail> : null}
-    </List.Trailing>
-  </TextField.Root>
-);
-
-const ButtonItem: FunctionComponent<{
-  destructive?: boolean;
-  onClick: () => void;
-}> = ({ children, destructive = false, onClick }) => (
-  <List.Item>
-    <List.Content>
-      <List.Button
-        destructive={destructive}
-        onClick={onClick}
-      >
-        {children}
-      </List.Button>
-    </List.Content>
-  </List.Item>
+  i18nKey: I18nKey;
+}> = ({ flag, i18nKey }) => (
+  <SwitchItem
+    i18nKey={i18nKey}
+    isOn={flags$[flag].value}
+    onChange={(isOn) => {
+      flags$[flag].value = isOn;
+    }}
+  />
 );
 
 const NavigationSection: FunctionComponent = () => {
@@ -192,7 +55,7 @@ const NavigationSection: FunctionComponent = () => {
       <List.Group>
         <SelectItem
           disabled={homes.length <= 1}
-          label="home"
+          i18nKey="home"
           value={home$.value?.$}
           onChange={setHomeName}
         >
@@ -205,7 +68,7 @@ const NavigationSection: FunctionComponent = () => {
         </SelectItem>
         <SelectItem
           disabled={buildings.length <= 1}
-          label="building"
+          i18nKey="building"
           value={building$.value?.$}
           onChange={setBuildingName}
         >
@@ -217,7 +80,7 @@ const NavigationSection: FunctionComponent = () => {
           ))}
         </SelectItem>
         <SelectItem
-          label="startPage"
+          i18nKey="startPage"
           value={flags$.startPage.value ?? AUTO}
           onChange={(value) => {
             flags$.startPage.value = value === AUTO ? null : value;
@@ -239,9 +102,9 @@ const NavigationSection: FunctionComponent = () => {
             />
           ))}
         </SelectItem>
-        <SwitchItem
+        <FlagItem
           flag="hallwayStreamEnable"
-          label="enableHallwayStream"
+          i18nKey="enableHallwayStream"
         />
       </List.Group>
     </List.Section>
@@ -252,7 +115,7 @@ const AppearanceSection: FunctionComponent = () => (
   <List.Section>
     <List.Group>
       <SelectItem
-        label="theme"
+        i18nKey="theme"
         value={flags$.theme.value ?? AUTO}
         onChange={(value) => {
           flags$.theme.value = value === AUTO ? null : (value as Theme);
@@ -267,7 +130,7 @@ const AppearanceSection: FunctionComponent = () => (
         ))}
       </SelectItem>
       <SelectItem
-        label="language"
+        i18nKey="language"
         value={flags$.language.value ?? AUTO}
         onChange={(value) => {
           flags$.language.value =
@@ -282,9 +145,9 @@ const AppearanceSection: FunctionComponent = () => (
           />
         ))}
       </SelectItem>
-      <SwitchItem
+      <FlagItem
         flag="absoluteTimes"
-        label="absoluteTimes"
+        i18nKey="absoluteTimes"
       />
     </List.Group>
   </List.Section>
@@ -297,8 +160,8 @@ const ScreensaverSection: FunctionComponent = () => {
     <List.Section>
       <List.Group>
         <TextItem
+          i18nKey="inactivityTimeout"
           inputMode="numeric"
-          label="inactivityTimeout"
           placeholder="0"
           unit="s"
           value={inactivityTimeout && inactivityTimeout / 1000}
@@ -308,15 +171,15 @@ const ScreensaverSection: FunctionComponent = () => {
               seconds >= 10 ? seconds * 1000 : null;
           }}
         />
-        <SwitchItem
+        <FlagItem
           flag="screensaverEnable"
-          label="enableScreensaver"
+          i18nKey="enableScreensaver"
         />
         <List.CollapsibleRoot open={flags$.screensaverEnable.value}>
           <List.CollapsiblePanel>
-            <SwitchItem
+            <FlagItem
               flag="screensaverRandomizePosition"
-              label="randomizeScreensaverPosition"
+              i18nKey="randomizeScreensaverPosition"
             />
           </List.CollapsiblePanel>
         </List.CollapsibleRoot>
@@ -328,12 +191,12 @@ const ScreensaverSection: FunctionComponent = () => {
 const DebugSection: FunctionComponent = () => (
   <List.Section>
     <List.Group>
-      <SwitchItem
+      <FlagItem
         flag="debug"
-        label="debug"
+        i18nKey="debug"
       />
       <TextItem
-        label="apiBaseUrl"
+        i18nKey="apiBaseUrl"
         placeholder={baseUrl.href}
         type="url"
         value={flags$.apiBaseUrl.value}
@@ -350,13 +213,13 @@ const DebugSection: FunctionComponent = () => (
 const UpdateSection: FunctionComponent = () => (
   <List.Section>
     <List.Group>
-      <SwitchItem
+      <FlagItem
         flag="updateUnattended"
-        label="updateUnattended"
+        i18nKey="updateUnattended"
       />
       <TextItem
+        i18nKey="updateCheckInterval"
         inputMode="numeric"
-        label="updateCheckInterval"
         placeholder="0"
         value={flags$.updateCheckInterval.value}
         onChange={(value) => {

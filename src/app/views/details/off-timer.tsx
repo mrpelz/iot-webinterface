@@ -15,8 +15,8 @@ import {
 } from '../../hooks/use-time-label.js';
 import { getTranslationFallback } from '../../state/translation.js';
 import { TOffTimer } from '../controls/actuators/off-timer.js';
+import { FlipItem, TriggerItem } from '../items.js';
 import { Translation } from '../translation.js';
-import { FlipItem, TriggerItem } from './items.js';
 
 const range = (length: number) => Array.from({ length }, (_, index) => index);
 
