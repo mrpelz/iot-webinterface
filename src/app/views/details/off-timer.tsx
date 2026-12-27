@@ -5,6 +5,7 @@ import { useState } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
 import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
+import { useCloseOnLeave } from '../../hooks/use-route.js';
 import {
   nextSecondIncrement,
   useAbsoluteTimeLabel,
@@ -137,6 +138,8 @@ export const OffTimer: FunctionComponent<{
   // @ts-ignore
   actuator: TOffTimer;
 }> = ({ actuator }) => {
+  useCloseOnLeave();
+
   const { active, flip, main, runoutTime, time, triggerTime } = actuator;
 
   const { value: isEnabled } = useTypedEmitter(serialized(main));

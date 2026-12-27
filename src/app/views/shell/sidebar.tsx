@@ -33,7 +33,7 @@ import {
   staticPagesBottom,
   staticPagesTop,
 } from '../../state/navigation.js';
-import { goRoot, rootPath$, setRootPath } from '../../state/path.js';
+import { activeRoot$, openStack, resetStack } from '../../state/stacks.js';
 import { getTranslationFallback } from '../../state/translation.js';
 import { Translation } from '../translation.js';
 import { getPageIcon } from './icons.js';
@@ -41,10 +41,10 @@ import { getPageIcon } from './icons.js';
 const SETTINGS_PAGE = 'settings';
 
 const openPage = (page: string) => {
-  if (rootPath$.value === page) {
-    goRoot();
+  if (activeRoot$.value === page) {
+    resetStack();
   } else {
-    setRootPath(page);
+    openStack(page);
   }
 
   setMenuVisible(false);
@@ -93,7 +93,7 @@ const PageItem: FunctionComponent<{
   page: string;
   state?: ComponentChildren;
 }> = ({ page, state }) => {
-  const isActive = rootPath$.value === page;
+  const isActive = activeRoot$.value === page;
 
   return (
     <List.Item selected={isActive}>
@@ -233,7 +233,7 @@ export const Sidebar: FunctionComponent = () => {
             aria-label={getTranslationFallback(SETTINGS_PAGE).value}
             shape="circle"
             tint={
-              rootPath$.value === SETTINGS_PAGE
+              activeRoot$.value === SETTINGS_PAGE
                 ? undefined
                 : 'var(--uikit-glass-content)'
             }

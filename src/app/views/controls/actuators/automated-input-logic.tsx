@@ -17,7 +17,7 @@ import {
   useTimeLabel,
 } from '../../../hooks/use-time-label.js';
 import { I18nKey } from '../../../i18n/main.js';
-import { setSubPath } from '../../../state/path.js';
+import { pushRoute } from '../../../state/stacks.js';
 import { Translation } from '../../../views/translation.js';
 import { Cell } from '../main.js';
 
@@ -189,7 +189,7 @@ export const AutomatedInputLogic: FunctionComponent<{
   ]);
 
   const handleHeaderClick = useCallback(() => {
-    setSubPath($id);
+    pushRoute($id);
   }, [$id]);
 
   const handleBodyClick = useCallback<MouseEventHandler<HTMLElement>>(

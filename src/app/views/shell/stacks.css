@@ -1,0 +1,20 @@
+/* The stacks lie on top of each other, only the active one is shown. */
+.stack {
+  position: absolute;
+  inset: 0;
+}
+
+/* What isn't shown: the other stacks, and the pages covered by another one
+   (their state is set by `Navigation`; `under` or `top`, they're moving).
+   They keep their own state, e.g. scroll positions, but aren't rendered … */
+.stack[inert],
+.stack [data-navigation-role='hidden'] {
+  content-visibility: hidden;
+}
+
+/* … and let go of their picture: decoded, it takes far more memory than
+   everything else on a page. */
+.stack[inert] .screen-picture,
+.stack [data-navigation-role='hidden'] .screen-picture {
+  display: none;
+}

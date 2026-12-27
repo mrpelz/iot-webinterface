@@ -18,15 +18,16 @@ import {
   Viewport,
 } from '@mrpelz/uikit-ish';
 import { ComponentChildren, FunctionComponent } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useContext, useRef, useState } from 'preact/hooks';
 
+import { RouteContext } from '../../hooks/use-route.js';
 import { api } from '../../main.js';
 import {
   isSidebarOpen$,
   setMenuVisible,
   setSidebarOpen,
 } from '../../state/menu.js';
-import { goPrevious, rootPath$, setRootPath } from '../../state/path.js';
+import { openStack, previousRoot$ } from '../../state/stacks.js';
 import { getTranslationFallback } from '../../state/translation.js';
 
 const MAP_PAGE = 'map';
@@ -67,13 +68,15 @@ const MenuButton: FunctionComponent = () => {
 };
 
 const MapButton: FunctionComponent = () => {
-  const isMap = rootPath$.value === MAP_PAGE;
+  const isMap = useContext(RouteContext).root === MAP_PAGE;
 
   return (
     <Toolbar.Button
       aria-label={getTranslationFallback(isMap ? 'back' : MAP_PAGE).value}
       shape="circle"
-      onClick={() => (isMap ? goPrevious() : setRootPath(MAP_PAGE))}
+      onClick={() =>
+        openStack(isMap ? (previousRoot$.value ?? MAP_PAGE) : MAP_PAGE)
+      }
     >
       <Button.Icon>
         <Symbol icon={isMap ? sfArrowUturnBackward : sfMap} />
@@ -83,10 +86,10 @@ const MapButton: FunctionComponent = () => {
 };
 
 export const Screen: FunctionComponent<{
-  isSubPage?: boolean;
   picture?: string;
   title: ComponentChildren;
-}> = ({ children, isSubPage = false, picture, title }) => {
+}> = ({ children, picture, title }) => {
+  const isRoot = useContext(RouteContext).index === 0;
   const isOnline = api.isWebsocketOnline$.value;
 
   // not every page has a picture, so only show it after it could be loaded
@@ -107,6 +110,7 @@ export const Screen: FunctionComponent<{
           <img
             ref={pictureRef}
             alt=""
+            className="screen-picture"
             src={picture}
             onLoad={() => setHasPicture(true)}
           />
@@ -118,7 +122,7 @@ export const Screen: FunctionComponent<{
       >
         <Toolbar.Root placement="block-start">
           <Toolbar.Leading>
-            {isSubPage ? <BackButton /> : <MenuButton />}
+            {isRoot ? <MenuButton /> : <BackButton />}
           </Toolbar.Leading>
           <Toolbar.Title>{title}</Toolbar.Title>
           <Toolbar.Trailing>
@@ -128,7 +132,7 @@ export const Screen: FunctionComponent<{
               display={isOnline ? 'finish-and-hide' : 'animate'}
               size="small"
             />
-            {isSubPage ? <MenuButton /> : <MapButton />}
+            {isRoot ? <MapButton /> : <MenuButton />}
           </Toolbar.Trailing>
         </Toolbar.Root>
       </Viewport.BlockStart>

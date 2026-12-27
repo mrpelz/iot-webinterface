@@ -20,7 +20,6 @@ export type Flags = {
   hallwayStreamEnable: boolean;
   inactivityTimeout: number | null;
   language: string | null;
-  path: string | null;
   screensaverEnable: boolean;
   screensaverRandomizePosition: boolean;
   startPage: string | null;

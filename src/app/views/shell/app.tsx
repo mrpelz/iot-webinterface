@@ -7,18 +7,18 @@ import {
   setMenuVisible,
   setSidebarOpen,
 } from '../../state/menu.js';
-import { isRoot$ } from '../../state/path.js';
+import { activeStack$ } from '../../state/stacks.js';
 import { getTranslationFallback } from '../../state/translation.js';
-import { Pages } from './pages.js';
 import { Sidebar } from './sidebar.js';
+import { Stacks } from './stacks.js';
 
 const SIDEBAR_SIZE = 300;
 
 export const App: FunctionComponent = () => {
   const isCompact = useSizeClass() === 'compact';
 
-  // on sub pages, swiping in from the edge goes back instead
-  const isRoot = isRoot$.value;
+  // above the root, swiping in from the edge goes back instead
+  const isRoot = activeStack$.value?.length === 1;
 
   if (isCompact) {
     return (
@@ -36,7 +36,7 @@ export const App: FunctionComponent = () => {
             <Sidebar />
           </Drawer.Popup>
         </Drawer.Root>
-        <Pages />
+        <Stacks />
       </>
     );
   }
@@ -54,7 +54,7 @@ export const App: FunctionComponent = () => {
         <Sidebar />
       </Layout.Column>
       <Layout.Column clearFloating>
-        <Pages />
+        <Stacks />
       </Layout.Column>
     </Layout.Root>
   );

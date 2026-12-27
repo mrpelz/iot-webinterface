@@ -50,14 +50,13 @@ import {
   floors$,
   home$,
   homes$,
-  room$,
   rooms$,
-  staticPage$,
+  staticPages,
   staticPagesBottom,
   staticPagesTop,
 } from '../../../state/navigation.js';
-import { isRoot$, path$, previousPath$ } from '../../../state/path.js';
 import { isScreensaverActive$ } from '../../../state/screensaver.js';
+import { activeRoot$, stacks$ } from '../../../state/stacks.js';
 import { theme$ } from '../../../state/theme.js';
 import { title$ } from '../../../state/title.js';
 import { i18n$ } from '../../../state/translation.js';
@@ -110,9 +109,9 @@ const Navigation: FunctionComponent = () => {
   // const floor = floor$.value;
 
   const rooms = rooms$.value;
-  const room = room$.value;
+  const room = rooms?.find(({ $ }) => $ === activeRoot$.value);
 
-  const staticPage = staticPage$.value;
+  const staticPage = staticPages.find((page) => page === activeRoot$.value);
 
   return (
     <table>
@@ -810,23 +809,17 @@ export const Diagnostics: FunctionComponent = () => {
 
           <tr>
             <td colSpan={999}>
-              <b>path</b>
+              <b>stacks</b>
               <table>
                 <tbody>
                   {' '}
                   <tr>
-                    <td>isRoot</td>
-                    <td>{computed(() => JSON.stringify(isRoot$.value))}</td>
+                    <td>activeRoot</td>
+                    <td>{computed(() => JSON.stringify(activeRoot$.value))}</td>
                   </tr>
                   <tr>
-                    <td>path</td>
-                    <td>{computed(() => JSON.stringify(path$.value))}</td>
-                  </tr>
-                  <tr>
-                    <td>previousPath</td>
-                    <td>
-                      {computed(() => JSON.stringify(previousPath$.value))}
-                    </td>
+                    <td>stacks</td>
+                    <td>{computed(() => JSON.stringify(stacks$.value))}</td>
                   </tr>
                 </tbody>
               </table>{' '}

@@ -11,7 +11,7 @@ import { LevelObject, serialized, sortBy } from '../../api.js';
 import { useMatch, useTypedEmitter } from '../../hooks/use-api.js';
 import { useDateFromEpoch, useTimeLabel } from '../../hooks/use-time-label.js';
 import { roomSorting } from '../../i18n/mapping.js';
-import { setSubPath } from '../../state/path.js';
+import { pushRoute } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
 import { OnlineSymbol, TDevice } from '../details/device.js';
 import { Translation } from '../translation.js';
@@ -51,7 +51,7 @@ const DeviceItem: FunctionComponent<{ device: TDevice }> = ({ device }) => (
         render={
           <button
             type="button"
-            onClick={() => setSubPath(serialized(device).$id)}
+            onClick={() => pushRoute(serialized(device).$id)}
           />
         }
       >

@@ -12,7 +12,6 @@ const defaultFlags: Flags = {
   hallwayStreamEnable: false,
   inactivityTimeout: null,
   language: null,
-  path: null,
   screensaverEnable: false,
   screensaverRandomizePosition: false,
   startPage: null,

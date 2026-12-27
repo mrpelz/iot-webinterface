@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 
 import { getTranslation, i18n$ } from '../state/translation.js';
 import { flags$ } from '../util/flags.js';
+import { useIsShown } from './use-route.js';
 
 const units = [
   'second',
@@ -65,16 +66,21 @@ export const useTimeIncrement = (
   incrementCb?: () => number,
 ): Date | undefined => {
   const [compareDate, setCompareDate] = useState(() => new Date());
-  useEffect(() => {
-    const timeout = incrementCb
-      ? setTimeout(() => setCompareDate(new Date()), incrementCb())
-      : undefined;
+  const isShown = useIsShown();
 
-    return () => {
-      if (!timeout) return;
-      clearTimeout(timeout);
+  useEffect(() => {
+    if (!incrementCb || !isShown) return undefined;
+
+    let timeout: ReturnType<typeof setTimeout>;
+    const update = () => {
+      setCompareDate(new Date());
+      timeout = setTimeout(update, incrementCb());
     };
-  }, [compareDate, incrementCb]);
+
+    update();
+
+    return () => clearTimeout(timeout);
+  }, [incrementCb, isShown]);
 
   return incrementCb ? compareDate : undefined;
 };

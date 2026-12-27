@@ -26,7 +26,7 @@ import { TSystem } from '../../../../common/types.js';
 // import { useSwipe } from '../../../hooks/use-swipe.js';
 // import { useWheel } from '../../../hooks/use-wheel.js';
 import { I18nKey } from '../../../i18n/main.js';
-// import { rootPath$ } from '../../../state/path.js';
+// import { activeRoot$ } from '../../../state/stacks.js';
 import { Translation } from '../../../views/translation.js';
 // import { Cell } from '../main.js';
 import {

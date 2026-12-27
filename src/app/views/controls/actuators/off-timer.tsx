@@ -20,7 +20,7 @@ import {
   useTimeSpan,
 } from '../../../hooks/use-time-label.js';
 import { I18nKey } from '../../../i18n/main.js';
-import { rootPath$, setSubPath } from '../../../state/path.js';
+import { activeRoot$, pushRoute } from '../../../state/stacks.js';
 import { Translation } from '../../../views/translation.js';
 import { Cell } from '../main.js';
 
@@ -81,7 +81,7 @@ const TimerActuatorBody: FunctionComponent<{
     [activeValue, handleCancel, handleFlip],
   );
 
-  const allowTransition = Boolean(useDelay(rootPath$.value, 300, true));
+  const allowTransition = Boolean(useDelay(activeRoot$.value, 300, true));
 
   const label = useMemo(() => {
     if (!activeValue || !runoutTimeLabel) {
@@ -144,7 +144,7 @@ export const TimerActuator: FunctionComponent<{
   const name = String(title ?? name_?.join(' ') ?? $path?.at(-1) ?? object.$);
 
   const handleHeaderClick = useCallback(() => {
-    setSubPath($id);
+    pushRoute($id);
   }, [$id]);
 
   return (

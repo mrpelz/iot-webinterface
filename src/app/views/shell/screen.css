@@ -8,3 +8,10 @@
 
   background-color: transparent;
 }
+
+/* Sections out of view aren't laid out or painted. Until they have been once,
+   they count as five rows high. */
+.screen-page .uikit-list-section {
+  contain-intrinsic-block-size: auto 260px;
+  content-visibility: auto;
+}

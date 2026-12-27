@@ -4,8 +4,8 @@ import { computed, effect } from '@preact/signals';
 import { AnyObject, LevelObject, serialized } from '../api.js';
 import { api } from '../main.js';
 import { isPWA } from '../util/useragent.js';
-import { room$, root$, shortenedPath, staticPage$ } from './navigation.js';
-import { subPath$ } from './path.js';
+import { isPage, root$, shortenedPath } from './navigation.js';
+import { activeStack$ } from './stacks.js';
 import { getCapitalization, getTranslationFallback } from './translation.js';
 
 const appName = (
@@ -13,11 +13,6 @@ const appName = (
     'meta[name="apple-mobile-web-app-title"]',
   ) as HTMLMetaElement
 )?.content;
-
-const staticPageName$ = getCapitalization(getTranslationFallback(staticPage$));
-const roomName$ = getCapitalization(
-  getTranslationFallback(computed(() => room$.value?.$)),
-);
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -34,21 +29,17 @@ export const getObjectName = (object: AnyObject): string => {
   return getCapitalization(getTranslationFallback(name)).value ?? name;
 };
 
-const objectName$ = computed(() => {
-  const [depth, $id] = subPath$.value;
-  if (depth <= 1 || !root$.value) return undefined;
-
-  const [object] = api.match({ $id }, excludePattern);
-  if (!object) return undefined;
-
-  return getObjectName(object);
-});
-
 export const title$ = computed(() => {
-  if (objectName$.value) return objectName$.value;
-  if (staticPage$.value) return staticPageName$.value;
+  const route = activeStack$.value?.at(-1);
+  if (!route) return undefined;
 
-  return roomName$.value;
+  if (isPage(route)) {
+    return getCapitalization(getTranslationFallback(route)).value;
+  }
+
+  const [object] = root$.value ? api.match({ $id: route }, excludePattern) : [];
+
+  return object ? getObjectName(object) : undefined;
 });
 
 effect(() => {

@@ -14,7 +14,7 @@ import {
   promisedSignal,
   TSignal,
 } from '../util/signal.js';
-import { rootPath$, setRootPath } from './path.js';
+import { activeRoot$, closeStacks, openStack } from './stacks.js';
 import { isVisible$ } from './visibility.js';
 
 /**
@@ -215,113 +215,68 @@ export type StaticPage =
 
 const START_PAGE: StaticPage = 'global';
 
-const isRoomName = (input?: string): input is RoomName => {
-  if (!input) return false;
+export const isPage = (route: string): boolean =>
+  staticPages.includes(route as StaticPage) ||
+  Boolean(rooms$.value?.some(({ $ }) => $ === route));
 
-  const rooms = rooms$.value;
-  if (!rooms) return false;
+/**
+ * START
+ */
 
-  for (const { $ } of rooms) {
-    if (input !== $) continue;
-    break;
-  }
+const lastRoot$ = persistedSignal<string>('rootRoute$', START_PAGE);
 
-  return true;
-};
+effect(() => {
+  if (activeRoot$.value) lastRoot$.value = activeRoot$.value;
+});
 
-const isStaticPage = (input?: string): input is StaticPage => {
-  if (!input || !staticPages.includes(input as StaticPage)) {
-    return false;
-  }
+if (!activeRoot$.peek()) {
+  openStack(flags$.startPage.value ?? lastRoot$.value ?? START_PAGE);
+}
 
-  return true;
-};
+// with a fixed start page, start over after being hidden or left alone
+effect(() => {
+  const startPage = flags$.startPage.value;
+  if (isVisible$.value || !startPage) return;
 
-const setRootRoute$ = persistedSignal(
-  'rootRoute$',
-  rootPath$.value ?? START_PAGE,
+  closeStacks();
+  openStack(startPage);
+});
+
+/**
+ * PATHS
+ */
+
+const getPaths = (places?: readonly object[]) =>
+  places?.map((place) => serialized(place as LevelObject[Level.ROOM]).$path) ??
+  [];
+
+const placePaths$ = computed(() =>
+  [
+    getPaths(rooms$.value),
+    getPaths(floors$.value),
+    getPaths(buildings$.value),
+    getPaths(homes$.value),
+  ].flat(),
 );
 
-const init = (force = false) => {
-  if (!force && rootPath$.value) return;
-
-  const startPage = flags$.startPage.value;
-  if (startPage) setRootRoute$.value = startPage;
-
-  setRootPath(setRootRoute$.value);
-};
-
-init();
-effect(() => {
-  if (isVisible$.value) return;
-
-  init(true);
-});
-
-export const roomName$ = computed(() => {
-  const room = setRootRoute$.value;
-  if (!isRoomName(room)) return undefined;
-
-  return room;
-});
-
-export const room$ = computed(() => {
-  const rooms = rooms$.value;
-  if (!rooms) return undefined;
-
-  const $ = roomName$.value;
-  if (!$) return undefined;
-
-  for (const room of rooms) {
-    if ($ === room.$) return room;
-  }
-
-  return undefined;
-});
-
-export const staticPage$ = computed(() => {
-  const staticPage = setRootRoute$.value;
-  if (!isStaticPage(staticPage)) return undefined;
-
-  return staticPage;
-});
-
+// the room (or floor, building …) of an object is not part of its name
 export const shortenedPath = callbackSignal(
-  ({ room }, path?: (string | number)[]) => {
-    const $path = serialized(room)?.$path;
-    if (!path) return undefined;
-    if (!$path) return undefined;
+  ({ placePaths }, path?: (string | number)[]) => {
+    const placePath = placePaths.find(($path) =>
+      $path?.every((segment, index) => segment === path?.[index]),
+    );
 
-    const result: (string | number)[] = [];
-
-    // eslint-disable-next-line unicorn/no-for-loop
-    for (let index = 0; index < path.length; index += 1) {
-      const segment = path[index];
-      if (!segment || segment === $path.at(index)) continue;
-
-      result.push(segment);
-    }
-
-    return result;
+    return path?.slice(placePath?.length ?? 0);
   },
   {
-    room: room$,
+    placePaths: placePaths$,
   },
 );
-
-effect(() => {
-  const rootPath = rootPath$.value;
-  if (!rootPath) return;
-
-  setRootRoute$.value = rootPath;
-});
 
 effect(() => {
   const root = root$.value;
   const home = home$.value;
   const building = building$.value;
-  const room = room$.value;
-  const staticPage = staticPage$.value;
 
   // eslint-disable-next-line no-console
   console.log({
@@ -330,8 +285,6 @@ effect(() => {
     home,
     // eslint-disable-next-line sort-keys
     building,
-    room,
-    staticPage,
   });
 });
 

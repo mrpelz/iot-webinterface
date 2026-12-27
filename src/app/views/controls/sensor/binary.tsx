@@ -9,7 +9,7 @@ import { ForwardIcon } from '../../../components/icons.js';
 import { useTypedEmitter } from '../../../hooks/use-api.js';
 import { useShortenedPath } from '../../../hooks/use-path.js';
 import { I18nKey } from '../../../i18n/main.js';
-import { setSubPath } from '../../../state/path.js';
+import { pushRoute } from '../../../state/stacks.js';
 import { Translation } from '../../../views/translation.js';
 import { CellWithBody } from '../main.js';
 
@@ -32,7 +32,7 @@ export const BinarySensor: FunctionComponent<{
 }> = ({ negativeKey = 'no', onClick, positiveKey = 'yes', sensor, title }) => {
   const { $id, $path } = serialized(sensor);
 
-  const handleClick = useCallback(() => setSubPath($id), [$id]);
+  const handleClick = useCallback(() => pushRoute($id), [$id]);
 
   const name_ = useShortenedPath($path);
   const name = String(

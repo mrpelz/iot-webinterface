@@ -25,7 +25,7 @@ import { useShortenedPath } from '../../../hooks/use-path.js';
 import { useSwipe } from '../../../hooks/use-swipe.js';
 import { useWheel } from '../../../hooks/use-wheel.js';
 import { I18nKey } from '../../../i18n/main.js';
-import { rootPath$, setSubPath } from '../../../state/path.js';
+import { activeRoot$, pushRoute } from '../../../state/stacks.js';
 import { Translation } from '../../../views/translation.js';
 import { Cell } from '../main.js';
 
@@ -156,7 +156,7 @@ export const BrightnessActuator: FunctionComponent<{
   }, [loading]);
 
   const { $id, $path } = serialized(actuator);
-  const handleClick = useCallback(() => setSubPath($id), [$id]);
+  const handleClick = useCallback(() => pushRoute($id), [$id]);
 
   const flip = useTypedCollector(serialized(actuator.flip));
   const handleBodyClick = useCallback<MouseEventHandler<HTMLElement>>(
@@ -207,7 +207,7 @@ export const BrightnessActuator: FunctionComponent<{
     actuator.topic,
   );
 
-  const allowTransition = Boolean(useDelay(rootPath$.value, 300, true));
+  const allowTransition = Boolean(useDelay(activeRoot$.value, 300, true));
 
   const label = (
     <BrightnessLabel

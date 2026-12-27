@@ -13,7 +13,7 @@
 // } from '../hooks/use-time-label.js';
 // import { I18nKey } from '../i18n/main.js';
 // import { Translation } from '../state/i18n.js';
-// import { useSegment } from '../state/path.js';
+// import { useSegment } from '../state/stacks.js';
 // import {
 //   useChild,
 //   useChildGetter,

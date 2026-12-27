@@ -2,8 +2,8 @@ import { effect, signal } from '@preact/signals';
 
 import { breakpoint$ } from '../style/breakpoint.js';
 import { readOnly } from '../util/signal.js';
-import { path$, setLeaveCallback } from './path.js';
 import { isScreensaverActive$ } from './screensaver.js';
+import { activeStack$ } from './stacks.js';
 import { isVisible$ } from './visibility.js';
 
 export type MenuVisible = boolean | null;
@@ -23,7 +23,7 @@ effect(() => {
   // eslint-disable-next-line no-unused-expressions
   isVisible$.value;
   // eslint-disable-next-line no-unused-expressions
-  path$.value;
+  activeStack$.value;
 
   setIsMenuVisible$.value = isDesktop ? null : false;
 });
@@ -34,8 +34,6 @@ export const setMenuVisible = (input: boolean): void => {
 
   setIsMenuVisible$.value = input;
 };
-
-setLeaveCallback(() => setMenuVisible(false));
 
 // on desktop, the sidebar is a column that stays open until it gets closed
 const setIsSidebarOpen$ = signal(true);
