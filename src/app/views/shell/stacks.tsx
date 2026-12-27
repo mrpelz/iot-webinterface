@@ -9,7 +9,7 @@ import { RouteContext } from '../../hooks/use-route.js';
 import { getHierarchyPath, getLog, isPage } from '../../state/navigation.js';
 import { activeRoot$, popRoute, stacks$ } from '../../state/stacks.js';
 import { getTranslation } from '../../state/translation.js';
-import { getBackground } from '../../util/background.js';
+import { getBackground, isLoaded } from '../../util/background.js';
 import { getPath } from '../../util/path.js';
 import { Details } from '../details/main.js';
 import { ObjectName } from '../key.js';
@@ -113,8 +113,8 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
 
   return (
     <Screen
+      isOnPicture={isKnownPage && isLoaded(getBackground(route))}
       overscroll={route === 'global' ? <Quote /> : undefined}
-      picture={isKnownPage ? getBackground(route) : undefined}
       title={
         <Translation
           capitalize

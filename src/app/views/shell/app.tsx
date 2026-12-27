@@ -9,6 +9,7 @@ import {
 } from '../../state/menu.js';
 import { activeStack$ } from '../../state/stacks.js';
 import { getTranslationFallback } from '../../state/translation.js';
+import { Background } from './background.js';
 import { Sidebar } from './sidebar.js';
 import { Stacks } from './stacks.js';
 
@@ -23,6 +24,7 @@ export const App: FunctionComponent = () => {
   if (isCompact) {
     return (
       <>
+        <Background />
         <Drawer.Root
           open={Boolean(isMenuVisible$.value)}
           onOpenChange={setMenuVisible}
@@ -42,20 +44,23 @@ export const App: FunctionComponent = () => {
   }
 
   return (
-    <Layout.Root>
-      <Layout.Column
-        closeOnDrag
-        floating
-        defaultSize={SIDEBAR_SIZE}
-        open={isSidebarOpen$.value}
-        onOpenChange={setSidebarOpen}
-      >
-        {isRoot ? <Layout.SwipeArea /> : null}
-        <Sidebar />
-      </Layout.Column>
-      <Layout.Column clearFloating>
-        <Stacks />
-      </Layout.Column>
-    </Layout.Root>
+    <>
+      <Background />
+      <Layout.Root>
+        <Layout.Column
+          closeOnDrag
+          floating
+          defaultSize={SIDEBAR_SIZE}
+          open={isSidebarOpen$.value}
+          onOpenChange={setSidebarOpen}
+        >
+          {isRoot ? <Layout.SwipeArea /> : null}
+          <Sidebar />
+        </Layout.Column>
+        <Layout.Column clearFloating>
+          <Stacks />
+        </Layout.Column>
+      </Layout.Root>
+    </>
   );
 };

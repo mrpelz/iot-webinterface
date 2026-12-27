@@ -14,12 +14,11 @@ import {
   Page,
   Symbol,
   Toolbar,
-  useImageBackdropMarker,
   useSizeClass,
   Viewport,
 } from '@mrpelz/uikit-ish';
 import { ComponentChildren, FunctionComponent } from 'preact';
-import { useContext, useRef, useState } from 'preact/hooks';
+import { useContext, useState } from 'preact/hooks';
 
 import { EditingContext } from '../../hooks/use-card-layout.js';
 import { RouteContext } from '../../hooks/use-route.js';
@@ -101,37 +100,13 @@ const DoneButton: FunctionComponent<{ onDone: () => void }> = ({ onDone }) => (
   </Toolbar.Button>
 );
 
-const Picture: FunctionComponent<{
-  isShown: boolean;
-  onLoad: () => void;
-  src: string;
-}> = ({ isShown, onLoad, src }) => {
-  // tells what is placed on the picture how bright it is there
-  const ref = useRef<HTMLImageElement>(null);
-  useImageBackdropMarker(ref);
-
-  return (
-    <img
-      ref={ref}
-      alt=""
-      className="screen-picture"
-      data-shown={isShown ? '' : undefined}
-      src={src}
-      onLoad={onLoad}
-    />
-  );
-};
-
 export const Screen: FunctionComponent<{
+  isOnPicture?: boolean;
   overscroll?: ComponentChildren;
-  picture?: string;
   title: ComponentChildren;
-}> = ({ children, overscroll, picture, title }) => {
+}> = ({ children, isOnPicture = false, overscroll, title }) => {
   const isRoot = useContext(RouteContext).index === 0;
   const isOnline = api.isWebsocketOnline$.value;
-
-  // not every page has a picture, so only show it after it could be loaded
-  const [hasPicture, setHasPicture] = useState(false);
 
   // starts below the cards of a page, but has to be at hand to be ended
   const editing = useState(false);
@@ -139,15 +114,6 @@ export const Screen: FunctionComponent<{
 
   return (
     <Header.Root>
-      {picture ? (
-        <Viewport.Background>
-          <Picture
-            isShown={hasPicture}
-            src={picture}
-            onLoad={() => setHasPicture(true)}
-          />
-        </Viewport.Background>
-      ) : null}
       <Viewport.BlockStart
         edgeTint={isOnline ? undefined : 'var(--color-ui-system-red)'}
       >
@@ -181,7 +147,7 @@ export const Screen: FunctionComponent<{
       {overscroll}
       <Page.Root
         className="screen-page"
-        data-has-picture={hasPicture ? '' : undefined}
+        data-on-picture={isOnPicture ? '' : undefined}
       >
         <Viewport.Padding edge="block-start" />
         <Header.LargeTitle>
