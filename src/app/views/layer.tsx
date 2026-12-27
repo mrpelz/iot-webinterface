@@ -21,7 +21,7 @@ const Bar: FunctionComponent<{ close?: VNode; title: ComponentChildren }> = ({
   close,
   title,
 }) => (
-  <Toolbar.Root>
+  <Toolbar.Root placement="block-start">
     <Toolbar.Title>{title}</Toolbar.Title>
     <Toolbar.Trailing>{close}</Toolbar.Trailing>
   </Toolbar.Root>
@@ -42,17 +42,12 @@ export const Layer: FunctionComponent<{
   const isCompact = useSizeClass() === 'compact';
   const [isOpen, setOpen] = useState(false);
 
-  // starts right below the bar, which has a margin already
   const content = (
     <>
-      <Viewport.Padding
-        edge="block-start"
-        margin={0}
-      />
+      <Viewport.Padding edge="block-start" />
       {typeof children === 'function'
         ? children(() => setOpen(false))
         : children}
-      <Viewport.Padding edge="block-end" />
     </>
   );
 
@@ -91,7 +86,10 @@ export const Layer: FunctionComponent<{
                 }
               />
             </Sheet.Header>
-            <Sheet.Content>{content}</Sheet.Content>
+            <Sheet.Content>
+              {content}
+              <Viewport.Padding edge="block-end" />
+            </Sheet.Content>
           </Sheet.Popup>
         </Settings.Provider>
       </Sheet.Root>
