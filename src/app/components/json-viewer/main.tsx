@@ -18,7 +18,6 @@ import {
 } from 'preact/hooks';
 
 import { useArray } from '../../hooks/use-array-compare.js';
-import { Details, Inset, useIsOpen } from '../details.js';
 import {
   arrayRenderer,
   objectRenderer,
@@ -27,7 +26,6 @@ import {
 import {
   Annotation,
   Background,
-  INSET_CH,
   Key as KeyComponent,
   Property,
   Treeline,
@@ -35,6 +33,7 @@ import {
   TypeString,
   Wrapper,
 } from './components.js';
+import { Details, Inset, useIsOpen } from './details.js';
 
 export type Renderer<T> = {
   RenderValue: FunctionComponent<{ path: PropertyKey[]; value: T }>;
@@ -50,6 +49,8 @@ export type JSONViewerProps = {
   autoExpandLevel?: number;
   autoExpandPath?: PropertyKey[];
   handlePathChange?: (paths: PropertyKey[][]) => void;
+  /** Scrolled to and marked, `autoExpandPath` has to open what it is in. */
+  markedPath?: PropertyKey[];
   renderers?: Set<Renderer<any>>;
   rootLabel?: ComponentChild;
   value: any;
@@ -60,6 +61,7 @@ type TJSONViewerContext = {
   autoExpandPath: PropertyKey[];
   circularCache: WeakSet<object>;
   handlePathChange: (path: PropertyKey[], isOpen: boolean) => void;
+  markedPath?: PropertyKey[] | undefined;
   renderers: Set<Renderer<any>>;
   rootLabel: ComponentChild;
 };
@@ -112,7 +114,8 @@ export const JSONViewerInner: FunctionComponent<JSONViewerInnerProps> = ({
   path = [],
   value,
 }) => {
-  const { circularCache, renderers } = useContext(JSONViewerContext);
+  const { circularCache, markedPath, renderers } =
+    useContext(JSONViewerContext);
 
   useEffect(() => {
     if (!isObject(value) || circularCache.has(value)) {
@@ -134,7 +137,7 @@ export const JSONViewerInner: FunctionComponent<JSONViewerInnerProps> = ({
     if (!renderer.is(path, value)) continue;
 
     return (
-      <Property>
+      <Property isMarked={markedPath?.join('.') === path.join('.')}>
         <renderer.RenderValue
           path={path}
           value={value}
@@ -216,7 +219,9 @@ export const useExpandingRendererUtils = <T,>(props: {
     useMemo(
       () =>
         autoExpandPath_.length > 0
-          ? path.every((key, index) => key === autoExpandPath_.at(index))
+          ? path.every(
+              (key, index) => String(key) === String(autoExpandPath_.at(index)),
+            )
           : false,
       [autoExpandPath_, path],
     ) || path.length < autoExpandLevel;
@@ -277,7 +282,6 @@ export const makeExpandingRenderer = <T,>(
         handleToggle={handleToggle}
         open={initiallyOpen}
         showCollapseExpandAllIcon={path.length > 0}
-        showExpandIcon={false}
         summary={
           <>
             {key}
@@ -294,7 +298,7 @@ export const makeExpandingRenderer = <T,>(
           </>
         }
       >
-        <Inset inset={INSET_CH}>{children}</Inset>
+        <Inset>{children}</Inset>
         {suffix},
       </Details>
     );
@@ -306,6 +310,7 @@ export const JSONViewer: FunctionComponent<JSONViewerProps> = ({
   autoExpandLevel = 0,
   autoExpandPath = [],
   handlePathChange,
+  markedPath,
   renderers = new Set([arrayRenderer, objectRenderer, primitiveRenderer]),
   rootLabel = null,
   value,
@@ -359,6 +364,7 @@ export const JSONViewer: FunctionComponent<JSONViewerProps> = ({
         autoExpandPath,
         circularCache: new WeakSet(),
         handlePathChange: handlePathChange_,
+        markedPath,
         renderers,
         rootLabel,
       }}

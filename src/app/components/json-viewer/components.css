@@ -1,0 +1,110 @@
+.json-viewer {
+  --json-viewer-boolean: light-dark(#00f, #569cd6);
+  --json-viewer-faded: var(--color-ui-secondary-label);
+  --json-viewer-index: light-dark(#0b6ea8, #4fa8e0);
+  --json-viewer-key: light-dark(#001080, #9cdcfe);
+  --json-viewer-null: light-dark(#00f, #569cd6);
+  --json-viewer-number: light-dark(#098658, #b5cea8);
+  --json-viewer-string: light-dark(#a31515, #ce9178);
+  --json-viewer-undefined: light-dark(#00f, #569cd6);
+  --json-viewer-unknown: var(--color-ui-label);
+
+  /* what a level is indented by */
+  --json-viewer-inset: 3ch;
+
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  user-select: text;
+}
+
+.json-viewer * {
+  inline-size: max-content;
+}
+
+.json-viewer button,
+.json-viewer input {
+  padding: 0 1ch;
+  border: 0.5px solid currentcolor;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-ui-primary);
+  font: inherit;
+}
+
+.json-viewer button {
+  cursor: pointer;
+}
+
+.json-viewer button + button,
+.json-viewer input + button {
+  margin-inline-start: 1ch;
+}
+
+.json-viewer-property {
+  --json-viewer-is-last: 0;
+
+  position: relative;
+}
+
+.json-viewer-property:last-of-type {
+  --json-viewer-is-last: 1;
+}
+
+/* What a link leads to: its own line is marked. Scrolled to, it's clear of the
+   toolbar, and where it belongs can still be seen. */
+.json-viewer-property[data-marked] {
+  scroll-margin-block: 120px;
+  scroll-margin-inline: calc(2 * var(--json-viewer-inset));
+}
+
+.json-viewer-property[data-marked]:not(:has(> .details)),
+.json-viewer-property[data-marked] > .details > .details-summary {
+  border-radius: 4px;
+  background-color: color-mix(
+    in srgb,
+    var(--color-ui-system-yellow) 40%,
+    transparent
+  );
+}
+
+/* Notes aren't part of the text, so they aren't copied along with it. */
+.json-viewer-annotation::before {
+  color: var(--json-viewer-faded);
+  content: attr(data-content);
+  font-style: italic;
+}
+
+.json-viewer-annotation {
+  margin-inline: 0.5ch;
+}
+
+.json-viewer-annotation[data-variant='type'] {
+  margin-inline-start: 0;
+}
+
+.json-viewer-annotation[data-variant='type']::before {
+  font-variant-caps: all-small-caps;
+}
+
+/* The line from an object down to each of its properties. */
+.json-viewer-treeline::before {
+  position: absolute;
+  border-inline-start: 0.5px solid currentcolor;
+  content: attr(data-content);
+  inline-size: calc(var(--json-viewer-inset) - 0.75ch);
+  inset-block: 0 calc(var(--json-viewer-is-last) * (100% - 0.5lh));
+  inset-inline-start: calc(0.5ch - var(--json-viewer-inset));
+  text-align: end;
+}
+
+.json-viewer-treeline::after {
+  position: absolute;
+  border-block-start: 0.5px solid currentcolor;
+  content: '';
+  inline-size: calc(var(--json-viewer-inset) - 1ch);
+  inset-block-start: 0.5lh;
+  inset-inline-start: calc(0.5ch - var(--json-viewer-inset));
+}
