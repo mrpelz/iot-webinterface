@@ -15,8 +15,8 @@ import {
   TTrigger,
 } from '../../objects.js';
 import { i18n$ } from '../../state/translation.js';
+import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
-import { PageButton } from './page-button.js';
 import { useCardProps } from './props.js';
 
 const NARROW = { style: 'narrow' } as const;
@@ -46,7 +46,7 @@ export const SwitchCard: FunctionComponent<{
         tint={getTint(actuator)}
         onCheckedChange={flip}
       >
-        <PageButton object={actuator} />
+        <DetailsButton object={actuator} />
       </ControlCards.Switch>
     </CardItem>
   );
@@ -86,7 +86,7 @@ export const BrightnessCard: FunctionComponent<{
         onCheckedChange={flip}
         onValueChange={setBrightness}
       >
-        <PageButton object={actuator} />
+        <DetailsButton object={actuator} />
       </ControlCards.Slider>
     </CardItem>
   );

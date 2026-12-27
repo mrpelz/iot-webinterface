@@ -4,8 +4,8 @@ import { FunctionComponent } from 'preact';
 import { useBinarySensor, useMeasurement } from '../../hooks/use-sensor.js';
 import { warningIcons } from '../../icons.js';
 import { TBinarySensor, TNumericSensor, TOpenSensor } from '../../objects.js';
+import { DetailsButton, WarningButton } from './details-button.js';
 import { CardItem } from './item.js';
-import { PageButton, WarningButton } from './page-button.js';
 import { useCardProps } from './props.js';
 
 export const BinarySensorCard: FunctionComponent<{
@@ -27,12 +27,12 @@ export const BinarySensorCard: FunctionComponent<{
       >
         {isTampered ? (
           <WarningButton
-            i18nKey="tamperSwitch"
+            i18nKey="tampered"
             icon={warningIcons.tampered}
             object={sensor}
           />
         ) : (
-          <PageButton
+          <DetailsButton
             atTop
             object={sensor}
           />
@@ -66,7 +66,7 @@ export const NumericSensorCard: FunctionComponent<{
             object={sensor}
           />
         ) : (
-          <PageButton
+          <DetailsButton
             atTop
             object={sensor}
           />

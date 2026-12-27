@@ -1,7 +1,7 @@
 import './function-item.css';
 
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
-import { List, Stack, Switch } from '@mrpelz/uikit-ish';
+import { gridIcons, List, Stack, Switch, Symbol } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useState } from 'preact/hooks';
 
@@ -27,8 +27,10 @@ import { pushRoute } from '../../state/stacks.js';
 import { getObjectName, isTechnical } from '../../state/title.js';
 import { getLabel } from '../../state/translation.js';
 import { Key } from '../key.js';
+import { Layer } from '../layer.js';
 import { Translation } from '../translation.js';
-import { hasDetails } from './has-details.js';
+import { getDetailsKind } from './kind.js';
+import { Details } from './main.js';
 
 const ActuatorState: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -208,39 +210,64 @@ export const FunctionItem: FunctionComponent<{
   // @ts-ignore
   object: AnyObject;
   objectKey: string;
-}> = ({ object, objectKey }) => (
-  <List.Item>
-    <List.Content>
-      <List.Title
-        render={
-          hasDetails(object) ? (
-            <button
-              type="button"
-              onClick={() => pushRoute(getId(object))}
-            />
-          ) : undefined
-        }
-      >
-        {isTechnical(object) ? <Key>{objectKey}</Key> : getObjectName(object)}
-      </List.Title>
-      {isTechnical(object) ? null : (
-        <List.Subtitle>
-          <Key>{objectKey}</Key>
-        </List.Subtitle>
-      )}
-    </List.Content>
-    <List.Trailing>
-      <Stack
-        align="center"
-        axis="horizontal"
-        spacing="small"
-      >
-        <FunctionState
-          name={getObjectName(object)}
-          object={object}
-        />
-        {hasDetails(object) ? <List.DrillIn /> : null}
-      </Stack>
-    </List.Trailing>
-  </List.Item>
-);
+}> = ({ object, objectKey }) => {
+  const kind = getDetailsKind(object);
+  const name = isTechnical(object) ? (
+    <Key>{objectKey}</Key>
+  ) : (
+    getObjectName(object)
+  );
+
+  return (
+    <List.Item>
+      <List.Content>
+        {kind === 'layer' ? (
+          <Layer
+            title={name}
+            trigger={
+              <List.Title render={<button type="button" />}>{name}</List.Title>
+            }
+          >
+            <Details object={object} />
+          </Layer>
+        ) : (
+          <List.Title
+            render={
+              kind ? (
+                <button
+                  type="button"
+                  onClick={() => pushRoute(getId(object))}
+                />
+              ) : undefined
+            }
+          >
+            {name}
+          </List.Title>
+        )}
+        {isTechnical(object) ? null : (
+          <List.Subtitle>
+            <Key>{objectKey}</Key>
+          </List.Subtitle>
+        )}
+      </List.Content>
+      <List.Trailing>
+        <Stack
+          align="center"
+          axis="horizontal"
+          spacing="small"
+        >
+          <FunctionState
+            name={getObjectName(object)}
+            object={object}
+          />
+          {kind === 'layer' ? (
+            <List.Detail>
+              <Symbol icon={gridIcons.open} />
+            </List.Detail>
+          ) : null}
+          {kind === 'page' ? <List.DrillIn /> : null}
+        </Stack>
+      </List.Trailing>
+    </List.Item>
+  );
+};

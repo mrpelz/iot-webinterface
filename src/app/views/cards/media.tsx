@@ -7,8 +7,8 @@ import { useActuator } from '../../hooks/use-actuator.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { TMediaDevice } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
+import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
-import { PageButton } from './page-button.js';
 import { useCardProps } from './props.js';
 
 // what else a projector tells than being on or off
@@ -62,7 +62,7 @@ export const MediaCard: FunctionComponent<{
         states={states}
         onCheckedChange={flip}
       >
-        <PageButton object={power} />
+        <DetailsButton object={power} />
       </ControlCards.Switch>
     </CardItem>
   );

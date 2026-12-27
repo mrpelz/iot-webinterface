@@ -30,6 +30,7 @@ const s = {
   ceiling: 'ceiling',
   civil: 'civil',
   civilTwilight: 'civil twilight',
+  close: 'close',
   closed: 'closed',
   cold: 'cold',
   confidence: 'confidence',
@@ -89,7 +90,11 @@ const s = {
   ipDevice: 'network',
   is: 'is',
   isBottomFilterMissing: 'filter missing',
+  isBottomFilterMissingDescription:
+    'The filter at the bottom of the dryer isn’t in its place.',
   isBottomFilterNeedsCleaning: 'filter needs cleaning',
+  isBottomFilterNeedsCleaningDescription:
+    'The dryer asks for its filter at the bottom to be cleaned.',
   kitchen: 'kitchen',
   lamp: 'lamp',
   language: 'language',
@@ -145,6 +150,8 @@ const s = {
   options: 'options',
   other: 'other',
   outdated: 'outdated',
+  outdatedDescription:
+    'The sensor hasn’t told a value for longer than usual. What is shown may no longer be right.',
   page: 'page',
   paused: 'paused',
   people: 'people',
@@ -213,6 +220,9 @@ const s = {
   system: 'system',
   tamperSwitch: 'tamper switch',
   tamperSwitchDescription: 'Triggered as the housing of the sensor is opened.',
+  tampered: 'housing opened',
+  tamperedDescription:
+    'The housing of the sensor was opened, or it isn’t closed properly.',
   technicalDetails: 'technical details',
   temperature: 'temperature',
   theme: 'theme',
@@ -240,8 +250,7 @@ const s = {
   unknownPerson: 'unknown person',
   until: 'until',
   upToDate: 'up to date',
-  upToDateDescription:
-    'No, if the sensor hasn’t told a value for longer than usual.',
+  upToDateDescription: 'Whether the sensor told a value lately.',
   updateCheckInterval: 'update check-interval',
   updateCheckIntervalDescription:
     'How often to look for a new version of this app.',

@@ -7,8 +7,8 @@ import { useOffTimer } from '../../hooks/use-off-timer.js';
 import { nextSecond } from '../../hooks/use-time-label.js';
 import { TAutomatedInputLogic, TOffTimer } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
+import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
-import { PageButton } from './page-button.js';
 import { useCardProps } from './props.js';
 
 /** A bar with the time a timer has left, or if it isn't running just a state. */
@@ -67,7 +67,7 @@ export const OffTimerCard: FunctionComponent<{
             onClick={restart}
           />
         ) : null}
-        <PageButton object={timer} />
+        <DetailsButton object={timer} />
       </ControlCards.Progress>
     </CardItem>
   );
@@ -102,7 +102,7 @@ export const AutomationCard: FunctionComponent<{
           running={running}
           state={state}
         />
-        <PageButton object={automation} />
+        <DetailsButton object={automation} />
       </ControlCards.Progress>
     </CardItem>
   );

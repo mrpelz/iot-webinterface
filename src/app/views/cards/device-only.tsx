@@ -7,8 +7,8 @@ import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { useDraft } from '../../hooks/use-draft.js';
 import { TBuzzer, TRGBLight } from '../../objects.js';
 import { getLabel, i18n$ } from '../../state/translation.js';
+import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
-import { PageButton } from './page-button.js';
 import { useCardProps } from './props.js';
 
 // so far, no room uses what is shown here, only the device of the test room
@@ -87,7 +87,7 @@ export const RGBCard: FunctionComponent<{ light: TRGBLight }> = ({ light }) => {
             />
           ))}
         </Card.Channels>
-        <PageButton object={light} />
+        <DetailsButton object={light} />
       </ControlCards.Light>
     </CardItem>
   );
@@ -122,7 +122,7 @@ export const BuzzerCard: FunctionComponent<{ buzzer: TBuzzer }> = ({
           setFrequency(checked ? lastOnRef.current : 0)
         }
       >
-        <PageButton object={buzzer} />
+        <DetailsButton object={buzzer} />
       </ControlCards.Slider>
     </CardItem>
   );

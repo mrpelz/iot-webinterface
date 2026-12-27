@@ -13,8 +13,8 @@ import {
 import { warningIcons } from '../../icons.js';
 import { TAppliance } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
+import { DetailsButton, WarningButton } from './details-button.js';
 import { CardItem } from './item.js';
-import { PageButton, WarningButton } from './page-button.js';
 import { useCardProps } from './props.js';
 
 // how long it's worth telling that it's done, its page always tells when it was
@@ -95,7 +95,7 @@ export const ApplianceCard: FunctionComponent<{
             }
           />
         ) : null}
-        <PageButton object={appliance} />
+        <DetailsButton object={appliance} />
       </ControlCards.Stages>
     </CardItem>
   );

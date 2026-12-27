@@ -1,0 +1,52 @@
+import { isRoomTracking } from '../../objects.js';
+
+// they have settings, or lead to something else
+const PAGES = [
+  'automatedInputLogic',
+  'buzzer',
+  'dryer',
+  'inputGrouping',
+  'led',
+  'ledGrouping',
+  'ledRGB',
+  'offTimer',
+  'output',
+  'outputGrouping',
+  'scene',
+  'washer',
+];
+
+// there is only something to be read
+const LAYERS = [
+  'brightness',
+  'door',
+  'hmmdMotion',
+  'humidity',
+  'input',
+  'motion',
+  'pressure',
+  'rfReadout',
+  'temperature',
+  'tvoc',
+  'window',
+];
+
+/**
+ * How to show the `Details` of an object, if there are any: on a page of their
+ * own, or in a `Layer` above the page.
+ */
+export const getDetailsKind = (
+  object: object,
+): 'layer' | 'page' | undefined => {
+  if (isRoomTracking(object)) return 'layer';
+  if (!('$' in object)) return undefined;
+
+  const { $ } = object as { $: string };
+
+  // some motion sensors have a threshold to be set
+  if (PAGES.includes($) || 'triggerAfterCumulativeHMMDTriggers' in object) {
+    return 'page';
+  }
+
+  return LAYERS.includes($) ? 'layer' : undefined;
+};

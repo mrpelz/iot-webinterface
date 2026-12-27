@@ -30,6 +30,7 @@ const s = {
   ceiling: 'decke',
   civil: 'bürgerlich',
   civilTwilight: 'bürgerliche dämmerung',
+  close: 'schließen',
   closed: 'geschlossen',
   cold: 'kalt',
   confidence: 'sicherheit der erkennung',
@@ -89,7 +90,11 @@ const s = {
   ipDevice: 'netzwerk',
   is: 'ist',
   isBottomFilterMissing: 'filter fehlt',
+  isBottomFilterMissingDescription:
+    'Der Filter unten im Trockner ist nicht an seinem Platz.',
   isBottomFilterNeedsCleaning: 'filter reinigen',
+  isBottomFilterNeedsCleaningDescription:
+    'Der Trockner bittet darum, seinen Filter unten zu reinigen.',
   kitchen: 'küche',
   lamp: 'lampe',
   language: 'sprache',
@@ -146,6 +151,8 @@ const s = {
   options: 'optionen',
   other: 'andere',
   outdated: 'veraltet',
+  outdatedDescription:
+    'Der Sensor hat länger als üblich keinen Wert gemeldet. Was angezeigt wird, stimmt vielleicht nicht mehr.',
   page: 'seite',
   paused: 'pausiert',
   people: 'personen',
@@ -217,6 +224,9 @@ const s = {
   tamperSwitch: 'sabotageschalter',
   tamperSwitchDescription:
     'Ausgelöst, wenn das Gehäuse des Sensors geöffnet wird.',
+  tampered: 'gehäuse geöffnet',
+  tamperedDescription:
+    'Das Gehäuse des Sensors wurde geöffnet oder ist nicht richtig geschlossen.',
   technicalDetails: 'technische details',
   temperature: 'temperatur',
   theme: 'theme',
@@ -244,8 +254,7 @@ const s = {
   unknownPerson: 'unbekannte person',
   until: 'bis',
   upToDate: 'aktuell',
-  upToDateDescription:
-    'Nein, wenn der Sensor länger als üblich keinen Wert gemeldet hat.',
+  upToDateDescription: 'Ob der Sensor kürzlich einen Wert gemeldet hat.',
   updateCheckInterval: 'update-prüfinterval',
   updateCheckIntervalDescription:
     'Wie oft nach einer neuen Version dieser App gesucht wird.',
