@@ -58,6 +58,7 @@ export const RGBCard: FunctionComponent<{ light: TRGBLight }> = ({ light }) => {
   return (
     <CardItem
       defaultSize="3x2"
+      hasMenu={false}
       object={light}
       supportedSizes={['2x2', '3x2']}
     >
@@ -108,6 +109,7 @@ export const BuzzerCard: FunctionComponent<{ buzzer: TBuzzer }> = ({
   return (
     <CardItem
       defaultSize="2x1"
+      hasMenu={false}
       object={buzzer}
       supportedSizes={cardSizes.numericalControl}
     >

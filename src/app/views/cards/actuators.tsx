@@ -70,6 +70,7 @@ export const BrightnessCard: FunctionComponent<{
   return (
     <CardItem
       defaultSize="2x1"
+      hasMenu={false}
       object={actuator}
       supportedSizes={cardSizes.numericalControl}
     >

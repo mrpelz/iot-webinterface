@@ -55,6 +55,7 @@ const s = {
   dryness: 'trockengrad',
   duration: 'dauer',
   edit: 'bearbeiten',
+  editCards: 'karten bearbeiten',
   empty: 'leer',
   en: 'englisch',
   enable: 'aktivieren',

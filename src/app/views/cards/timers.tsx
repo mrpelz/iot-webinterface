@@ -1,4 +1,5 @@
 import { sfArrowClockwise } from '@bradleyhodges/sfsymbols/sfArrowClockwise';
+import { sfStop } from '@bradleyhodges/sfsymbols/sfStop';
 import { Card, cardSizes, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
@@ -9,6 +10,7 @@ import { TAutomatedInputLogic, TOffTimer } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
 import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
+import { MenuItem } from './menu.js';
 import { useCardProps } from './props.js';
 
 /** A bar with the time a timer has left, or if it isn't running just a state. */
@@ -49,6 +51,22 @@ export const OffTimerCard: FunctionComponent<{
       supportedSizes={cardSizes.progressDisplay}
       // there is no room for more above the bar
       titleLines={1}
+      menuItems={
+        running ? (
+          <>
+            <MenuItem
+              i18nKey="restartTimer"
+              icon={sfArrowClockwise}
+              onClick={restart}
+            />
+            <MenuItem
+              i18nKey="stopTimer"
+              icon={sfStop}
+              onClick={cancel}
+            />
+          </>
+        ) : null
+      }
     >
       <ControlCards.Progress
         {...useCardProps(timer)}

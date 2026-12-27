@@ -55,6 +55,7 @@ const s = {
   dryness: 'dryness',
   duration: 'duration',
   edit: 'edit',
+  editCards: 'edit cards',
   empty: 'empty',
   en: 'English',
   enable: 'enable',

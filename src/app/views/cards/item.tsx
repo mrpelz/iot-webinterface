@@ -1,22 +1,27 @@
 import { Grid, GridSize } from '@mrpelz/uikit-ish';
-import { FunctionComponent } from 'preact';
+import { ComponentChildren, FunctionComponent } from 'preact';
 import { useContext } from 'preact/hooks';
 
 import { getId } from '../../api.js';
 import { CardLayoutContext } from '../../hooks/use-card-layout.js';
 import { useObjectName } from '../../hooks/use-object-name.js';
 import { getLabel } from '../../state/translation.js';
+import { CardMenu } from './menu.js';
 import { getFittingSize } from './size.js';
 
 /** The place of a card in its grid, which can be moved, resized and hidden. */
 export const CardItem: FunctionComponent<{
   defaultSize?: GridSize;
+  hasMenu?: boolean;
+  menuItems?: ComponentChildren;
   object: object;
   supportedSizes: readonly GridSize[];
   titleLines?: number;
 }> = ({
   children,
   defaultSize: smallestSize = '1x1',
+  hasMenu = true,
+  menuItems,
   object,
   supportedSizes,
   titleLines = 2,
@@ -41,7 +46,16 @@ export const CardItem: FunctionComponent<{
         layout?.resize(id, size === defaultSize ? undefined : size)
       }
     >
-      {children}
+      {hasMenu ? (
+        <CardMenu
+          items={menuItems}
+          object={object}
+        >
+          {children}
+        </CardMenu>
+      ) : (
+        children
+      )}
       <Grid.RemoveButton
         aria-label={getLabel('hide')}
         onClick={() => layout?.hide(id)}

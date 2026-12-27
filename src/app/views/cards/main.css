@@ -37,3 +37,11 @@
 .cards .card-warning {
   color: var(--color-ui-system-orange);
 }
+
+/* The trigger of a menu is all of the card. */
+.cards :is(.uikit-contextual-menu-trigger, .card-menu-trigger) {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--uikit-grid-item-radius, 24px);
+}
