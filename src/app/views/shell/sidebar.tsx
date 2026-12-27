@@ -1,9 +1,5 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { sfDoorLeftHandOpen } from '@bradleyhodges/sfsymbols/sfDoorLeftHandOpen';
-import { sfGearshape } from '@bradleyhodges/sfsymbols/sfGearshape';
 import { sfInsetFilledLeadinghalfArrowLeadingRectangle } from '@bradleyhodges/sfsymbols/sfInsetFilledLeadinghalfArrowLeadingRectangle';
-import { sfLightbulbFill } from '@bradleyhodges/sfsymbols/sfLightbulbFill';
-import { sfWindowVerticalOpen } from '@bradleyhodges/sfsymbols/sfWindowVerticalOpen';
 import {
   excludePattern,
   Level,
@@ -26,6 +22,7 @@ import { useMemo } from 'preact/hooks';
 import { LevelObject, serialized, sortBy } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { roomSorting } from '../../i18n/mapping.js';
+import { getPageIcon, pageIcons, roomStateIcons } from '../../icons.js';
 import { api } from '../../main.js';
 import { setMenuVisible, setSidebarOpen } from '../../state/menu.js';
 import {
@@ -36,7 +33,6 @@ import {
 import { activeRoot$, openStack, resetStack } from '../../state/stacks.js';
 import { getTranslationFallback } from '../../state/translation.js';
 import { Translation } from '../translation.js';
-import { getPageIcon } from './icons.js';
 
 const SETTINGS_PAGE = 'settings';
 
@@ -59,7 +55,7 @@ const AllLightState: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
 
   return isOn ? (
     <Symbol
-      icon={sfLightbulbFill}
+      icon={roomStateIcons.lightOn}
       style={{ color: 'var(--color-ui-system-yellow)' }}
     />
   ) : null;
@@ -73,7 +69,7 @@ const AllWindowsState: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
 
   return isOpen ? (
     <Symbol
-      icon={sfWindowVerticalOpen}
+      icon={roomStateIcons.windowOpen}
       style={{ color: 'var(--color-ui-system-red)' }}
     />
   ) : null;
@@ -86,7 +82,7 @@ const DoorState: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
   const door = 'door' in room ? room.door.open.main : undefined;
   const { value: isOpen } = useTypedEmitter(serialized(door));
 
-  return isOpen ? <Symbol icon={sfDoorLeftHandOpen} /> : null;
+  return isOpen ? <Symbol icon={roomStateIcons.doorOpen} /> : null;
 };
 
 const PageItem: FunctionComponent<{
@@ -240,7 +236,7 @@ export const Sidebar: FunctionComponent = () => {
             onClick={() => openPage(SETTINGS_PAGE)}
           >
             <Button.Icon>
-              <Symbol icon={sfGearshape} />
+              <Symbol icon={pageIcons.settings} />
             </Button.Icon>
           </Button.Root>
         </SidebarComponent.Toolbar>
