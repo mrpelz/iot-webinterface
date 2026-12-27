@@ -211,40 +211,6 @@ export const useDurationLabel = (
   });
 };
 
-export const useTimeSpan = (
-  a?: Date,
-  b?: Date,
-): [number | undefined, number | undefined] => {
-  const compare = useTimeIncrement(a && b ? nextSecondIncrement : undefined);
-
-  const [start, end] = useMemo(() => {
-    if (!a || !b) return [undefined, undefined];
-
-    const aTime = a.getTime();
-    const bTime = b.getTime();
-
-    if (aTime < bTime) return [a, b];
-    return [b, a];
-  }, [a, b]);
-
-  const totalTime = useMemo(
-    () => (end && start ? end.getTime() - start.getTime() : undefined),
-    [end, start],
-  );
-
-  const elapsedTime = useMemo(
-    () => (compare && start ? compare.getTime() - start.getTime() : undefined),
-    [compare, start],
-  );
-
-  const fraction = useMemo(
-    () => (elapsedTime && totalTime ? elapsedTime / totalTime : undefined),
-    [elapsedTime, totalTime],
-  );
-
-  return useMemo(() => [totalTime, fraction], [fraction, totalTime]);
-};
-
 export const useDateFromEpoch = (input?: number): Date | undefined =>
   useMemo(
     () => (input === undefined || input === null ? undefined : new Date(input)),

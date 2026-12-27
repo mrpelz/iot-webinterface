@@ -41,13 +41,11 @@
     "@okikio/sharedworker": "1.1.0",
     "@preact/signals": "2.11.4",
     "comlink": "4.4.2",
-    "goober": "2.2.0",
     "hls.js": "1.7.4",
     "idb-keyval": "6.3.0",
     "preact": "11.3.0",
     "proper-tags": "2.0.2",
     "resilient-websocket": "2.0.0",
-    "style-vendorizer": "2.2.3",
     "three": "0.187.0",
     "workbox-precaching": "7.4.1",
     "workbox-window": "7.4.1"
@@ -63,7 +61,6 @@
     "fork-ts-checker-webpack-plugin": "9.2.4",
     "glob": "15.0.2",
     "modify-source-webpack-plugin": "4.1.0",
-    "postcss-styled-syntax": "0.7.4",
     "source-map-loader": "5.0.0",
     "webpack-dev-server": "6.2.0",
     "workbox-webpack-plugin": "7.4.1"

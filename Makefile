@@ -5,7 +5,7 @@ BASE_FILE := $(shell npm ls --parseable --silent "@mrpelz/boilerplate-preact" 2>
 
 include $(BASE_FILE)/Makefile
 
-STYLELINT := stylelint "src/{app,common}/**/*.{css,jsx,tsx}"
+STYLELINT := stylelint "src/{app,common}/**/*.css"
 PACKAGE_LOCK_LINT_ARGS := $(PACKAGE_LOCK_LINT_ARGS) git.i.wurstsalat.cloud
 
 GIT_BRANCH := $(shell git symbolic-ref --short HEAD)
@@ -54,6 +54,6 @@ watch_dev_proxy:
 	scripts/watch-dev-proxy.sh
 
 watch_stylelint:
-	nodemon --quiet --watch "src/**/*" --ext "css,jsx,tsx" \
+	nodemon --quiet --watch "src/**/*" --ext "css" \
 		--exec 'clear; $(STYLELINT); exit 0'; \
 	exit 0;

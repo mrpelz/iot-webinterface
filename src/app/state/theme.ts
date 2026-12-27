@@ -1,13 +1,12 @@
 import { computed, effect } from '@preact/signals';
 
-import { breakpoint$ } from '../style/breakpoint.js';
-import { staticStrings } from '../style/strings.js';
 import { flags$ } from '../util/flags.js';
+import { mediaQuery$ } from '../util/media-query.js';
 
-const { prefersDarkTheme, prefersLightTheme } = staticStrings;
-
-export const isPrefersDarkTheme$ = breakpoint$(prefersDarkTheme);
-export const isPrefersLightTheme$ = breakpoint$(prefersLightTheme);
+export const isPrefersDarkTheme$ = mediaQuery$('(prefers-color-scheme: dark)');
+export const isPrefersLightTheme$ = mediaQuery$(
+  '(prefers-color-scheme: light)',
+);
 
 export const themes = ['light', 'dark'] as const;
 

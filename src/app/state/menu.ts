@@ -1,6 +1,6 @@
 import { effect, signal } from '@preact/signals';
 
-import { breakpoint$ } from '../style/breakpoint.js';
+import { mediaQuery$ } from '../util/media-query.js';
 import { readOnly } from '../util/signal.js';
 import { isScreensaverActive$ } from './screensaver.js';
 import { activeStack$ } from './stacks.js';
@@ -9,7 +9,7 @@ import { isVisible$ } from './visibility.js';
 export type MenuVisible = boolean | null;
 
 // same as size class `regular` in `useSizeClass()`
-const isDesktop$ = breakpoint$('(width >= 768px)');
+const isDesktop$ = mediaQuery$('(width >= 768px)');
 
 const setIsMenuVisible$ = signal<MenuVisible>(isDesktop$.value ? null : false);
 
