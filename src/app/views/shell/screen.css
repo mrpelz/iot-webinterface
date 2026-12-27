@@ -1,5 +1,8 @@
-/* Lets the picture through (see `Background`), which is on the same color. */
+/* Lets the picture through (see `Background`), which is on the same color. The
+   glass on it is translucent, too, but not blurred: that would end the momentum
+   of scrolling on iOS. */
 .screen-page[data-on-picture] {
+  --uikit-glass-backdrop: transparent;
   --uikit-list-container-background: transparent;
 
   background-color: transparent;
