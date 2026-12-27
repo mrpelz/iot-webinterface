@@ -152,14 +152,19 @@ const EntriesSection: FunctionComponent<{ section: Section }> = ({
 };
 
 /** A log of the backend, the latest entries first. */
-export const Log: FunctionComponent<{ path: string }> = ({ path }) => {
+export const Log: FunctionComponent<{ path: string; source?: string }> = ({
+  path,
+  source: givenSource,
+}) => {
   // while reading older entries, no new ones are added: they'd move the page
   const { atTop } = useScrollDirection();
   const entries = useLog(path, !useIsShown() || !atTop);
 
-  const [source = ALL_SOURCES, setSource] = useLocalStorage<string>(
-    `${path}-source`,
-  );
+  // what is chosen is remembered, unless a source was asked for
+  const [storedSource, storeSource] = useLocalStorage<string>(`${path}-source`);
+  const [chosenSource, chooseSource] = useState(givenSource);
+  const source = chosenSource ?? storedSource ?? ALL_SOURCES;
+  const setSource = givenSource ? chooseSource : storeSource;
   const sources = useMemo(
     () =>
       Array.from(new Set(entries.map((entry) => getSource(entry))))

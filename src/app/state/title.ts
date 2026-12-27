@@ -6,12 +6,17 @@ import { api } from '../main.js';
 import { isPWA } from '../util/useragent.js';
 import {
   getHierarchyPath,
+  getLog,
   isPage,
   root$,
   shortenedPath,
 } from './navigation.js';
 import { activeStack$ } from './stacks.js';
-import { getCapitalization, getTranslationFallback } from './translation.js';
+import {
+  getCapitalization,
+  getLabel,
+  getTranslationFallback,
+} from './translation.js';
 
 const appName = (
   document.querySelector(
@@ -60,6 +65,9 @@ export const title$ = computed(() => {
   if (isPage(route)) {
     return getCapitalization(getTranslationFallback(route)).value;
   }
+
+  const log = getLog(route);
+  if (log) return getLabel(log.page);
 
   if (getHierarchyPath(route)) {
     return getCapitalization(getTranslationFallback('hierarchy')).value;

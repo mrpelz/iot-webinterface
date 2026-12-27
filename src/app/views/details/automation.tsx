@@ -6,8 +6,10 @@ import { useMemo } from 'preact/hooks';
 import { serialized } from '../../api.js';
 import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { TAutomatedInputLogic } from '../../objects.js';
+import { getLogRoute, getRoomName } from '../../state/navigation.js';
+import { pushRoute } from '../../state/stacks.js';
 import { Cards, CardSection } from '../cards/main.js';
-import { DetailItem, SwitchItem } from '../items.js';
+import { ButtonItem, DetailItem, SwitchItem } from '../items.js';
 import { Translation } from '../translation.js';
 
 /** All that has to be on for the automation to do something. */
@@ -58,6 +60,9 @@ export const Automation: FunctionComponent<{
     timerOutput,
   } = automation;
 
+  // the log tells by room what automations do
+  const room = getRoomName(serialized(automation).$path);
+
   return (
     <>
       <Cards>
@@ -79,6 +84,20 @@ export const Automation: FunctionComponent<{
         <List.Section>
           <Conditions automation={automation} />
         </List.Section>
+        {room ? (
+          <List.Section>
+            <List.Group>
+              <ButtonItem
+                onClick={() => pushRoute(getLogRoute('logicReasoning', room))}
+              >
+                <Translation
+                  capitalize
+                  i18nKey="showLog"
+                />
+              </ButtonItem>
+            </List.Group>
+          </List.Section>
+        ) : null}
       </List.Root>
     </>
   );

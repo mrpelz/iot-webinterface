@@ -6,7 +6,7 @@ import { useMemo } from 'preact/hooks';
 
 import { useMatch } from '../../hooks/use-api.js';
 import { RouteContext } from '../../hooks/use-route.js';
-import { getHierarchyPath, isPage } from '../../state/navigation.js';
+import { getHierarchyPath, getLog, isPage } from '../../state/navigation.js';
 import { activeRoot$, popRoute, stacks$ } from '../../state/stacks.js';
 import { getTranslation } from '../../state/translation.js';
 import { getBackground } from '../../util/background.js';
@@ -25,6 +25,11 @@ import { Settings } from '../pages/settings.js';
 import { Translation } from '../translation.js';
 import { Screen } from './screen.js';
 
+const LOG_PATHS = {
+  log: '/api/log',
+  logicReasoning: '/api/logic-reasoning',
+} as const;
+
 const Page: FunctionComponent<{ page: string }> = ({ page }) => {
   switch (page) {
     case 'devices': {
@@ -35,12 +40,6 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
     }
     case 'global': {
       return <Global />;
-    }
-    case 'log': {
-      return <Log path="/api/log" />;
-    }
-    case 'logicReasoning': {
-      return <Log path="/api/logic-reasoning" />;
     }
     case 'map': {
       return <FloorPlan />;
@@ -57,10 +56,30 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
   }
 };
 
-// a route is either a page, a place in the hierarchy or the `$id` of an object
+// a route is either a page, a place in the hierarchy, a log with a source or the
+// `$id` of an object
 const Route: FunctionComponent<{ route: string }> = ({ route }) => {
   const [object] = useMatch({ $id: route }, undefined);
   const hierarchyPath = getHierarchyPath(route);
+  const log = getLog(route);
+
+  if (log) {
+    return (
+      <Screen
+        title={
+          <Translation
+            capitalize
+            i18nKey={log.page}
+          />
+        }
+      >
+        <Log
+          path={LOG_PATHS[log.page]}
+          source={log.source}
+        />
+      </Screen>
+    );
+  }
 
   if (hierarchyPath) {
     return (

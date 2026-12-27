@@ -237,6 +237,28 @@ export const getHierarchyPath = (route: string): string[] | undefined => {
 };
 
 /**
+ * LOGS
+ */
+
+const logs = ['log', 'logicReasoning'] as const;
+
+type LogPage = (typeof logs)[number];
+
+/** The route of a log, with only the entries from one source. */
+export const getLogRoute = (page: LogPage, source: string): string =>
+  [page, source].join('.');
+
+/** Which log a route opens, and the source if only that is to be shown. */
+export const getLog = (
+  route: string,
+): { page: LogPage; source?: string } | undefined => {
+  const [name, source] = route.split('.');
+  const page = logs.find((log) => log === name);
+
+  return page && { page, source };
+};
+
+/**
  * START
  */
 
