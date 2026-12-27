@@ -2,7 +2,8 @@ import { Level } from '@iot/iot-monolith/tree';
 import { FunctionComponent } from 'preact';
 
 import { AnyObject } from '../../api.js';
-import { Placeholder } from '../pages/placeholder.js';
+import { Actuator } from './actuator.js';
+import { Automation } from './automation.js';
 import { BinarySensor } from './binary-sensor.js';
 import { TDevice } from './connection.js';
 import { Device } from './device.js';
@@ -31,19 +32,22 @@ export const Details: FunctionComponent<{
     }
 
     case 'input':
+    case 'inputGrouping':
     case 'motion':
     case 'hmmdMotion': {
       return <BinarySensor sensor={object} />;
     }
 
-    case 'inputGrouping':
+    case 'led':
     case 'ledGrouping':
-    case 'outputGrouping': {
-      return <Placeholder />;
+    case 'output':
+    case 'outputGrouping':
+    case 'scene': {
+      return <Actuator actuator={object} />;
     }
 
     case 'automatedInputLogic': {
-      return <OffTimer actuator={object.timerOutput} />;
+      return <Automation automation={object} />;
     }
 
     default: {

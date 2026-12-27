@@ -290,6 +290,10 @@ export const shortenedPath = callbackSignal(
   },
 );
 
+/** The room an object is in, `undefined` for those of the whole home. */
+export const getRoomName = (path: PropertyKey[] = []): RoomName | undefined =>
+  rooms$.value?.find(({ $ }) => path.includes($))?.$;
+
 effect(() => {
   const root = root$.value;
   const home = home$.value;

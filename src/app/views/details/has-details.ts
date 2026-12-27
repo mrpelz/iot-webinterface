@@ -3,8 +3,14 @@ const TYPES = [
   'door',
   'hmmdMotion',
   'input',
+  'inputGrouping',
+  'led',
+  'ledGrouping',
   'motion',
   'offTimer',
+  'output',
+  'outputGrouping',
+  'scene',
   'window',
 ];
 
