@@ -4,8 +4,8 @@ import { Navigation } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
-import { useMatch } from '../../hooks/use-api.js';
 import { RouteContext } from '../../hooks/use-route.js';
+import { api } from '../../main.js';
 import { getHierarchyPath, getLog, isPage } from '../../state/navigation.js';
 import { activeRoot$, popRoute, stacks$ } from '../../state/stacks.js';
 import { getTranslation } from '../../state/translation.js';
@@ -59,7 +59,7 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
 // a route is either a page, a place in the hierarchy, a log with a source or the
 // `$id` of an object
 const Route: FunctionComponent<{ route: string }> = ({ route }) => {
-  const [object] = useMatch({ $id: route }, undefined);
+  const object = api.findObject(route);
   const hierarchyPath = getHierarchyPath(route);
   const log = getLog(route);
 

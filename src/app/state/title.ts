@@ -93,7 +93,7 @@ export const title$ = computed(() => {
     return getCapitalization(getTranslationFallback('hierarchy')).value;
   }
 
-  const [object] = root$.value ? api.match({ $id: route }, undefined) : [];
+  const object = root$.value && api.findObject(route);
 
   return object ? getObjectName(object) : undefined;
 });

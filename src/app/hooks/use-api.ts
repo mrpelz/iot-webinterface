@@ -10,14 +10,11 @@ import {
   InteractionType,
 } from '@iot/iot-monolith/tree-serialization';
 import { ReadonlySignal } from '@preact/signals';
-import { useCallback, useEffect, useMemo } from 'preact/hooks';
+import { useMemo } from 'preact/hooks';
 
 import { TSystem } from '../../common/types.js';
 import { api } from '../main.js';
 import { useArray } from './use-array-compare.js';
-import { useHookDebug } from './use-hook-debug.js';
-import { usePromise, usePromisify } from './use-promise.js';
-import { useAbortableSignalFactory } from './use-signal.js';
 
 export const useCollector = <
   T extends InteractionReference<string, InteractionType.COLLECT>,
@@ -30,21 +27,7 @@ export const useEmitter = <
   T extends InteractionReference<string, InteractionType.EMIT>,
 >(
   object?: T | undefined,
-): ReadonlySignal<unknown> =>
-  useAbortableSignalFactory<
-    [Promise<T['reference']>],
-    ReadonlySignal<unknown>,
-    typeof api.emitter$
-  >(
-    useCallback((...args) => api.emitter$(...args), []),
-    [usePromisify(object?.reference)],
-  );
-
-export const useIsInit = (): boolean =>
-  usePromise(
-    api.isInit.then(() => true),
-    false,
-  );
+): ReadonlySignal<unknown> => api.emitter$(object?.reference);
 
 // @ts-ignore
 export const useMatch = <
@@ -57,19 +40,16 @@ export const useMatch = <
   exclude: E,
   root?: R,
   depth = DEFAULT_MATCH_DEPTH as D,
-): Match<P, E, R, D>[] => {
-  const isInit = useIsInit();
-
-  return useArray(
+): Match<P, E, R, D>[] =>
+  useArray(
     useMemo(
-      () => (isInit ? api.match(pattern, exclude, root, depth) : []),
-      [depth, exclude, isInit, pattern, root],
+      () => api.match(pattern, exclude, root, depth),
+      [depth, exclude, pattern, root],
     ),
   );
-};
 
 export const useIsWebSocketOnline = (): ReadonlySignal<boolean> =>
-  useAbortableSignalFactory(useCallback(() => api.isWebsocketOnline$, []));
+  api.isWebsocketOnline$;
 
 export const useTypedCollector = <
   R extends string,
@@ -92,22 +72,8 @@ export const useTypedCollectorEmitter = <
         valueType: T;
       }
     | undefined,
-): ReadonlySignal<TValueType[T] | undefined> => {
-  useHookDebug('useTypedEmitter');
-
-  return useAbortableSignalFactory<
-    [
-      object extends undefined
-        ? undefined
-        : Promise<Exclude<typeof object, undefined>>,
-    ],
-    ReadonlySignal<TValueType[T] | undefined>,
-    typeof api.typedCollectorEmitter$
-  >(
-    useCallback((...args) => api.typedCollectorEmitter$(...args), []),
-    [usePromisify(object)],
-  );
-};
+): ReadonlySignal<TValueType[T] | undefined> =>
+  api.typedCollectorEmitter$(object);
 
 export const useTypedEmitter = <
   R extends string,
@@ -120,22 +86,7 @@ export const useTypedEmitter = <
         valueType: T;
       }
     | undefined,
-): ReadonlySignal<TValueType[T] | undefined> => {
-  useHookDebug('useTypedEmitter');
-
-  return useAbortableSignalFactory<
-    [
-      object extends undefined
-        ? undefined
-        : Promise<Exclude<typeof object, undefined>>,
-    ],
-    ReadonlySignal<TValueType[T] | undefined>,
-    typeof api.typedEmitter$
-  >(
-    useCallback((...args) => api.typedEmitter$(...args), []),
-    [usePromisify(object)],
-  );
-};
+): ReadonlySignal<TValueType[T] | undefined> => api.typedEmitter$(object);
 
 /** The values of several objects at once, e.g. of all members of a group. */
 export const useTypedEmitters = <
@@ -144,24 +95,8 @@ export const useTypedEmitters = <
   T extends ValueType,
 >(
   objects: { state: S; valueType: T }[],
-): (TValueType[T] | undefined)[] => {
-  const objects_ = useArray(objects);
-
-  const [signals, abort] = useMemo(() => {
-    const abort_ = new AbortController();
-
-    return [
-      objects_.map((object) => api.typedEmitter$(object, abort_)),
-      abort_,
-    ] as const;
-  }, [objects_]);
-
-  useEffect(() => () => abort.abort(), [abort]);
-
-  return signals.map(({ value }) => value);
-};
+): (TValueType[T] | undefined)[] =>
+  objects.map((object) => api.typedEmitter$(object).value);
 
 export const useWebSocketCount = (): ReadonlySignal<number | undefined> =>
-  useAbortableSignalFactory(
-    useCallback((...args) => api.webSocketCount$(...args), []),
-  );
+  api.webSocketCount$();

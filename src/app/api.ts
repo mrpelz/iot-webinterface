@@ -14,17 +14,19 @@ import {
 } from '@iot/iot-monolith/tree-serialization';
 import { isPlainObject } from '@mrpelz/misc-utils/oop';
 import { SharedWorkerSupported } from '@okikio/sharedworker';
-import { computed, ReadonlySignal, signal } from '@preact/signals';
+import { batch, ReadonlySignal, Signal, signal } from '@preact/signals';
 import { Remote, wrap } from 'comlink';
-import { createStore, get, UseStore } from 'idb-keyval';
+import { createStore, entries, get } from 'idb-keyval';
 
-import { API_WORKER_API, TSystem } from '../common/types.js';
+import { API_VALUES, API_WORKER_API, TSystem } from '../common/types.js';
 import { instanceId } from './main.js';
 import { readOnly } from './util/signal.js';
 import { isSafari } from './util/useragent.js';
 
 const WEB_API_UUID = 'c4218bec-e940-4d68-8807-5c43b2aee27b';
 const OBSERVE_NOTIFIER = 'c3a428eb-544e-4d11-927d-4aefcd81210c';
+
+const NO_VALUE = signal(undefined) as ReadonlySignal<undefined>;
 
 export type LevelObject = {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -49,10 +51,10 @@ export class Api {
   private readonly _notifier: BroadcastChannel;
   private _paths?: Map<string, string[][]>;
   private readonly _stateStore = createStore('api_state', 'state');
+  private readonly _values = new Map<string, Signal<unknown>>();
   private readonly _valuesStore = createStore('api_values', 'values');
 
   readonly isInit: Promise<void>;
-  readonly isInit$: ReadonlySignal<boolean>;
   readonly isWebsocketOnline$: ReadonlySignal<boolean>;
 
   constructor() {
@@ -82,31 +84,31 @@ export class Api {
     const { promise, resolve } = Promise.withResolvers<void>();
     this.isInit = promise;
 
-    const isInit$ = signal(false);
-    this.isInit$ = readOnly(isInit$);
-    promise.then(() => (isInit$.value = true));
-
-    this._setNotifierReaction<TSystem>(
-      'hierarchy',
-      (hierarchy) => {
-        this._hierarchy = hierarchy;
-        this._paths = undefined;
-        resolve();
-      },
-      this._stateStore,
-    );
-
     const isWebsocketOnline$ = signal(false);
     this.isWebsocketOnline$ = readOnly(isWebsocketOnline$);
-    this._setNotifierReaction(
-      'online',
-      () => (isWebsocketOnline$.value = true),
-      this._stateStore,
-    );
-    this._setNotifierReaction(
-      'offline',
-      () => (isWebsocketOnline$.value = false),
-      this._stateStore,
+
+    // the last known ones, until the worker has sent the current ones
+    const storedValues = this._loadStoredValues();
+
+    this._notifier.addEventListener(
+      'message',
+      async ({ data }: MessageEvent<API_VALUES | string>) => {
+        if (Array.isArray(data)) {
+          batch(() => {
+            for (const [reference, value] of data) {
+              this._getValue(reference).value = value;
+            }
+          });
+        } else if (data === 'hierarchy') {
+          this._hierarchy = await get('hierarchy', this._stateStore);
+          this._paths = undefined;
+
+          await storedValues;
+          resolve();
+        } else if (data === 'online' || data === 'offline') {
+          isWebsocketOnline$.value = data === 'online';
+        }
+      },
     );
 
     this._api.init();
@@ -141,28 +143,22 @@ export class Api {
     return this._paths.get(id) ?? [];
   }
 
-  private async _setNotifierReaction<T>(
-    key: string,
-    callback: (value: T) => void,
-    store?: UseStore,
-    abort?: AbortController,
-    callbackInit = false,
-  ) {
-    const handleMessage = async ({ data }: MessageEvent) => {
-      if (abort?.signal.aborted || data !== key) return;
+  // one signal for everybody, so what is shown later has its value at once
+  private _getValue(reference: string): Signal<unknown> {
+    const value$ = this._values.get(reference) ?? signal();
+    this._values.set(reference, value$);
 
-      const value = store ? await get(key, store) : undefined;
-      callback(value);
-    };
+    return value$;
+  }
 
-    this._notifier.addEventListener('message', handleMessage, {
-      signal: abort?.signal,
-    });
+  private async _loadStoredValues() {
+    const values = await entries<string, unknown>(this._valuesStore);
 
-    if (callbackInit) {
-      const value = store ? await get(key, store) : undefined;
-      // eslint-disable-next-line callback-return
-      callback(value);
+    for (const [reference, value] of values) {
+      // the worker was faster
+      if (this._values.has(reference)) continue;
+
+      this._getValue(reference).value = value;
     }
   }
 
@@ -182,27 +178,10 @@ export class Api {
     };
   }
 
-  emitter$<T>(
-    reference?: string | Promise<string>,
-    abort?: AbortController,
-  ): ReadonlySignal<T | undefined> {
-    const reference_ = reference ? Promise.resolve(reference) : undefined;
-
-    const signal$ = signal<T | undefined>(undefined);
-
-    if (reference_) {
-      reference_.then((resolved) => {
-        this._setNotifierReaction(
-          resolved,
-          (value) => (signal$.value = value as T | undefined),
-          this._valuesStore,
-          abort,
-          true,
-        );
-      });
-    }
-
-    return computed(() => signal$.value);
+  emitter$<T>(reference?: string): ReadonlySignal<T | undefined> {
+    return reference
+      ? (this._getValue(reference) as ReadonlySignal<T | undefined>)
+      : NO_VALUE;
   }
 
   /** The device something is a part of. */
@@ -218,6 +197,13 @@ export class Api {
    */
   findDevicePath(id: string): string[] | undefined {
     return this._findPaths(id).find((path) => path.at(-3) === 'devices');
+  }
+
+  /** An object by its `$id`. */
+  findObject(id: string): AnyObject | undefined {
+    const path = this.findPath(id);
+
+    return path && (this.getObject(path) as AnyObject);
   }
 
   /**
@@ -266,15 +252,9 @@ export class Api {
       valueType: ValueType;
     },
   >(
-    object?: T | Promise<T> | undefined,
-    abort?: AbortController,
+    object?: T | undefined,
   ): ReadonlySignal<TValueType[T['valueType']] | undefined> {
-    return this.emitter$(
-      (object ? Promise.resolve(object) : undefined)?.then(
-        (resolved) => resolved.setState.reference,
-      ),
-      abort,
-    );
+    return this.emitter$(object?.setState.reference);
   }
 
   typedEmitter$<
@@ -283,19 +263,13 @@ export class Api {
       valueType: ValueType;
     },
   >(
-    object?: T | Promise<T> | undefined,
-    abort?: AbortController,
+    object?: T | undefined,
   ): ReadonlySignal<TValueType[T['valueType']] | undefined> {
-    return this.emitter$(
-      (object ? Promise.resolve(object) : undefined)?.then(
-        (resolved) => resolved.state.reference,
-      ),
-      abort,
-    );
+    return this.emitter$(object?.state.reference);
   }
 
-  webSocketCount$(abort?: AbortController): ReadonlySignal<number | undefined> {
-    return this.emitter$(WEB_API_UUID, abort);
+  webSocketCount$(): ReadonlySignal<number | undefined> {
+    return this.emitter$(WEB_API_UUID);
   }
 }
 

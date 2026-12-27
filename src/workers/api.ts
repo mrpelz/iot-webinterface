@@ -4,7 +4,7 @@ import { expose } from 'comlink';
 import { clear, createStore, set, setMany } from 'idb-keyval';
 import rSock, { WebSocketEvent } from 'resilient-websocket';
 
-import type { API_WORKER_API, TSystem } from '../common/types.js';
+import type { API_VALUES, API_WORKER_API, TSystem } from '../common/types.js';
 import { getFlags } from './util.js';
 
 if (module.hot) module.hot.accept();
@@ -113,12 +113,7 @@ class Api implements API_WORKER_API {
       // eslint-disable-next-line no-console
       if (debug) console.debug(values);
 
-      const entries = Object.entries(values);
-
-      await setMany(entries, this._valuesStore);
-      for (const key of Object.keys(values)) {
-        this._notifier.postMessage(key);
-      }
+      await this._setValues(Object.entries(values));
     }, Number.POSITIVE_INFINITY);
   }
 
@@ -179,16 +174,19 @@ class Api implements API_WORKER_API {
 
         this._valueThrottles.set(
           key,
-          setTimeout(() => {
-            set(key, value, this._valuesStore);
-            this._notifier.postMessage(key);
-          }, VALUE_THROTTLE),
+          setTimeout(() => this._setValues([[key, value]]), VALUE_THROTTLE),
         );
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('WebSocket incoming message error', error);
       }
     });
+  }
+
+  // stored too, for the next start
+  private async _setValues(values: API_VALUES): Promise<void> {
+    this._notifier.postMessage(values);
+    await setMany(values, this._valuesStore);
   }
 
   clearStores(): Promise<void> {

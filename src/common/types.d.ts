@@ -43,6 +43,9 @@ export type SW_API = {
   showNotification: ServiceWorkerRegistration['showNotification'];
 };
 
+/** Values by the references of what they belong to. */
+export type API_VALUES = [reference: string, value: unknown][];
+
 export abstract class API_WORKER_API {
   clearStores: () => Promise<void>;
   init: () => Promise<void>;
