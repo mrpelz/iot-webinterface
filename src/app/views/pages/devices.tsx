@@ -20,6 +20,7 @@ import {
   TDevice,
   useLink,
 } from '../details/connection.js';
+import { DeviceSwipeActions } from '../details/device-actions.js';
 import { ObjectName } from '../key.js';
 import { Readable } from '../readable.js';
 import { Translation } from '../translation.js';
@@ -102,6 +103,7 @@ const DeviceItem: FunctionComponent<{ device: TDevice }> = ({ device }) => {
         <DeviceState device={device} />
         <List.DrillIn />
       </List.Trailing>
+      <DeviceSwipeActions device={device} />
     </List.Item>
   );
 };

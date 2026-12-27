@@ -1,13 +1,11 @@
-import { excludePattern, Level } from '@iot/iot-monolith/tree';
+import { Level } from '@iot/iot-monolith/tree';
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
-import { Alert, List } from '@mrpelz/uikit-ish';
-import { ComponentProps, Fragment, FunctionComponent } from 'preact';
+import { List } from '@mrpelz/uikit-ish';
+import { Fragment, FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
 import { AnyObject, serialized } from '../../api.js';
 import {
-  useMatch,
-  useTypedCollector,
   useTypedCollectorEmitter,
   useTypedEmitter,
 } from '../../hooks/use-api.js';
@@ -19,8 +17,7 @@ import {
 import { api } from '../../main.js';
 import { getHierarchyRoute } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
-import { getObjectName } from '../../state/title.js';
-import { ButtonItem, DetailItem, FlipItem, TriggerItem } from '../items.js';
+import { ButtonItem, DetailItem, FlipItem } from '../items.js';
 import { Translation } from '../translation.js';
 import {
   ConnectionSymbol,
@@ -31,6 +28,7 @@ import {
   TDevice,
   useLink,
 } from './connection.js';
+import { DeviceActionSection } from './device-actions.js';
 import { FunctionItem } from './function-item.js';
 
 type Hello = Exclude<
@@ -412,95 +410,6 @@ const TechnicalSection: FunctionComponent<{
   </List.Section>
 );
 
-const ResetItem: FunctionComponent<{
-  name: string;
-  trigger: ComponentProps<typeof TriggerItem>['trigger'];
-}> = ({ name, trigger }) => {
-  const reset = useTypedCollector(trigger);
-
-  return (
-    <List.Item>
-      <List.Content>
-        <Alert.Root>
-          <Alert.Trigger render={<List.Button destructive />}>
-            <Translation
-              capitalize
-              i18nKey="restartDevice"
-            />
-          </Alert.Trigger>
-          <Alert.Popup>
-            <Alert.Header>
-              <Alert.Title>
-                <Translation
-                  capitalize
-                  i18nKey="restartDevice"
-                />
-              </Alert.Title>
-              <Alert.Description>
-                <Translation i18nKey="restartDeviceDescription" /> ({name})
-              </Alert.Description>
-            </Alert.Header>
-            <Alert.Actions>
-              <Alert.Action>
-                <Translation
-                  capitalize
-                  i18nKey="cancel"
-                />
-              </Alert.Action>
-              <Alert.Action
-                variant="destructive"
-                onClick={() => reset(null)}
-              >
-                <Translation
-                  capitalize
-                  i18nKey="restart"
-                />
-              </Alert.Action>
-            </Alert.Actions>
-          </Alert.Popup>
-        </Alert.Root>
-      </List.Content>
-    </List.Item>
-  );
-};
-
-const ActionSection: FunctionComponent<{ device: TDevice }> = ({ device }) => {
-  const [identifyDevice] = useMatch(
-    { $: 'identifyDevice' as const },
-    excludePattern,
-    device,
-  );
-
-  const [resetDevice] = useMatch(
-    { $: 'resetDevice' as const },
-    excludePattern,
-    device,
-  );
-
-  if (!identifyDevice && !resetDevice) return null;
-
-  return (
-    <List.Section>
-      <List.Group>
-        {identifyDevice ? (
-          <TriggerItem trigger={serialized(identifyDevice.main)}>
-            <Translation
-              capitalize
-              i18nKey="identifyDevice"
-            />
-          </TriggerItem>
-        ) : null}
-        {resetDevice ? (
-          <ResetItem
-            name={getObjectName(device)}
-            trigger={serialized(resetDevice.main)}
-          />
-        ) : null}
-      </List.Group>
-    </List.Section>
-  );
-};
-
 export const Device: FunctionComponent<{ device: TDevice }> = ({ device }) => {
   const connections = useMemo(() => {
     const [connection, updateConnection] = getConnections(device);
@@ -528,7 +437,7 @@ export const Device: FunctionComponent<{ device: TDevice }> = ({ device }) => {
           connection={connection}
         />
       ))}
-      <ActionSection device={device} />
+      <DeviceActionSection device={device} />
       <TechnicalSection
         connections={connections}
         device={device}
