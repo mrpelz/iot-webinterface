@@ -4,27 +4,16 @@ import { forwardRef } from 'preact/compat';
 
 import { colors, dimensions } from '../style.js';
 import { half, multiply } from '../style/dimensions.js';
-import { dependentValue } from '../style/main.js';
 import { GridCell } from './grid.js';
 
 type CellProps = {
-  isHighContrast: boolean;
   onClick?: MouseEventHandler<HTMLElement>;
   span: number;
 };
 
 export const Cell = styled(GridCell)<CellProps>`
-  --background-color: ${dependentValue(
-    'isHighContrast',
-    colors.backgroundSecondary(),
-    colors.backgroundSecondary(70),
-  )};
+  --background-color: ${colors.backgroundSecondary(70)};
   --border-radius: 9px;
-  --border: ${dependentValue(
-    'isHighContrast',
-    () => `solid ${dimensions.hairline()} ${colors.fontPrimary()()}`,
-    'none',
-  )};
 
   overflow: hidden;
   color: ${colors.fontPrimary()};
@@ -40,7 +29,6 @@ export const Header = styled('cell-header')<{
   align-items: center;
   justify-content: space-between;
   padding: ${dimensions.controlBase};
-  border: var(--border);
   background-color: ${colors.backgroundSecondary()};
   block-size: ${multiply(dimensions.controlBase, '4')};
   border-start-end-radius: ${({ borderRadius = true }) =>
@@ -58,13 +46,10 @@ export const Body = styled('cell-body' as 'section', forwardRef)<{
   align-content: flex-start;
   padding: ${dimensions.controlBase};
   background-color: var(--background-color, none);
-  border-block-end: var(--border);
   border-end-end-radius: ${({ borderRadius = true }) =>
     borderRadius ? 'var(--border-radius)' : 'none'};
   border-end-start-radius: ${({ borderRadius = true }) =>
     borderRadius ? 'var(--border-radius)' : 'none'};
-  border-inline-end: var(--border);
-  border-inline-start: var(--border);
   gap: ${dimensions.controlBase};
 `;
 

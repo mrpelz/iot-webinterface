@@ -36,7 +36,6 @@ const s = {
   global: 'global',
   green: 'green',
   hallway: 'hallway',
-  highContrast: 'high contrast',
   home: 'home',
   inactivity: 'inactivity',
   is: 'is',

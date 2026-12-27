@@ -9,7 +9,6 @@ import {
 } from '../../components/controls.js';
 import { Marquee } from '../../components/marquee.js';
 import { I18nKey } from '../../i18n/main.js';
-import { theme$ } from '../../state/theme.js';
 import { Actuator } from './actuators/main.js';
 import { Sensor } from './sensor/main.js';
 
@@ -28,7 +27,6 @@ export const Cell: FunctionComponent<CellProps> = ({
   title,
 }) => (
   <CellComponent
-    isHighContrast={theme$.value === 'highContrast'}
     span={span}
     onClick={onClick}
   >

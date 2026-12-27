@@ -2,7 +2,6 @@ import { computed, signal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 
 import { delayedSignal } from '../util/signal.js';
-import { theme$ } from './theme.js';
 
 export const noBackground = Symbol('noBackground');
 type NoBackground = typeof noBackground;
@@ -21,11 +20,7 @@ const backgroundOverride$ = signal<string | NoBackground | undefined>(
 );
 
 export const background$ = computed(() => {
-  if (
-    theme$.value === 'highContrast' ||
-    !initialDelay$.value ||
-    backgroundOverride$.value === noBackground
-  ) {
+  if (!initialDelay$.value || backgroundOverride$.value === noBackground) {
     return undefined;
   }
 

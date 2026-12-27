@@ -5,7 +5,7 @@ import { breakpointValue } from '../style/breakpoint.js';
 import { double, half, multiply } from '../style/dimensions.js';
 import { mediaQuery } from '../style/main.js';
 
-export const List = styled('ul')<{ isHighContrast: boolean }>`
+export const List = styled('ul')`
   padding: 0;
   margin: 0 auto;
   border-block: ${() =>

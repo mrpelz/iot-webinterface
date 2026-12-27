@@ -6,7 +6,6 @@ export const staticStrings = {
   isRetina3x: '(-webkit-min-device-pixel-ratio: 3)',
   prefersDarkTheme: '(prefers-color-scheme: dark)',
   prefersLightTheme: '(prefers-color-scheme: light)',
-  prefersMoreContrast: '(prefers-contrast: more)',
   safeAreaInsetBottom: cssVar(
     'safe-area-inset-bottom',
     cssEnv('safe-area-inset-bottom'),
