@@ -4,7 +4,7 @@ import { Alert, List } from '@mrpelz/uikit-ish';
 import { ComponentProps, Fragment, FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
-import { serialized } from '../../api.js';
+import { AnyObject, serialized } from '../../api.js';
 import {
   useMatch,
   useTypedCollector,
@@ -134,20 +134,32 @@ const FunctionsSection: FunctionComponent<{ device: TDevice }> = ({
   device,
 }) => {
   const functions = useMemo(() => {
-    const parentPath = serialized(device).$path?.slice(0, -1) ?? [];
-    const parent = api.getObject(parentPath);
+    const path = serialized(device).$path ?? [];
 
-    // the timer of an output is a function of its own
-    return Object.entries(parent ?? {})
-      .filter(([, object]) => object?.level === Level.PROPERTY)
-      .flatMap(([key, object]) =>
-        'offTimer' in object
-          ? [
-              [key, object] as const,
-              [`${key}.offTimer`, object.offTimer] as const,
-            ]
-          : [[key, object] as const],
-      );
+    // with ESP-NOW, there is all of it for each connection
+    const { espNow, wifi } = device as { espNow?: object; wifi?: object };
+    const containers: [prefix: string, container?: object][] = [
+      ['', api.getObject(path.slice(0, -1))],
+      ['espNow.', espNow],
+      ['wifi.', wifi],
+    ];
+
+    const result: [string, AnyObject][] = [];
+
+    for (const [prefix, container] of containers) {
+      for (const [key, object] of Object.entries(container ?? {})) {
+        if (object?.level !== Level.PROPERTY) continue;
+
+        result.push([`${prefix}${key}`, object]);
+
+        // the timer of an output is a function of its own
+        if ('offTimer' in object) {
+          result.push([`${prefix}${key}.offTimer`, object.offTimer]);
+        }
+      }
+    }
+
+    return result;
   }, [device]);
 
   if (functions.length === 0) return null;

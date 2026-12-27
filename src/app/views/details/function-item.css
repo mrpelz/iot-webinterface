@@ -1,0 +1,9 @@
+.button-pressed {
+  animation: button-pressed 2s ease-out;
+}
+
+@keyframes button-pressed {
+  from {
+    color: var(--color-ui-primary);
+  }
+}

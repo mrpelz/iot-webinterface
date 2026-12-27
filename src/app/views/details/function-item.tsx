@@ -1,23 +1,31 @@
+import './function-item.css';
+
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
 import { List, Stack, Switch } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
+import { useState } from 'preact/hooks';
 
 import { AnyObject, getId, serialized } from '../../api.js';
 import { useActuator } from '../../hooks/use-actuator.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { useOffTimer } from '../../hooks/use-off-timer.js';
+import { useOnChange } from '../../hooks/use-on-change.js';
 import { useBinarySensor, useMeasurement } from '../../hooks/use-sensor.js';
 import { useDateFromEpoch, useTimeLabel } from '../../hooks/use-time-label.js';
 import {
   TActuator,
   TBinarySensor,
   TButton,
+  TBuzzer,
   TNumericSensor,
   TOffTimer,
   TOpenSensor,
+  TRFReadout,
+  TRGBLight,
 } from '../../objects.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getObjectName, isTechnical } from '../../state/title.js';
+import { getLabel } from '../../state/translation.js';
 import { Key } from '../key.js';
 import { Translation } from '../translation.js';
 import { hasDetails } from './has-details.js';
@@ -50,11 +58,24 @@ const ActuatorState: FunctionComponent<{
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
-const ButtonState: FunctionComponent<{ button: TButton }> = ({ button }) => {
+const ButtonState: FunctionComponent<{
+  button: TButton | TRFReadout;
+}> = ({ button }) => {
   const { value } = useTypedEmitter(serialized(button.lastSeen.main));
 
+  const label = useTimeLabel(useDateFromEpoch(value));
+
+  // lights up as it is pressed
+  const [presses, setPresses] = useState(0);
+  useOnChange(value, () => setPresses((old) => old + 1));
+
   return (
-    <List.Detail>{useTimeLabel(useDateFromEpoch(value)) ?? '—'}</List.Detail>
+    <List.Detail
+      key={presses}
+      className={presses ? 'button-pressed' : undefined}
+    >
+      {label ?? '—'}
+    </List.Detail>
   );
 };
 
@@ -75,6 +96,28 @@ const NumericSensorState: FunctionComponent<{
 }> = ({ sensor }) => (
   <List.Detail>{useMeasurement(sensor, sensor.$).label}</List.Detail>
 );
+
+// a frequency, or the share of each color
+const OutputState: FunctionComponent<{ output: TBuzzer | TRGBLight }> = ({
+  output,
+}) => {
+  const { value } = useTypedEmitter(serialized(output.main));
+
+  const label = (() => {
+    if (typeof value === 'number') return value ? `${value} Hz` : undefined;
+
+    const {
+      b = 0,
+      g = 0,
+      r = 0,
+    } = (value ?? {}) as Partial<Record<'b' | 'g' | 'r', number>>;
+    if (!r && !g && !b) return undefined;
+
+    return `${[r, g, b].map((share) => Math.round(share * 100)).join('/')} %`;
+  })();
+
+  return <List.Detail>{label ?? getLabel('off')}</List.Detail>;
+};
 
 const OffTimerState: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -115,7 +158,8 @@ const FunctionState: FunctionComponent<{
     }
 
     case 'button':
-    case 'buttonPrimitive': {
+    case 'buttonPrimitive':
+    case 'rfReadout': {
       return <ButtonState button={object} />;
     }
 
@@ -137,6 +181,12 @@ const FunctionState: FunctionComponent<{
 
     case 'offTimer': {
       return <OffTimerState timer={object} />;
+    }
+
+    // not in `AnyObject`, as only the test room has them
+    case 'buzzer' as typeof object.$:
+    case 'ledRGB' as typeof object.$: {
+      return <OutputState output={object as unknown as TBuzzer | TRGBLight} />;
     }
 
     default: {

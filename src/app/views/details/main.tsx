@@ -2,7 +2,7 @@ import { Level } from '@iot/iot-monolith/tree';
 import { FunctionComponent } from 'preact';
 
 import { AnyObject } from '../../api.js';
-import { isRoomTracking } from '../../objects.js';
+import { isRoomTracking, TBuzzer, TRGBLight } from '../../objects.js';
 import { Actuator } from './actuator.js';
 import { Appliance } from './appliance.js';
 import { Automation } from './automation.js';
@@ -13,6 +13,7 @@ import { NumericSensor } from './numeric-sensor.js';
 import { Occupancy } from './occupancy.js';
 import { OffTimer } from './off-timer.js';
 import { OpenSensor } from './open-sensor.js';
+import { RFReadout } from './rf-readout.js';
 
 export const Details: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -68,6 +69,16 @@ export const Details: FunctionComponent<{
     case 'dryer':
     case 'washer': {
       return <Appliance appliance={object} />;
+    }
+
+    case 'rfReadout': {
+      return <RFReadout readout={object} />;
+    }
+
+    // not in `AnyObject`, as only the test room has them
+    case 'buzzer' as typeof object.$:
+    case 'ledRGB' as typeof object.$: {
+      return <Actuator actuator={object as unknown as TBuzzer | TRGBLight} />;
     }
 
     default: {

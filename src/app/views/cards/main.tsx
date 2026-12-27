@@ -4,11 +4,12 @@ import { Grid, Typography } from '@mrpelz/uikit-ish';
 import { FunctionComponent, VNode } from 'preact';
 
 import { AnyObject, getId } from '../../api.js';
-import { isRoomTracking } from '../../objects.js';
+import { isRoomTracking, TBuzzer, TRGBLight } from '../../objects.js';
 import { Readable } from '../readable.js';
 import { Translation } from '../translation.js';
 import { BrightnessCard, SwitchCard, TriggerCard } from './actuators.js';
 import { ApplianceCard } from './appliance.js';
+import { BuzzerCard, RGBCard } from './device-only.js';
 import { MediaCard } from './media.js';
 import { BinarySensorCard, NumericSensorCard } from './sensors.js';
 import { OccupancyCard, SunCard } from './surroundings.js';
@@ -133,6 +134,25 @@ const getCard = (object: AnyObject): VNode | null => {
         <SunCard
           key={key}
           sun={object}
+        />
+      );
+    }
+
+    // not in `AnyObject`, as only the test room has them
+    case 'buzzer' as typeof object.$: {
+      return (
+        <BuzzerCard
+          key={key}
+          buzzer={object as unknown as TBuzzer}
+        />
+      );
+    }
+
+    case 'ledRGB' as typeof object.$: {
+      return (
+        <RGBCard
+          key={key}
+          light={object as unknown as TRGBLight}
         />
       );
     }
