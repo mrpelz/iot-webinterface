@@ -17,6 +17,7 @@ import { Details } from '../details/main.js';
 import { Devices } from '../pages/devices.js';
 import { Diagnostics } from '../pages/diagnostics.js';
 import { Hierarchy } from '../pages/hierarchy.js';
+import { Log } from '../pages/log.js';
 import { Test } from '../pages/navigation-test.js';
 import { Placeholder } from '../pages/placeholder.js';
 import { Settings } from '../pages/settings.js';
@@ -30,6 +31,12 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
     }
     case 'diagnostics': {
       return <Diagnostics />;
+    }
+    case 'log': {
+      return <Log path="/api/log" />;
+    }
+    case 'logicReasoning': {
+      return <Log path="/api/logic-reasoning" />;
     }
     case 'settings': {
       return <Settings />;

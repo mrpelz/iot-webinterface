@@ -136,12 +136,7 @@ const FunctionsSection: FunctionComponent<{ device: TDevice }> = ({
 }) => {
   const functions = useMemo(() => {
     const parentPath = serialized(device).$path?.slice(0, -1) ?? [];
-
-    // eslint-disable-next-line unicorn/no-array-reduce
-    const parent = parentPath.reduce<object | undefined>(
-      (object, key) => object?.[key as keyof typeof object],
-      api.hierarchy,
-    );
+    const parent = api.getObject(parentPath);
 
     return Object.entries(parent ?? {}).filter(
       ([, object]) => object?.level === Level.PROPERTY,

@@ -173,6 +173,15 @@ export class Api {
     return computed(() => signal$.value);
   }
 
+  /** An object by its place in the hierarchy (`$path`). */
+  getObject(path: PropertyKey[]): object | undefined {
+    // eslint-disable-next-line unicorn/no-array-reduce
+    return path.reduce<object | undefined>(
+      (object, key) => object?.[key as keyof typeof object],
+      this.hierarchy,
+    );
+  }
+
   match<
     P extends object,
     E,
