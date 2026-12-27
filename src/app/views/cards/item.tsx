@@ -37,7 +37,9 @@ export const CardItem: FunctionComponent<{
       reorderHandle={layout?.handle}
       size={layout?.sizes[id] ?? defaultSize}
       supportedSizes={supportedSizes}
-      onSizeChange={(size) => layout?.resize(id, size)}
+      onSizeChange={(size) =>
+        layout?.resize(id, size === defaultSize ? undefined : size)
+      }
     >
       {children}
       <Grid.RemoveButton

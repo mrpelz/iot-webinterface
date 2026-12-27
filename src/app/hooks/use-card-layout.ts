@@ -9,7 +9,7 @@ import { RouteContext } from './use-route.js';
 type SectionLayout = {
   hidden?: string[];
   order?: readonly string[];
-  sizes?: Record<string, GridSize>;
+  sizes?: Record<string, GridSize | undefined>;
 };
 
 type PageLayout = Record<string, SectionLayout | undefined>;
@@ -23,6 +23,16 @@ type EditingState = readonly [
   isEditing: boolean,
   setEditing: (isEditing: boolean) => void,
 ];
+
+/** Without what is not set, `undefined` if that leaves nothing. */
+const omitEmpty = <T extends object>(input: T): T | undefined => {
+  const entries = Object.entries(input).filter(
+    ([, value]) =>
+      value !== undefined && !(Array.isArray(value) && value.length === 0),
+  );
+
+  return entries.length > 0 ? (Object.fromEntries(entries) as T) : undefined;
+};
 
 /** Whether the cards of a page are being edited. */
 export const EditingContext = createContext<EditingState>([
@@ -45,7 +55,7 @@ export const usePageLayout = (): PageLayoutState => {
 export type CardLayout = {
   handle: GridReorderHandle;
   hide: (id: string) => void;
-  resize: (id: string, size: GridSize) => void;
+  resize: (id: string, size?: GridSize) => void;
   sizes: NonNullable<SectionLayout['sizes']>;
 };
 
@@ -69,11 +79,14 @@ export const useSectionLayout = (
   const layout = pageLayout?.[section];
   const { hidden = [], order = [], sizes = {} } = layout ?? {};
 
+  // only what differs from the default is kept, in the end nothing at all
   const change = (changes: SectionLayout) =>
-    setPageLayout((previous) => ({
-      ...previous,
-      [section]: { ...previous?.[section], ...changes },
-    }));
+    setPageLayout((previous) =>
+      omitEmpty({
+        ...previous,
+        [section]: omitEmpty({ ...previous?.[section], ...changes }),
+      }),
+    );
 
   const ordered = [...new Set([...order, ...ids])].filter((id) =>
     ids.includes(id),
@@ -81,13 +94,18 @@ export const useSectionLayout = (
 
   return {
     handle: Grid.useCreateReorderHandle({
-      onReorder: (reordering) =>
-        change({ order: Grid.reorder(ordered, reordering, (id) => id) }),
+      onReorder: (reordering) => {
+        const next = Grid.reorder(ordered, reordering, (id) => id);
+        const isDefault = next.every((id, index) => id === ids[index]);
+
+        change({ order: isDefault ? undefined : next });
+      },
     }),
     hidden: ordered.filter((id) => hidden.includes(id)),
     hide: (id) => change({ hidden: [...hidden, id] }),
     isChanged: Boolean(layout),
-    resize: (id, size) => change({ sizes: { ...sizes, [id]: size } }),
+    resize: (id, size) =>
+      change({ sizes: omitEmpty({ ...sizes, [id]: size }) }),
     show: (id) => change({ hidden: hidden.filter((other) => other !== id) }),
     shown: ordered.filter((id) => !hidden.includes(id)),
     sizes,
