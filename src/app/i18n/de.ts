@@ -1,4 +1,6 @@
 const s = {
+  absoluteTimesDescription:
+    'Zeigt, wann etwas war, statt wie lange es her ist.',
   active: 'aktiv',
   adjacent: 'angrenzend',
   air: 'luft',
@@ -9,6 +11,12 @@ const s = {
   astronomic: 'astronomisch',
   astronomicalTwilight: 'astronomische dämmerung',
   auto: 'automatisch',
+  automationOffDescription:
+    'Ignoriert ihre Auslöser, bis sie hier eingeschaltet wird. Taster gehen weiterhin.',
+  automationOnDescription:
+    'Ihre Auslöser schalten das Licht ein. Sobald keiner mehr aktiv ist, läuft der Aus-Timer, danach geht das Licht aus.',
+  automationPausedDescription:
+    'Ignoriert ihre Auslöser, z.B. weil das Licht von Hand ausgeschaltet wurde. Läuft weiter, sobald das Licht wieder eingeschaltet wird oder der Pausen-Timer abgelaufen ist.',
   automations: 'automationen',
   avr: 'AV-receiver',
   back: 'zurück',
@@ -72,7 +80,10 @@ const s = {
   home: 'zuhause',
   hours: 'stunden',
   identifyDevice: 'gerät identifizieren',
+  inactive: 'inaktiv',
   inactivity: 'inaktivität',
+  inactivityTimeoutDescription:
+    'Nach dieser Zeit ohne Berührung werden Startseite und Bildschirmschoner gezeigt.',
   infoscreen: 'infoscreen',
   insertSeparator: 'Trennlinie einfügen',
   ipDevice: 'netzwerk',
@@ -116,7 +127,6 @@ const s = {
   nightstand: 'nachttisch',
   no: 'nein',
   none: 'keine',
-  notPaused: 'nicht pausiert',
   notWatching: 'schaut weg',
   notification: 'benachrichtigung',
   now: 'jetzt',
@@ -124,6 +134,8 @@ const s = {
   of: 'von',
   off: 'aus',
   offBySchedule: 'aus nach zeitplan',
+  offTimerDescription:
+    'Startet beim Einschalten und schaltet aus, sobald er abgelaufen ist.',
   office: 'büro',
   offline: 'offline',
   ok: 'OK',
@@ -146,7 +158,10 @@ const s = {
   property: 'eigenschaft',
   quality: 'qualität',
   rampTime: 'rampenzeit',
+  rampTimeDescription: 'Wie lange es bis zu einer anderen Helligkeit dauert.',
   randomize: 'randomisieren',
+  randomizeScreensaverPositionDescription:
+    'Bewegt die Uhr, damit sie nicht in den Bildschirm einbrennt.',
   red: 'rot',
   refresh: 'aktualisieren',
   relativeHumidity: 'relative luftfeuchtigkeit',
@@ -158,6 +173,8 @@ const s = {
   restartDeviceDescription: 'Es reagiert einige Sekunden lang nicht.',
   restartTimer: 'timer neu starten',
   restored: 'wiederhergestellt',
+  restoredDescription:
+    'Ob der Zustand von vor dem letzten Neustart des Backends stammt und seitdem nicht empfangen wurde.',
   rgb: 'RGB',
   right: 'rechts',
   rinsing: 'spülen',
@@ -167,6 +184,8 @@ const s = {
   safety: 'sicherheit',
   scene: 'szene',
   schedule: 'zeitplan',
+  scheduleDescription:
+    'Solange ihr Zeitplan inaktiv ist, werden Auslöser ignoriert.',
   scheduledRamp: 'geplante sequenz',
   screensaver: 'bildschirmschoner',
   security: 'sicherheit',
@@ -183,6 +202,7 @@ const s = {
   spinSpeed: 'schleuderdrehzahl',
   spinning: 'schleudern',
   start: 'start',
+  startPageDescription: 'Wird zuerst gezeigt, und wieder nach Inaktivität.',
   startTimer: 'timer starten',
   state: 'status',
   staticPage: 'statische seite',
@@ -195,6 +215,8 @@ const s = {
   system: 'system',
   table: 'tisch',
   tamperSwitch: 'sabotageschalter',
+  tamperSwitchDescription:
+    'Ausgelöst, wenn das Gehäuse des Sensors geöffnet wird.',
   technicalDetails: 'technische details',
   temperature: 'temperatur',
   theme: 'theme',
@@ -202,12 +224,18 @@ const s = {
   timeout: 'timeout',
   timer: 'timer',
   timerAutomation: 'pausen-timer',
+  timerAutomationDescription:
+    'Startet, wenn die Automatisierung pausiert wird, und beendet die Pause, sobald er abgelaufen ist.',
   timerOutput: 'aus-timer',
+  timerOutputDescription:
+    'Startet, sobald keiner der Auslöser mehr aktiv ist, und schaltet das Licht aus, sobald er abgelaufen ist.',
   timers: 'timer',
   tracking: 'anwesenheit',
   trigger: 'auslösen',
   triggerCount: 'auslöser bisher',
   triggerThreshold: 'auslöseschwelle',
+  triggerThresholdDescription:
+    'Wie oft hintereinander Bewegung erkannt werden muss, damit sie zählt.',
   triggered: 'ausgelöst',
   triggeredBy: 'ausgelöst durch',
   turningOff: 'schaltet aus',
@@ -216,8 +244,13 @@ const s = {
   unknownPerson: 'unbekannte person',
   until: 'bis',
   upToDate: 'aktuell',
+  upToDateDescription:
+    'Nein, wenn der Sensor länger als üblich keinen Wert gemeldet hat.',
   updateCheckInterval: 'update-prüfinterval',
+  updateCheckIntervalDescription:
+    'Wie oft nach einer neuen Version dieser App gesucht wird.',
   updateUnattended: 'unbeaufsichtigtes update',
+  updateUnattendedDescription: 'Installiert eine neue Version ohne Nachfrage.',
   uvIndex: 'UV-Index',
   value: 'wert',
   wakeup: 'aufwach',

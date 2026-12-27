@@ -29,6 +29,7 @@ import {
   useDateFromEpoch,
   useRelativeTimeLabel,
 } from '../hooks/use-time-label.js';
+import { getTranslation } from '../state/translation.js';
 import { Key } from './key.js';
 import { Translation } from './translation.js';
 
@@ -38,6 +39,15 @@ const Label: FunctionComponent<{ i18nKey?: string }> = ({ i18nKey }) => (
     i18nKey={i18nKey}
   />
 );
+
+/** What a setting is good for, if there is a text for it. */
+const Description: FunctionComponent<{ i18nKey: string }> = ({ i18nKey }) => {
+  const description = getTranslation(`${i18nKey}Description`).value;
+
+  return description ? (
+    <List.Subtitle className="item-description">{description}</List.Subtitle>
+  ) : null;
+};
 
 // a value with its label
 export const DetailItem: FunctionComponent<
@@ -55,6 +65,7 @@ export const DetailItem: FunctionComponent<
         )}
       </List.Title>
       {subtitle ? <List.Subtitle>{subtitle}</List.Subtitle> : null}
+      {'i18nKey' in label ? <Description i18nKey={label.i18nKey} /> : null}
     </List.Content>
     <List.Trailing className="detail-item-value">
       <List.Detail className="detail-item-value">{children ?? '—'}</List.Detail>
@@ -102,6 +113,7 @@ export const SwitchItem: FunctionComponent<{
         <List.Title id={id}>
           <Label i18nKey={i18nKey} />
         </List.Title>
+        <Description i18nKey={i18nKey} />
       </List.Content>
       <List.Trailing>
         <Switch.Root
@@ -166,6 +178,7 @@ export const SelectItem: FunctionComponent<{
         <List.Title id={id}>
           <Label i18nKey={i18nKey} />
         </List.Title>
+        <Description i18nKey={i18nKey} />
       </List.Content>
       <List.Trailing>
         <Menu.Root size={size}>
@@ -212,6 +225,7 @@ export const TextItem: FunctionComponent<
       <TextField.Label>
         <Label i18nKey={i18nKey} />
       </TextField.Label>
+      <Description i18nKey={i18nKey} />
     </List.Content>
     <List.Trailing>
       <TextField.Control

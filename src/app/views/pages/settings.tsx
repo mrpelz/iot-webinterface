@@ -221,6 +221,7 @@ const UpdateSection: FunctionComponent = () => (
         i18nKey="updateCheckInterval"
         inputMode="numeric"
         placeholder="0"
+        unit="ms"
         value={flags$.updateCheckInterval.value}
         onChange={(value) => {
           flags$.updateCheckInterval.value = Number.parseInt(value, 10) || null;

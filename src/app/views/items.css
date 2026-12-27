@@ -15,3 +15,8 @@
   user-select: text;
   white-space: normal;
 }
+
+/* A description wraps next to a short value, instead of pushing it away. */
+.uikit-list-content:has(> .item-description) {
+  flex: 3 1 0;
+}

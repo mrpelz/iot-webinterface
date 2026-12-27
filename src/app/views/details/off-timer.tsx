@@ -3,7 +3,7 @@ import { List, Progress, Roll, Stack, Typography } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useState } from 'preact/hooks';
 
-import { serialized } from '../../api.js';
+import { getId, serialized } from '../../api.js';
 import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { useCloseOnLeave } from '../../hooks/use-route.js';
 import {
@@ -14,6 +14,7 @@ import {
   useDurationLabel,
   useTimeIncrement,
 } from '../../hooks/use-time-label.js';
+import { api } from '../../main.js';
 import { TOffTimer } from '../../objects.js';
 import { getTranslationFallback } from '../../state/translation.js';
 import { FlipItem, TriggerItem } from '../items.js';
@@ -134,6 +135,15 @@ const DurationRoll: FunctionComponent<{
   );
 };
 
+// the timers of an automation do something else than those of a light
+const getDescriptionKey = (timer: object) => {
+  const name = api.findPath(getId(timer))?.at(-1) ?? '';
+
+  return ['timerAutomation', 'timerOutput'].includes(name)
+    ? `${name}Description`
+    : 'offTimerDescription';
+};
+
 export const OffTimer: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
@@ -239,6 +249,9 @@ export const OffTimer: FunctionComponent<{
             </TriggerItem>
           ) : null}
         </List.Group>
+        <List.Footer>
+          <Translation i18nKey={getDescriptionKey(actuator)} />
+        </List.Footer>
       </List.Section>
     </List.Root>
   );

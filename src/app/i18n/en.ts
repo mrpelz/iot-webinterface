@@ -1,4 +1,6 @@
 const s = {
+  absoluteTimesDescription:
+    'Shows when something happened, instead of how long ago.',
   active: 'active',
   adjacent: 'adjacent',
   air: 'air',
@@ -9,6 +11,12 @@ const s = {
   astronomic: 'astronomic',
   astronomicalTwilight: 'astronomical twilight',
   auto: 'auto',
+  automationOffDescription:
+    'Ignores its triggers until it’s turned on here. Buttons still work.',
+  automationOnDescription:
+    'Its triggers switch the light on. Once none of them is active any longer, the off timer runs, then the light goes off.',
+  automationPausedDescription:
+    'Ignores its triggers, e.g. as the light was switched off by hand. Goes on once the light is switched on again or the pause timer has run out.',
   automations: 'automations',
   avr: 'AV receiver',
   back: 'back',
@@ -72,7 +80,10 @@ const s = {
   home: 'home',
   hours: 'hours',
   identifyDevice: 'identify device',
+  inactive: 'inactive',
   inactivity: 'inactivity',
+  inactivityTimeoutDescription:
+    'After this time without a touch, the start page and the screensaver are shown.',
   infoscreen: 'info screen',
   insertSeparator: 'insert separator',
   ipDevice: 'network',
@@ -115,7 +126,6 @@ const s = {
   night: 'night',
   no: 'no',
   none: 'none',
-  notPaused: 'not paused',
   notWatching: 'not watching',
   notification: 'notification',
   now: 'now',
@@ -123,6 +133,8 @@ const s = {
   of: 'of',
   off: 'off',
   offBySchedule: 'off by schedule',
+  offTimerDescription:
+    'Starts as it’s switched on, and switches it off once it has run out.',
   office: 'office',
   offline: 'offline',
   ok: 'OK',
@@ -145,7 +157,10 @@ const s = {
   property: 'property',
   quality: 'quality',
   rampTime: 'ramp time',
+  rampTimeDescription: 'How long it takes to get to another brightness.',
   randomize: 'randomize',
+  randomizeScreensaverPositionDescription:
+    'Moves the clock, so it doesn’t burn into the screen.',
   red: 'red',
   refresh: 'refresh',
   relativeHumidity: 'relative humidity',
@@ -157,6 +172,8 @@ const s = {
   restartDeviceDescription: 'It won’t react for a few seconds.',
   restartTimer: 'restart timer',
   restored: 'restored',
+  restoredDescription:
+    'Whether the state was known from before the last restart of the backend, and not received since.',
   rgb: 'RGB',
   right: 'right',
   rinsing: 'rinsing',
@@ -165,6 +182,7 @@ const s = {
   safety: 'safety',
   scene: 'scene',
   schedule: 'schedule',
+  scheduleDescription: 'While its schedule is inactive, triggers are ignored.',
   scheduledRamp: 'scheduled ramp',
   screensaver: 'screensaver',
   security: 'security',
@@ -182,6 +200,7 @@ const s = {
   spinning: 'spinning',
   stand: 'stand',
   start: 'start',
+  startPageDescription: 'Shown first, and again after inactivity.',
   startTimer: 'start timer',
   state: 'state',
   staticPage: 'static page',
@@ -193,6 +212,7 @@ const s = {
   switchedBy: 'switched by',
   system: 'system',
   tamperSwitch: 'tamper switch',
+  tamperSwitchDescription: 'Triggered as the housing of the sensor is opened.',
   technicalDetails: 'technical details',
   temperature: 'temperature',
   theme: 'theme',
@@ -200,12 +220,18 @@ const s = {
   timeout: 'timeout',
   timer: 'timer',
   timerAutomation: 'pause timer',
+  timerAutomationDescription:
+    'Starts as the automation is paused, and ends the pause once it has run out.',
   timerOutput: 'off timer',
+  timerOutputDescription:
+    'Starts once none of the triggers is active any longer, and switches the light off once it has run out.',
   timers: 'timers',
   tracking: 'occupancy',
   trigger: 'trigger',
   triggerCount: 'triggers so far',
   triggerThreshold: 'trigger threshold',
+  triggerThresholdDescription:
+    'How often motion has to be detected in a row for it to count.',
   triggered: 'triggered',
   triggeredBy: 'triggered by',
   turningOff: 'turning off',
@@ -214,8 +240,13 @@ const s = {
   unknownPerson: 'unknown person',
   until: 'until',
   upToDate: 'up to date',
+  upToDateDescription:
+    'No, if the sensor hasn’t told a value for longer than usual.',
   updateCheckInterval: 'update check-interval',
+  updateCheckIntervalDescription:
+    'How often to look for a new version of this app.',
   updateUnattended: 'update unattended',
+  updateUnattendedDescription: 'Installs a new version without asking.',
   uvIndex: 'UV index',
   value: 'value',
   wakeup: 'wakeup',

@@ -1,5 +1,5 @@
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
-import { List } from '@mrpelz/uikit-ish';
+import { List, Segmented } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
@@ -8,44 +8,80 @@ import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { TAutomatedInputLogic } from '../../objects.js';
 import { getLogRoute, getRoomName } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
+import { getLabel } from '../../state/translation.js';
 import { Cards, CardSection } from '../cards/main.js';
-import { ButtonItem, DetailItem, SwitchItem } from '../items.js';
+import { ButtonItem, DetailItem } from '../items.js';
 import { Translation } from '../translation.js';
 
-/** All that has to be on for the automation to do something. */
-const Conditions: FunctionComponent<{
+const modes = ['on', 'paused', 'off'] as const;
+
+const descriptions = {
+  off: 'automationOffDescription',
+  on: 'automationOnDescription',
+  paused: 'automationPausedDescription',
+} as const;
+
+/** Whether the automation does something, and if not, until when. */
+const Mode: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   automation: TAutomatedInputLogic;
 }> = ({ automation: { automationEnable } }) => {
   const { manual, permanent } = automationEnable;
+  // not every automation has a schedule
   const { scheduled } = useMemo(
     () => ensureKeys(automationEnable, 'scheduled'),
     [automationEnable],
   );
 
-  const { value: isPermanent } = useTypedEmitter(serialized(permanent));
-  const { value: isManual } = useTypedEmitter(serialized(manual));
+  const { value: isPermanent = false } = useTypedEmitter(serialized(permanent));
+  const { value: isManual = false } = useTypedEmitter(serialized(manual));
   const { value: isScheduled } = useTypedEmitter(serialized(scheduled));
 
+  const setPermanent = useTypedCollector(serialized(permanent));
+  const setManual = useTypedCollector(serialized(manual));
+
+  const mode = (() => {
+    if (!isPermanent) return 'off';
+
+    return isManual ? 'on' : 'paused';
+  })();
+
   return (
-    <List.Group>
-      <SwitchItem
-        i18nKey="enabled"
-        isOn={isPermanent}
-        onChange={useTypedCollector(serialized(permanent))}
-      />
-      <SwitchItem
-        i18nKey="notPaused"
-        isOn={isManual}
-        onChange={useTypedCollector(serialized(manual))}
-      />
-      {scheduled ? (
-        <DetailItem i18nKey="schedule">
-          <Translation i18nKey={isScheduled ? 'on' : 'off'} />
-        </DetailItem>
-      ) : null}
-    </List.Group>
+    <List.Section>
+      <List.Group>
+        <List.Item>
+          <List.Span>
+            <Segmented.Root
+              aria-label={getLabel('state')}
+              value={mode}
+              onValueChange={(next) => {
+                setPermanent(next !== 'off');
+                if (next !== 'off') setManual(next === 'on');
+              }}
+            >
+              {modes.map((name) => (
+                <Segmented.Item
+                  key={name}
+                  value={name}
+                >
+                  {getLabel(name)}
+                </Segmented.Item>
+              ))}
+              <Segmented.Highlight />
+            </Segmented.Root>
+          </List.Span>
+        </List.Item>
+        {scheduled ? (
+          <DetailItem i18nKey="schedule">
+            {getLabel(isScheduled ? 'active' : 'inactive')}
+          </DetailItem>
+        ) : null}
+      </List.Group>
+      <List.Footer>
+        <Translation i18nKey={descriptions[mode]} />
+      </List.Footer>
+    </List.Section>
   );
 };
 
@@ -65,6 +101,9 @@ export const Automation: FunctionComponent<{
 
   return (
     <>
+      <List.Root>
+        <Mode automation={automation} />
+      </List.Root>
       <Cards>
         <CardSection objects={[automation]} />
         <CardSection
@@ -80,11 +119,8 @@ export const Automation: FunctionComponent<{
           objects={[timerOutput, timerAutomation]}
         />
       </Cards>
-      <List.Root>
-        <List.Section>
-          <Conditions automation={automation} />
-        </List.Section>
-        {room ? (
+      {room ? (
+        <List.Root>
           <List.Section>
             <List.Group>
               <ButtonItem
@@ -97,8 +133,8 @@ export const Automation: FunctionComponent<{
               </ButtonItem>
             </List.Group>
           </List.Section>
-        ) : null}
-      </List.Root>
+        </List.Root>
+      ) : null}
     </>
   );
 };
