@@ -19,7 +19,7 @@ import { FloorPlan } from '../pages/floor-plan.js';
 import { Hierarchy } from '../pages/hierarchy.js';
 import { Log } from '../pages/log.js';
 import { Test } from '../pages/navigation-test.js';
-import { Placeholder } from '../pages/placeholder.js';
+import { Global, Room } from '../pages/room.js';
 import { Settings } from '../pages/settings.js';
 import { Translation } from '../translation.js';
 import { Screen } from './screen.js';
@@ -31,6 +31,9 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
     }
     case 'diagnostics': {
       return <Diagnostics />;
+    }
+    case 'global': {
+      return <Global />;
     }
     case 'log': {
       return <Log path="/api/log" />;
@@ -48,7 +51,7 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
       return <Test />;
     }
     default: {
-      return <Placeholder />;
+      return <Room name={page} />;
     }
   }
 };
@@ -103,13 +106,13 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
   );
 };
 
-const RouteProvider: FunctionComponent<{ index: number; root: string }> = ({
-  children,
-  index,
-  root,
-}) => (
+const RouteProvider: FunctionComponent<{
+  index: number;
+  root: string;
+  route: string;
+}> = ({ children, index, root, route }) => (
   <RouteContext.Provider
-    value={useMemo(() => ({ index, root }), [index, root])}
+    value={useMemo(() => ({ index, root, route }), [index, root, route])}
   >
     {children}
   </RouteContext.Provider>
@@ -133,6 +136,7 @@ export const Stacks: FunctionComponent = () => (
                 key={getPath(stack.slice(0, index + 1))}
                 index={index}
                 root={root}
+                route={route}
               >
                 <Route route={route} />
               </RouteProvider>

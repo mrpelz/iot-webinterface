@@ -4,8 +4,8 @@ import { useContext, useEffect } from 'preact/hooks';
 
 import { activeRoot$, activeStack$, cutStack } from '../state/stacks.js';
 
-/** Where the route a component belongs to is: in which stack, how deep. */
-export const RouteContext = createContext({ index: 0, root: '' });
+/** The route a component belongs to, and where: in which stack, how deep. */
+export const RouteContext = createContext({ index: 0, root: '', route: '' });
 
 /**
  * Whether the route is on top of the active stack, e.g. to pause updates while

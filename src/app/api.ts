@@ -247,6 +247,10 @@ export class Api {
 export const serialized = <T>(value: T): ElementSerialization<T> =>
   value as ElementSerialization<T>;
 
+/** Every object of the hierarchy has an `$id`, which is also its route. */
+export const getId = (object: object): string =>
+  (object as { $id: string }).$id;
+
 export const sortBy = <T extends object, K extends keyof Required<T>>(
   input: readonly T[],
   property: K,

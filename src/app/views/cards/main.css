@@ -1,0 +1,14 @@
+.cards {
+  margin-block-end: 24px;
+  margin-inline: 16px;
+}
+
+.uikit-list-root + .cards {
+  margin-block-start: 24px;
+}
+
+/* Above a progress bar, there is only room for one line. */
+.cards .uikit-control-cards-progress:has(.uikit-card-progress-bar) .uikit-card-title {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
