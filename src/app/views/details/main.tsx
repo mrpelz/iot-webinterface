@@ -1,10 +1,10 @@
 import { FunctionComponent } from 'preact';
 
-import { AnyObject } from '../../../../api.js';
-import { BinarySensor } from './binary.js';
+import { AnyObject } from '../../api.js';
+import { BinarySensor } from './binary-sensor.js';
 import { GroupChildren } from './group-children.js';
 import { OffTimer } from './off-timer.js';
-import { OpenSensor } from './open.js';
+import { OpenSensor } from './open-sensor.js';
 
 export const SubPage: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment

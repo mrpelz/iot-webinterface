@@ -1,12 +1,12 @@
 import { FunctionComponent, GenericEventHandler, TargetedEvent } from 'preact';
 import { useCallback, useMemo } from 'preact/hooks';
 
-import { serialized } from '../../../api.js';
-import { Button, Entry as EntryComponent } from '../../../components/list.js';
-import { ShowHide } from '../../../components/show-hide.js';
-import { useArray } from '../../../hooks/use-array-compare.js';
-import { I18nLanguage, i18nLanguages } from '../../../i18n/main.js';
-import { api } from '../../../main.js';
+import { serialized } from '../../api.js';
+import { Button, Entry as EntryComponent } from '../../components/list.js';
+import { ShowHide } from '../../components/show-hide.js';
+import { useArray } from '../../hooks/use-array-compare.js';
+import { I18nLanguage, i18nLanguages } from '../../i18n/main.js';
+import { api } from '../../main.js';
 import {
   building$,
   buildings$,
@@ -16,14 +16,14 @@ import {
   setBuildingName,
   setHomeName,
   staticPages,
-} from '../../../state/navigation.js';
-import { Theme, theme$, themes } from '../../../state/theme.js';
-import { getTranslationFallback } from '../../../state/translation.js';
-import { swProxy } from '../../../sw.js';
-import { clear, flags$ } from '../../../util/flags.js';
-import { baseUrl } from '../../../util/path.js';
-import { Entry, List } from '../../../views/list.js';
-import { Translation } from '../../../views/translation.js';
+} from '../../state/navigation.js';
+import { Theme, theme$, themes } from '../../state/theme.js';
+import { getTranslationFallback } from '../../state/translation.js';
+import { swProxy } from '../../sw.js';
+import { clear, flags$ } from '../../util/flags.js';
+import { baseUrl } from '../../util/path.js';
+import { Entry, List } from '../list.js';
+import { Translation } from '../translation.js';
 
 const staticPageLabel$ = getTranslationFallback('staticPage');
 const roomLabel$ = getTranslationFallback('room');

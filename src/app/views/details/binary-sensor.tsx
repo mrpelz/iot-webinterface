@@ -2,25 +2,22 @@ import { ensureKeys } from '@mrpelz/misc-utils/oop';
 import { FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
-import { serialized } from '../../../../api.js';
-import { AlignRight, TabularNums } from '../../../../components/text.js';
-import { useTypedEmitter } from '../../../../hooks/use-api.js';
-import { useShortenedPath } from '../../../../hooks/use-path.js';
+import { serialized } from '../../api.js';
+import { AlignRight, TabularNums } from '../../components/text.js';
+import { useTypedEmitter } from '../../hooks/use-api.js';
+import { useShortenedPath } from '../../hooks/use-path.js';
 import {
   useAbsoluteTimeLabel,
   useDateFromEpoch,
   useRelativeTimeLabel,
-} from '../../../../hooks/use-time-label.js';
-import {
-  noBackground,
-  useBackgroundOverride,
-} from '../../../../state/background.js';
-import { useTitleOverride } from '../../../../state/title.js';
-import { getTranslationFallback } from '../../../../state/translation.js';
-import { Entry, List } from '../../../../views/list.js';
-import { Translation } from '../../../../views/translation.js';
-import { TBinarySensor } from '../../../controls/sensor/binary.js';
-import { THMMDMotionSensor } from '../../../controls/sensor/hmmd-motion.js';
+} from '../../hooks/use-time-label.js';
+import { noBackground, useBackgroundOverride } from '../../state/background.js';
+import { useTitleOverride } from '../../state/title.js';
+import { getTranslationFallback } from '../../state/translation.js';
+import { TBinarySensor } from '../controls/sensor/binary.js';
+import { THMMDMotionSensor } from '../controls/sensor/hmmd-motion.js';
+import { Entry, List } from '../list.js';
+import { Translation } from '../translation.js';
 
 export const BinarySensor: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment

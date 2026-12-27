@@ -2,28 +2,19 @@ import { epochs } from '@mrpelz/modifiable-date';
 import { FunctionComponent, GenericEventHandler, TargetedEvent } from 'preact';
 import { useCallback, useMemo } from 'preact/hooks';
 
-import { serialized } from '../../../../api.js';
-import { Entry as EntryComponent } from '../../../../components/list.js';
-import { NonBreaking } from '../../../../components/text.js';
-import {
-  useTypedCollector,
-  useTypedEmitter,
-} from '../../../../hooks/use-api.js';
-import { useShortenedPath } from '../../../../hooks/use-path.js';
-import {
-  useDateFromEpoch,
-  useTimeLabel,
-} from '../../../../hooks/use-time-label.js';
-import {
-  noBackground,
-  useBackgroundOverride,
-} from '../../../../state/background.js';
-import { useTitleOverride } from '../../../../state/title.js';
-import { getTranslationFallback } from '../../../../state/translation.js';
-import { Entry, List } from '../../../../views/list.js';
-import { Translation } from '../../../../views/translation.js';
-import { NullActuatorButton } from '../../../controls/actuators/null.js';
-import { TOffTimer } from '../../../controls/actuators/off-timer.js';
+import { serialized } from '../../api.js';
+import { Entry as EntryComponent } from '../../components/list.js';
+import { NonBreaking } from '../../components/text.js';
+import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
+import { useShortenedPath } from '../../hooks/use-path.js';
+import { useDateFromEpoch, useTimeLabel } from '../../hooks/use-time-label.js';
+import { noBackground, useBackgroundOverride } from '../../state/background.js';
+import { useTitleOverride } from '../../state/title.js';
+import { getTranslationFallback } from '../../state/translation.js';
+import { NullActuatorButton } from '../controls/actuators/null.js';
+import { TOffTimer } from '../controls/actuators/off-timer.js';
+import { Entry, List } from '../list.js';
+import { Translation } from '../translation.js';
 
 export const OffTimer: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment

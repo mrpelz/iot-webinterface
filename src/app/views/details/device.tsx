@@ -3,42 +3,36 @@ import { ensureKeys } from '@mrpelz/misc-utils/oop';
 import { FunctionComponent } from 'preact';
 import { useCallback, useMemo } from 'preact/hooks';
 
-import { serialized } from '../../../../api.js';
-import {
-  Button,
-  Entry as EntryComponent,
-} from '../../../../components/list.js';
+import { serialized } from '../../api.js';
+import { Button, Entry as EntryComponent } from '../../components/list.js';
 import {
   AlignRight,
   BreakAll,
   Selectable,
   TabularNums,
-} from '../../../../components/text.js';
+} from '../../components/text.js';
 import {
   useMatch,
   useTypedCollector,
   useTypedCollectorEmitter,
   useTypedEmitter,
-} from '../../../../hooks/use-api.js';
+} from '../../hooks/use-api.js';
 import {
   useAbsoluteTimeLabel,
   useDateFromEpoch,
   useRelativeTimeLabel,
-} from '../../../../hooks/use-time-label.js';
-import {
-  noBackground,
-  useBackgroundOverride,
-} from '../../../../state/background.js';
-import { useTitleOverride } from '../../../../state/title.js';
-import { Entry, List } from '../../../../views/list.js';
-import { NullActuatorButton } from '../../../controls/actuators/null.js';
+} from '../../hooks/use-time-label.js';
+import { noBackground, useBackgroundOverride } from '../../state/background.js';
+import { useTitleOverride } from '../../state/title.js';
+import { NullActuatorButton } from '../controls/actuators/null.js';
 import {
   OfflineIcon,
   OnlineIcon,
   TDevice,
   TMainDevice,
   TSubDevice,
-} from '../../../controls/device.js';
+} from '../controls/device.js';
+import { Entry, List } from '../list.js';
 
 const SHY_CHARACTER = '\u00AD';
 

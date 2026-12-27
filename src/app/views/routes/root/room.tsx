@@ -12,7 +12,7 @@ import { Category } from '../../../views/category.js';
 import { SubRoute } from '../../../views/route.js';
 import { Translation } from '../../../views/translation.js';
 import { Control } from '../../controls/main.js';
-import { SubPage } from '../sub/room/main.js';
+import { SubPage } from '../../details/main.js';
 
 export const Room: FunctionComponent<{
   properties$:

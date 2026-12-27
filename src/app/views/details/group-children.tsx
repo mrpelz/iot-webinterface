@@ -2,14 +2,14 @@ import { ensureKeys, isPlainObject } from '@mrpelz/misc-utils/oop';
 import { FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
-import { AnyObject, serialized } from '../../../../api.js';
-import { Grid } from '../../../../components/grid.js';
-import { useShortenedPath } from '../../../../hooks/use-path.js';
-import { useTitleOverride } from '../../../../state/title.js';
-import { getTranslationFallback } from '../../../../state/translation.js';
-import { Category } from '../../../../views/category.js';
-import { Translation } from '../../../../views/translation.js';
-import { Control } from '../../../controls/main.js';
+import { AnyObject, serialized } from '../../api.js';
+import { Grid } from '../../components/grid.js';
+import { useShortenedPath } from '../../hooks/use-path.js';
+import { useTitleOverride } from '../../state/title.js';
+import { getTranslationFallback } from '../../state/translation.js';
+import { Category } from '../category.js';
+import { Control } from '../controls/main.js';
+import { Translation } from '../translation.js';
 
 export const GroupChildren: FunctionComponent<{
   object: AnyObject;

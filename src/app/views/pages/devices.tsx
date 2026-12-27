@@ -9,17 +9,17 @@ import {
 import { FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
-import { LevelObject, serialized } from '../../../api.js';
-import { Grid } from '../../../components/grid.js';
-import { roomSorting as roomsSorting } from '../../../i18n/mapping.js';
-import { api } from '../../../main.js';
-import { setSubPath, subPath$ } from '../../../state/path.js';
-import { sortBy } from '../../../util/sort.js';
-import { Category } from '../../../views/category.js';
-import { SubRoute } from '../../../views/route.js';
-import { Translation } from '../../../views/translation.js';
-import { Device } from '../../controls/device.js';
-import { DeviceDetails } from '../sub/devices/device.js';
+import { LevelObject, serialized } from '../../api.js';
+import { Grid } from '../../components/grid.js';
+import { roomSorting as roomsSorting } from '../../i18n/mapping.js';
+import { api } from '../../main.js';
+import { setSubPath, subPath$ } from '../../state/path.js';
+import { sortBy } from '../../util/sort.js';
+import { Category } from '../category.js';
+import { Device } from '../controls/device.js';
+import { DeviceDetails } from '../details/device.js';
+import { SubRoute } from '../route.js';
+import { Translation } from '../translation.js';
 
 // @ts-ignore
 const rooms = api.match(levelObjectMatch[Level.ROOM], excludePattern);
