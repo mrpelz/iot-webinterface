@@ -7,7 +7,6 @@ import './state/menu.js';
 import './state/navigation.js';
 import './state/path.js';
 import './state/screensaver.js';
-import './state/scroll-effects.js';
 import './state/theme.js';
 import './state/translation.js';
 import './state/visibility.js';

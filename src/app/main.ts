@@ -4,11 +4,9 @@ import { Api } from './api.js';
 import { init as initReload } from './reload.js';
 import { registerServiceWorker } from './sw.js';
 import { defer } from './util/defer.js';
-import { iOSHoverStyles, iOSScrollToTop } from './util/ios-fixes.js';
 import { requestNotificationPermission } from './util/notifications.js';
 import { persistedSignal } from './util/signal.js';
 import { persist } from './util/storage.js';
-import { isiPhone } from './util/useragent.js';
 
 // <ModifySourcePlugin>
 
@@ -33,13 +31,6 @@ try {
   defer(async () => {
     requestNotificationPermission();
     await registerServiceWorker();
-  });
-
-  defer(async () => {
-    if (isiPhone) {
-      iOSHoverStyles();
-      iOSScrollToTop();
-    }
   });
 
   defer(async () => {

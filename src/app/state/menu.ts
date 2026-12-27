@@ -37,8 +37,3 @@ export const setMenuVisible = (input: boolean): void => {
 };
 
 setLeaveCallback(() => setMenuVisible(false));
-
-export const flipMenuVisible = (): void => {
-  const isVisible = isMenuVisible$.value;
-  setMenuVisible(!isVisible);
-};
