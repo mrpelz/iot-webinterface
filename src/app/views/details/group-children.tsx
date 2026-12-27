@@ -1,12 +1,9 @@
-import { ensureKeys, isPlainObject } from '@mrpelz/misc-utils/oop';
+import { ensureKeys } from '@mrpelz/misc-utils/oop';
 import { FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
 import { AnyObject, serialized } from '../../api.js';
 import { Grid } from '../../components/grid.js';
-import { useShortenedPath } from '../../hooks/use-path.js';
-import { useTitleOverride } from '../../state/title.js';
-import { getTranslationFallback } from '../../state/translation.js';
 import { Category } from '../category.js';
 import { Control } from '../controls/main.js';
 import { Translation } from '../translation.js';
@@ -14,19 +11,6 @@ import { Translation } from '../translation.js';
 export const GroupChildren: FunctionComponent<{
   object: AnyObject;
 }> = ({ object }) => {
-  const $path = useMemo(
-    () =>
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      (isPlainObject(object) ? serialized(object).$path : undefined) as
-        (string | number)[] | undefined,
-    [object],
-  );
-
-  const { $ } = ensureKeys(object, '$');
-  const name_ = useShortenedPath($path);
-  const name = String(name_?.join(' ') ?? $path?.at(-1) ?? $);
-
   const { offTimer } = ensureKeys(object, 'offTimer');
 
   const { inputs } = ensureKeys(object, 'inputs');
@@ -34,8 +18,6 @@ export const GroupChildren: FunctionComponent<{
   const { lights } = ensureKeys(object, 'lights');
 
   const children = inputs ?? outputs ?? lights;
-
-  useTitleOverride(getTranslationFallback(name).value);
 
   const categorized = useMemo(() => {
     if (!children) return undefined;

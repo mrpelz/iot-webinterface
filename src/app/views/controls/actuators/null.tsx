@@ -1,20 +1,18 @@
 import { Match, TExclude } from '@iot/iot-monolith/tree';
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
-import { ButtonHTMLAttributes, FunctionComponent } from 'preact';
+import { FunctionComponent } from 'preact';
 import { useCallback, useRef } from 'preact/hooks';
 
 import { TSystem } from '../../../../common/types.js';
 import { serialized } from '../../../api.js';
 import { Body } from '../../../components/controls.js';
 import { Haptic } from '../../../components/haptic.js';
-import { Button } from '../../../components/list.js';
 import { TriggerBody } from '../../../components/null-actuator.js';
 import { Overlay } from '../../../components/overlay.js';
 import { useTypedCollector } from '../../../hooks/use-api.js';
 import { useColorBody } from '../../../hooks/use-color-body.js';
 import { useShortenedPath } from '../../../hooks/use-path.js';
 import { I18nKey } from '../../../i18n/main.js';
-import { api } from '../../../main.js';
 import { Translation } from '../../../views/translation.js';
 import { Cell } from '../main.js';
 
@@ -125,33 +123,5 @@ export const NullActuator: FunctionComponent<{
         </Body>
       </Overlay>
     </Cell>
-  );
-};
-
-export const NullActuatorButton: FunctionComponent<
-  {
-    actuator:
-      | TNullActuator
-      | {
-          main: Match<
-            {
-              $: 'trigger';
-            },
-            TExclude,
-            TSystem
-          >;
-        };
-  } & ButtonHTMLAttributes
-> = ({ actuator, children, ...rest }) => {
-  const setter = api.typedCollector$(actuator.main);
-  const handleClick = useCallback(() => setter?.(null), [setter]);
-
-  return (
-    <Button
-      onClick={handleClick}
-      {...rest}
-    >
-      {children}
-    </Button>
   );
 };

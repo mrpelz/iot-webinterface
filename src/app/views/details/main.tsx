@@ -1,16 +1,22 @@
+import { Level } from '@iot/iot-monolith/tree';
 import { FunctionComponent } from 'preact';
 
 import { AnyObject } from '../../api.js';
+import { Placeholder } from '../pages/placeholder.js';
 import { BinarySensor } from './binary-sensor.js';
-import { GroupChildren } from './group-children.js';
+import { Device, TDevice } from './device.js';
 import { OffTimer } from './off-timer.js';
 import { OpenSensor } from './open-sensor.js';
 
-export const SubPage: FunctionComponent<{
+export const Details: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   object: AnyObject;
 }> = ({ object }) => {
+  if ('level' in object && object.level === Level.DEVICE) {
+    return <Device device={object as TDevice} />;
+  }
+
   if (!('$' in object)) return null;
 
   switch (object.$) {
@@ -32,7 +38,7 @@ export const SubPage: FunctionComponent<{
     case 'inputGrouping':
     case 'ledGrouping':
     case 'outputGrouping': {
-      return <GroupChildren object={object} />;
+      return <Placeholder />;
     }
 
     case 'automatedInputLogic': {
@@ -40,13 +46,9 @@ export const SubPage: FunctionComponent<{
     }
 
     default: {
-      if ('offTimer' in object) {
-        return <OffTimer actuator={object.offTimer} />;
-      }
-
-      break;
+      return 'offTimer' in object ? (
+        <OffTimer actuator={object.offTimer} />
+      ) : null;
     }
   }
-
-  return null;
 };

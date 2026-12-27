@@ -1,131 +1,47 @@
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
+import { List } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
-import { useMemo } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
-import { AlignRight, TabularNums } from '../../components/text.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
-import { useShortenedPath } from '../../hooks/use-path.js';
-import {
-  useAbsoluteTimeLabel,
-  useDateFromEpoch,
-  useRelativeTimeLabel,
-} from '../../hooks/use-time-label.js';
-import { noBackground, useBackgroundOverride } from '../../state/background.js';
-import { useTitleOverride } from '../../state/title.js';
-import { getTranslationFallback } from '../../state/translation.js';
 import { TBinarySensor } from '../controls/sensor/binary.js';
 import { THMMDMotionSensor } from '../controls/sensor/hmmd-motion.js';
-import { Entry, List } from '../list.js';
 import { Translation } from '../translation.js';
+import { DetailItem, TimeItem } from './items.js';
 
 export const BinarySensor: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   sensor: TBinarySensor | THMMDMotionSensor;
 }> = ({ sensor }) => {
-  const { $, $path } = serialized(sensor);
-  const name_ = useShortenedPath($path);
-  const name = String(name_?.join(' ') ?? $path?.at(-1) ?? sensor.topic ?? $);
+  const { lastChange, lastSeen, main } = sensor;
+  const { distance } = ensureKeys(sensor, 'distance');
 
-  useTitleOverride(getTranslationFallback(name).value);
-  useBackgroundOverride(noBackground);
+  const { value: isOn } = useTypedEmitter(serialized(main));
+  const { value: distanceValue } = useTypedEmitter(serialized(distance?.main));
 
-  const {
-    lastChange: { main: lastChange },
-    lastSeen: { main: lastSeen },
-    main,
-  } = sensor;
-
-  const { distance: { main: distance } = {} } = ensureKeys(sensor, 'distance');
-
-  const value = useTypedEmitter(serialized(main)).value;
-  const distanceValue = useTypedEmitter(serialized(distance)).value;
-
-  const openLastChangeDate = useDateFromEpoch(
-    useTypedEmitter(serialized(lastChange)).value,
-  );
-  const openLastChangeRelative = useRelativeTimeLabel(openLastChangeDate);
-  const openLastChangeAbsolute = useAbsoluteTimeLabel(openLastChangeDate);
-
-  const openLastSeenDate = useDateFromEpoch(
-    useTypedEmitter(serialized(lastSeen)).value,
-  );
-  const openLastSeenRelative = useRelativeTimeLabel(openLastSeenDate);
-  const openLastSeenAbsolute = useAbsoluteTimeLabel(openLastSeenDate);
+  const state = isOn ? 'yes' : 'no';
 
   return (
-    <List>
-      <Entry
-        label={
-          <Translation
-            capitalize={true}
-            i18nKey="state"
+    <List.Root>
+      <List.Section>
+        <List.Group>
+          <DetailItem i18nKey="state">
+            <Translation i18nKey={isOn === undefined ? 'unknown' : state} />
+          </DetailItem>
+          {distance ? (
+            <DetailItem i18nKey="distance">{distanceValue}</DetailItem>
+          ) : null}
+          <TimeItem
+            i18nKey="lastChange"
+            time={serialized(lastChange.main)}
           />
-        }
-      >
-        {useMemo(() => {
-          if (value === undefined) {
-            return <Translation i18nKey="unknown" />;
-          }
-
-          if (value) {
-            return <Translation i18nKey="yes" />;
-          }
-
-          return <Translation i18nKey="no" />;
-        }, [value])}
-      </Entry>
-      {distance ? (
-        <Entry
-          label={
-            <>
-              {'\u2003'}
-              <Translation i18nKey="distance" />
-            </>
-          }
-        >
-          <AlignRight>
-            <TabularNums>{distanceValue}</TabularNums>
-          </AlignRight>
-        </Entry>
-      ) : null}
-      <Entry
-        label={
-          <>
-            {'\u2003'}
-            <Translation i18nKey="lastChange" />
-          </>
-        }
-      >
-        {openLastChangeDate ? (
-          <AlignRight>
-            <TabularNums>
-              {openLastChangeAbsolute} <br />({openLastChangeRelative})
-            </TabularNums>
-          </AlignRight>
-        ) : (
-          '—'
-        )}
-      </Entry>
-      <Entry
-        label={
-          <>
-            {'\u2003'}
-            <Translation i18nKey="lastSeen" />
-          </>
-        }
-      >
-        {openLastSeenDate ? (
-          <AlignRight>
-            <TabularNums>
-              {openLastSeenAbsolute} <br />({openLastSeenRelative})
-            </TabularNums>
-          </AlignRight>
-        ) : (
-          '—'
-        )}
-      </Entry>
-    </List>
+          <TimeItem
+            i18nKey="lastSeen"
+            time={serialized(lastSeen.main)}
+          />
+        </List.Group>
+      </List.Section>
+    </List.Root>
   );
 };

@@ -177,6 +177,34 @@ export const useTimeLabel = (
   return absoluteTimes ? absoluteLabel : relativeLabel;
 };
 
+// `short`: “1 hr, 30 min”, `digital`: “1:30:00”
+export const useDurationLabel = (
+  duration: number,
+  style: 'digital' | 'short' = 'short',
+): string => {
+  const {
+    value: { translationLanguage, translationLocale },
+  } = i18n$;
+  const effectiveLocale = translationLocale || translationLanguage;
+
+  const durationFormat = useMemo(
+    () =>
+      new Intl.DurationFormat(effectiveLocale, {
+        hoursDisplay: 'auto',
+        style,
+      }),
+    [effectiveLocale, style],
+  );
+
+  const seconds = Math.ceil(duration / epochs.second);
+
+  return durationFormat.format({
+    hours: Math.floor(seconds / 3600),
+    minutes: Math.floor((seconds % 3600) / 60),
+    seconds: seconds % 60,
+  });
+};
+
 export const useTimeSpan = (
   a?: Date,
   b?: Date,

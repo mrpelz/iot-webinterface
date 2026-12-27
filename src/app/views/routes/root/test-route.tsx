@@ -8,7 +8,6 @@ import {
   isRoot$,
   setSegment,
 } from '../../../state/path.js';
-import { useTitleOverride } from '../../../state/title.js';
 
 const route1$ = getSegment(1);
 const setRoute1 = setSegment(1);
@@ -25,8 +24,6 @@ export const Test: FunctionComponent = () => {
   const route1 = route1$.value;
 
   const route2 = route2$.value;
-
-  useTitleOverride(route2 || route1 || undefined);
 
   return (
     <>

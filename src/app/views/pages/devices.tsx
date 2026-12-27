@@ -1,92 +1,112 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 import {
-  DEFAULT_MATCH_DEPTH,
   excludePattern,
   Level,
   levelObjectMatch,
-  TExclude,
 } from '@iot/iot-monolith/tree';
+import { ensureKeys } from '@mrpelz/misc-utils/oop';
+import { List, Stack } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
-import { useMemo } from 'preact/hooks';
 
-import { LevelObject, serialized } from '../../api.js';
-import { Grid } from '../../components/grid.js';
-import { roomSorting as roomsSorting } from '../../i18n/mapping.js';
-import { api } from '../../main.js';
-import { setSubPath, subPath$ } from '../../state/path.js';
-import { sortBy } from '../../util/sort.js';
-import { Category } from '../category.js';
-import { Device } from '../controls/device.js';
-import { DeviceDetails } from '../details/device.js';
-import { SubRoute } from '../route.js';
+import { LevelObject, serialized, sortBy } from '../../api.js';
+import { useMatch, useTypedEmitter } from '../../hooks/use-api.js';
+import { useDateFromEpoch, useTimeLabel } from '../../hooks/use-time-label.js';
+import { roomSorting } from '../../i18n/mapping.js';
+import { setSubPath } from '../../state/path.js';
+import { getObjectName } from '../../state/title.js';
+import { OnlineSymbol, TDevice } from '../details/device.js';
 import { Translation } from '../translation.js';
 
-// @ts-ignore
-const rooms = api.match(levelObjectMatch[Level.ROOM], excludePattern);
-const roomsSorted = sortBy(rooms, '$', roomsSorting).all;
+const mainDeviceMatch = {
+  ...levelObjectMatch[Level.DEVICE],
+  isSubDevice: false as const,
+};
 
-const Room: FunctionComponent<{
-  room: LevelObject[Level.ROOM];
-}> = ({ room }) => {
-  const { $ } = room;
+// some devices are either online or not, others only tell when they were seen
+const DeviceState: FunctionComponent<{ device: TDevice }> = ({ device }) => {
+  const { lastSeen } = ensureKeys(device, 'lastSeen');
+  const { online } = ensureKeys(device, 'online');
 
-  const devices = api.match(
-    { ...levelObjectMatch[Level.DEVICE], isSubDevice: false as const },
-    excludePattern,
-    room,
+  const { value: isOnline = false } = useTypedEmitter(serialized(online?.main));
+  const { value: time } = useTypedEmitter(
+    serialized((lastSeen ?? online?.lastChange)?.main),
   );
+  const timeLabel = useTimeLabel(useDateFromEpoch(time));
 
   return (
-    <Category
-      header={
-        <Translation
-          capitalize={true}
-          i18nKey={$ || undefined}
-        />
-      }
+    <Stack
+      align="center"
+      axis="horizontal"
+      spacing="small"
     >
-      <Grid>
-        {useMemo(
-          () =>
-            devices.map((device) => (
-              <Device
-                key={serialized(device).$id}
-                device={device}
-                onClick={() => setSubPath(device.$id)}
-              />
-            )),
-          [devices],
-        )}
-      </Grid>
-    </Category>
+      <List.Detail>{timeLabel ?? '—'}</List.Detail>
+      {online ? <OnlineSymbol isOnline={isOnline} /> : null}
+    </Stack>
+  );
+};
+
+const DeviceItem: FunctionComponent<{ device: TDevice }> = ({ device }) => (
+  <List.Item>
+    <List.Content>
+      <List.Title
+        render={
+          <button
+            type="button"
+            onClick={() => setSubPath(serialized(device).$id)}
+          />
+        }
+      >
+        {getObjectName(device)}
+      </List.Title>
+    </List.Content>
+    <List.Trailing>
+      <DeviceState device={device} />
+      <List.DrillIn />
+    </List.Trailing>
+  </List.Item>
+);
+
+const RoomSection: FunctionComponent<{
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  room: LevelObject[Level.ROOM];
+}> = ({ room }) => {
+  const devices = useMatch(mainDeviceMatch, excludePattern, room);
+
+  if (devices.length === 0) return null;
+
+  return (
+    <List.Section>
+      <List.Header>
+        <List.Title>
+          <Translation
+            capitalize
+            i18nKey={room.$}
+          />
+        </List.Title>
+      </List.Header>
+      <List.Group>
+        {devices.map((device) => (
+          <DeviceItem
+            key={serialized(device).$id}
+            device={device}
+          />
+        ))}
+      </List.Group>
+    </List.Section>
   );
 };
 
 export const Devices: FunctionComponent = () => {
-  const {
-    value: [depth, tail],
-  } = subPath$;
-
-  const device = api
-    .match(
-      {
-        $id: tail,
-        level: Level.DEVICE as const,
-      },
-      excludePattern,
-      undefined,
-      (tail && depth > 1 ? undefined : -1) as typeof DEFAULT_MATCH_DEPTH,
-    )
-    .at(0);
+  const rooms = useMatch(levelObjectMatch[Level.ROOM], excludePattern);
 
   return (
-    <SubRoute subRoute={device ? <DeviceDetails device={device} /> : null}>
-      {roomsSorted.map((aRoom) => (
-        <Room
-          key={serialized(aRoom).$id}
-          room={aRoom}
+    <List.Root>
+      {sortBy(rooms, '$', roomSorting).all.map((room) => (
+        <RoomSection
+          key={serialized(room).$id}
+          room={room}
         />
       ))}
-    </SubRoute>
+    </List.Root>
   );
 };

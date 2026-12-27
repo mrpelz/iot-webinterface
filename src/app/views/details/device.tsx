@@ -1,278 +1,174 @@
-import { excludePattern } from '@iot/iot-monolith/tree';
+import { sfCheckmarkCircleFill } from '@bradleyhodges/sfsymbols/sfCheckmarkCircleFill';
+import { sfXmarkCircleFill } from '@bradleyhodges/sfsymbols/sfXmarkCircleFill';
+import { excludePattern, Level } from '@iot/iot-monolith/tree';
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
+import { List, Symbol } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
-import { useCallback, useMemo } from 'preact/hooks';
 
-import { serialized } from '../../api.js';
-import { Button, Entry as EntryComponent } from '../../components/list.js';
-import {
-  AlignRight,
-  BreakAll,
-  Selectable,
-  TabularNums,
-} from '../../components/text.js';
+import { LevelObject, serialized } from '../../api.js';
 import {
   useMatch,
-  useTypedCollector,
   useTypedCollectorEmitter,
   useTypedEmitter,
 } from '../../hooks/use-api.js';
-import {
-  useAbsoluteTimeLabel,
-  useDateFromEpoch,
-  useRelativeTimeLabel,
-} from '../../hooks/use-time-label.js';
-import { noBackground, useBackgroundOverride } from '../../state/background.js';
-import { useTitleOverride } from '../../state/title.js';
-import { NullActuatorButton } from '../controls/actuators/null.js';
-import {
-  OfflineIcon,
-  OnlineIcon,
-  TDevice,
-  TMainDevice,
-  TSubDevice,
-} from '../controls/device.js';
-import { Entry, List } from '../list.js';
-
-const SHY_CHARACTER = '\u00AD';
-
-const DeviceDetail: FunctionComponent<{ label: string }> = ({
-  label,
-  children,
-}) => {
-  if (!children || (Array.isArray(children) && children.length === 0)) {
-    return null;
-  }
-
-  return (
-    <Entry
-      id={label}
-      label={label}
-    >
-      <BreakAll>
-        <AlignRight>
-          <Selectable>{children}</Selectable>
-        </AlignRight>
-      </BreakAll>
-    </Entry>
-  );
-};
+import { getTranslationFallback } from '../../state/translation.js';
+import { DetailItem, FlipItem, TimeItem, TriggerItem } from './items.js';
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
-const DeviceAddress: FunctionComponent<{
-  device: TMainDevice | TSubDevice;
-}> = ({ device }) =>
-  useMemo(() => {
-    const { type } = ensureKeys(device, 'type');
-    const { host, port } = ensureKeys(device, 'host', 'port');
-    const { identifier } = ensureKeys(device, 'identifier');
+export type TDevice = LevelObject[Level.DEVICE];
 
-    if (type === 'ESPNowDevice') {
-      if (!identifier) return null;
+// the comma-separated values a device introduces itself with, in their order
+const HELLO_KEYS = [
+  undefined,
+  'nodeName',
+  'boardName',
+  'hardwareName',
+  'gitRevision',
+  'pioEnvironment',
+  'pioPlatform',
+  'pioFramework',
+  'chipId',
+  'flashId',
+  'ethernetMacAddress',
+  'wifiMacAddress',
+  'wifiBssid',
+  'wifiChannel',
+  'wifiRssi',
+  'wifiPhyMode',
+  'wifiSsid',
+  'dieTemperature',
+] as const;
 
-      const annotatedIdentifier = identifier
-        .map((byte) => byte.toString(16).padStart(2, '0').toUpperCase())
-        .join(':');
+const NO_TEMPERATURE = 'BYE';
 
-      return (
-        <DeviceDetail label="WiFi MAC-address">
-          {annotatedIdentifier}
-        </DeviceDetail>
-      );
+const getMacAddress = (identifier: number[]) =>
+  identifier
+    .map((byte) => byte.toString(16).padStart(2, '0').toUpperCase())
+    .join(':');
+
+// 3 bytes, read as one big-endian number
+const getEv1527Identifier = (identifier: number[]) =>
+  identifier.reduce((result, byte) => result * 256 + byte, 0);
+
+export const OnlineSymbol: FunctionComponent<{ isOnline: boolean }> = ({
+  isOnline,
+}) => (
+  <Symbol
+    aria-label={getTranslationFallback(isOnline ? 'online' : 'offline').value}
+    icon={isOnline ? sfCheckmarkCircleFill : sfXmarkCircleFill}
+    style={{
+      color: `var(--color-ui-system-${isOnline ? 'green' : 'red'})`,
+    }}
+  />
+);
+
+const AddressItems: FunctionComponent<{ device: TDevice }> = ({ device }) => {
+  const { type } = device;
+  const { host, port } = ensureKeys(device, 'host', 'port');
+  const { identifier } = ensureKeys(device, 'identifier');
+
+  switch (type) {
+    case 'ESPNowDevice': {
+      return identifier ? (
+        <DetailItem i18nKey="wifiMacAddress">
+          {getMacAddress(identifier)}
+        </DetailItem>
+      ) : null;
     }
-
-    if (type === 'Ev1527Device') {
-      if (!identifier) return null;
-
-      const array = new Uint8ClampedArray(4);
-      array.set(identifier, 1);
-
-      const annotatedIdentifier = new DataView(array.buffer)
-        .getUint32(0)
-        .toString();
-
-      return (
-        <DeviceDetail label="identifier">{annotatedIdentifier}</DeviceDetail>
-      );
+    case 'Ev1527Device': {
+      return identifier ? (
+        <DetailItem i18nKey="identifier">
+          {getEv1527Identifier(identifier)}
+        </DetailItem>
+      ) : null;
     }
-
-    if (type === 'TCPDevice' || type === 'UDPDevice') {
-      if (!host || !port) return null;
-
-      const annotatedHost = `${host.split('.').join(`${SHY_CHARACTER}.`)}`;
-      const annotatedPort = `${type === 'TCPDevice' ? 'tcp' : 'udp'}/${port}`;
-
-      return (
+    case 'TCPDevice':
+    case 'UDPDevice': {
+      return host && port ? (
         <>
-          <DeviceDetail label="host">{annotatedHost}</DeviceDetail>
-          <DeviceDetail label="port">{annotatedPort}</DeviceDetail>
+          <DetailItem i18nKey="host">{host}</DetailItem>
+          <DetailItem i18nKey="port">
+            {type === 'TCPDevice' ? 'tcp' : 'udp'}/{port}
+          </DetailItem>
         </>
-      );
+      ) : null;
     }
+    default: {
+      return null;
+    }
+  }
+};
 
-    return null;
-  }, [device]);
+const OnlineItems: FunctionComponent<{ device: TDevice }> = ({ device }) => {
+  const { lastSeen } = ensureKeys(device, 'lastSeen');
+  const { online } = ensureKeys(device, 'online');
 
-const DeviceOnline: FunctionComponent<{ device: TMainDevice | TSubDevice }> = ({
-  device,
-}) => {
-  const {
-    online: { lastChange: { main: lastChange } = {}, main: online } = {},
-  } = useMemo(() => ensureKeys(device, 'online'), [device]);
-
-  const { value: isOnline } = useTypedEmitter(serialized(online));
-  const { value: isSetOnline } = useTypedCollectorEmitter(serialized(online));
-
-  const onlineLastChangeDate = useDateFromEpoch(
-    useTypedEmitter(serialized(lastChange)).value,
+  const { value: isOnline } = useTypedEmitter(serialized(online?.main));
+  const { value: isSetOnline } = useTypedCollectorEmitter(
+    serialized(online?.main),
   );
 
-  const onlineChangeLabelAbsolute = useAbsoluteTimeLabel(onlineLastChangeDate);
-  const onlineChangeLabelRelative = useRelativeTimeLabel(onlineLastChangeDate);
-
-  const lastSeen = useMemo(() => {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    const { lastSeen: { main: lastSeen_ } = {} } = ensureKeys(
-      device,
-      'lastSeen',
-    );
-
-    return lastSeen_;
-  }, [device]);
-
-  const lastSeenDate = useDateFromEpoch(
-    useTypedEmitter(serialized(lastSeen)).value,
-  );
-
-  const lastSeenLabelAbsolute = useAbsoluteTimeLabel(lastSeenDate);
-  const lastSeenLabelRelative = useRelativeTimeLabel(lastSeenDate);
-
-  return useMemo(
-    () => (
-      <>
-        {isSetOnline === undefined ? null : (
-          <DeviceDetail label="setOnline">
-            {isSetOnline ? <OnlineIcon /> : <OfflineIcon />}
-          </DeviceDetail>
-        )}
-        {isOnline === undefined ? null : (
-          <DeviceDetail label="online">
-            {isOnline ? <OnlineIcon /> : <OfflineIcon />}
-          </DeviceDetail>
-        )}
-        {lastChange === undefined ? null : (
-          <DeviceDetail label="online change">
-            <TabularNums>
-              {onlineChangeLabelAbsolute || '—'} <br />(
-              {onlineChangeLabelRelative || '—'})
-            </TabularNums>
-          </DeviceDetail>
-        )}
-        {lastSeen === undefined ? null : (
-          <DeviceDetail label="last seen">
-            <TabularNums>
-              {lastSeenLabelAbsolute || '—'} <br />(
-              {lastSeenLabelRelative || '—'})
-            </TabularNums>
-          </DeviceDetail>
-        )}
-      </>
-    ),
-    [
-      isOnline,
-      isSetOnline,
-      lastChange,
-      lastSeen,
-      lastSeenLabelAbsolute,
-      lastSeenLabelRelative,
-      onlineChangeLabelAbsolute,
-      onlineChangeLabelRelative,
-    ],
+  return (
+    <>
+      {online ? (
+        <>
+          <FlipItem
+            flip={serialized(online.flip)}
+            i18nKey="setOnline"
+            isOn={isSetOnline}
+          />
+          <DetailItem i18nKey="online">
+            {isOnline === undefined ? null : (
+              <OnlineSymbol isOnline={isOnline} />
+            )}
+          </DetailItem>
+          <TimeItem
+            i18nKey="lastChange"
+            time={serialized(online.lastChange.main)}
+          />
+        </>
+      ) : null}
+      {lastSeen ? (
+        <TimeItem
+          i18nKey="lastSeen"
+          time={serialized(lastSeen.main)}
+        />
+      ) : null}
+    </>
   );
 };
 
-const DeviceHello: FunctionComponent<{ device: TMainDevice | TSubDevice }> = ({
-  device,
-}) => {
-  const { hello: { main: hello } = {} } = useMemo(
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    () => ensureKeys(device, 'hello'),
-    [device],
+const HelloSection: FunctionComponent<{ device: TDevice }> = ({ device }) => {
+  const { hello } = ensureKeys(device, 'hello');
+  const { value: helloValue } = useTypedEmitter(serialized(hello?.main));
+
+  if (!helloValue) return null;
+
+  const values = helloValue.split(',');
+
+  return (
+    <List.Section>
+      <List.Group>
+        {HELLO_KEYS.map((key, index) => {
+          const value = values[index];
+          if (!key || !value || value === NO_TEMPERATURE) return null;
+
+          return (
+            <DetailItem
+              key={key}
+              i18nKey={key}
+            >
+              {key === 'wifiRssi' ? `${value} dBm` : value}
+            </DetailItem>
+          );
+        })}
+      </List.Group>
+    </List.Section>
   );
-
-  const { value: helloValue } = useTypedEmitter(serialized(hello));
-
-  return useMemo(() => {
-    if (!helloValue) return null;
-
-    const [
-      ,
-      nodeName,
-      boardName,
-      hardwareName,
-      gitRevision,
-      pioEnvironment,
-      pioPlatform,
-      pioFramework,
-      chipId,
-      flashId,
-      ethMacAddress,
-      wifiMacAddress,
-      wifiBssid,
-      wifiChannel,
-      wifiRssi,
-      wifiPhyMode,
-      wifiSsid,
-      dieTemp,
-    ] = helloValue.split(',').map((element) => element ?? null);
-
-    return (
-      <>
-        <DeviceDetail label="node name">{nodeName}</DeviceDetail>
-        <DeviceDetail label="board name">{boardName}</DeviceDetail>
-        <DeviceDetail label="hardware name">{hardwareName}</DeviceDetail>
-        <DeviceDetail label="chip ID">{chipId}</DeviceDetail>
-        <DeviceDetail label="flash ID">{flashId}</DeviceDetail>
-        {!dieTemp || dieTemp === 'BYE' ? null : (
-          <DeviceDetail label="die temperature">{dieTemp}</DeviceDetail>
-        )}
-        <DeviceDetail label="Ethernet MAC-address">
-          {ethMacAddress}
-        </DeviceDetail>
-        <DeviceDetail label="WiFi MAC-address">{wifiMacAddress}</DeviceDetail>
-        <DeviceDetail label="WiFi SSID">{wifiSsid}</DeviceDetail>
-        <DeviceDetail label="WiFi channel">{wifiChannel}</DeviceDetail>
-        <DeviceDetail label="WiFi BSSID">{wifiBssid}</DeviceDetail>
-        {wifiRssi ? (
-          <DeviceDetail label="WiFi RSSI">{wifiRssi} dBm</DeviceDetail>
-        ) : null}
-        <DeviceDetail label="WiFi Phy-mode">{wifiPhyMode}</DeviceDetail>
-        <DeviceDetail label="pio environment">{pioEnvironment}</DeviceDetail>
-        <DeviceDetail label="pio framework">{pioFramework}</DeviceDetail>
-        <DeviceDetail label="pio platform">{pioPlatform}</DeviceDetail>
-        <DeviceDetail label="git revision">{gitRevision}</DeviceDetail>
-      </>
-    );
-  }, [helloValue]);
 };
 
-export const DeviceDetailsInner: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  device: TMainDevice | TSubDevice;
-}> = ({ device }) => {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  const name = useMemo(() => String(device.$path?.at(-2) ?? ''), [device]);
-
-  const { isSubDevice, transportType, type } = useMemo(
-    () => ensureKeys(device, 'isSubDevice', 'transportType', 'type'),
-    [device],
-  );
-
+const ActionSection: FunctionComponent<{ device: TDevice }> = ({ device }) => {
   const [identifyDevice] = useMatch(
     { $: 'identifyDevice' as const },
     excludePattern,
@@ -285,70 +181,41 @@ export const DeviceDetailsInner: FunctionComponent<{
     device,
   );
 
-  const [online] = useMatch({ $: 'online' as const }, excludePattern, device);
-  const flipOnline = useTypedCollector(serialized(online?.flip));
-  const handleFlipOnlineClick = useCallback(
-    () => flipOnline?.(null),
-    [flipOnline],
-  );
+  if (!identifyDevice && !resetDevice) return null;
 
   return (
-    <List>
-      <DeviceDetail label={isSubDevice ? 'sub name' : 'name'}>
-        {name}
-      </DeviceDetail>
-      <DeviceDetail label="type">{type}</DeviceDetail>
-      <DeviceDetail label="transport type">{transportType}</DeviceDetail>
-
-      <DeviceAddress device={device} />
-
-      <DeviceOnline device={device} />
-
-      <DeviceHello device={device} />
-
-      {online?.flip || identifyDevice || resetDevice ? (
-        <EntryComponent>
-          {online?.flip ? (
-            <Button onClick={handleFlipOnlineClick}>flip online state</Button>
-          ) : null}
-          {identifyDevice ? (
-            <NullActuatorButton actuator={identifyDevice}>
-              identify device
-            </NullActuatorButton>
-          ) : null}
-          {resetDevice ? (
-            <NullActuatorButton actuator={resetDevice}>
-              reset device
-            </NullActuatorButton>
-          ) : null}
-        </EntryComponent>
-      ) : null}
-    </List>
+    <List.Section>
+      <List.Group>
+        {identifyDevice ? (
+          <TriggerItem trigger={serialized(identifyDevice.main)}>
+            identify device
+          </TriggerItem>
+        ) : null}
+        {resetDevice ? (
+          <TriggerItem trigger={serialized(resetDevice.main)}>
+            reset device
+          </TriggerItem>
+        ) : null}
+      </List.Group>
+    </List.Section>
   );
 };
 
-export const DeviceDetails: FunctionComponent<{
-  device: TDevice;
-}> = ({ device }) => {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  const name = useMemo(() => String(device.$path.at(-2) ?? ''), [device]);
-  useTitleOverride(name);
-  useBackgroundOverride(noBackground);
-
-  // const { espNow: { device: espNow } = {}, wifi: { device: wifi } = {} } =
-  //   useMemo(
-  //     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  //     // @ts-ignore
-  //     () => ensureKeys(device, 'espNow', 'wifi'),
-  //     [device],
-  //   );
-
-  return (
-    <>
-      <DeviceDetailsInner device={device as TMainDevice} />
-      {/* {espNow ? <DeviceDetailsInner device={espNow} /> : null}
-      {wifi ? <DeviceDetailsInner device={wifi} /> : null} */}
-    </>
-  );
-};
+export const Device: FunctionComponent<{ device: TDevice }> = ({ device }) => (
+  <List.Root>
+    <List.Section>
+      <List.Group>
+        <DetailItem i18nKey="type">{device.type}</DetailItem>
+        <DetailItem i18nKey="transportType">{device.transportType}</DetailItem>
+        <AddressItems device={device} />
+      </List.Group>
+    </List.Section>
+    <List.Section>
+      <List.Group>
+        <OnlineItems device={device} />
+      </List.Group>
+    </List.Section>
+    <HelloSection device={device} />
+    <ActionSection device={device} />
+  </List.Root>
+);

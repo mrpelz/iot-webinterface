@@ -1,15 +1,27 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 
 export const universal = {
+  chipId: 'chip ID',
   co2: 'CO₂',
   'deg-c': '°C',
+  ethernetMacAddress: 'Ethernet MAC-address',
+  flashId: 'flash ID',
   lux: 'lx',
   'micrograms/m3': 'µg/m³',
   pa: 'Pa',
   'percent-rh': '%rH',
+  pioEnvironment: 'PIO environment',
+  pioFramework: 'PIO framework',
+  pioPlatform: 'PIO platform',
   pm025: 'PM₂.₅',
   pm10: 'PM₁₀',
   ppb: 'ppb',
   ppm: 'ppm',
   tvoc: '𝐭VOCs',
+  wifiBssid: 'WiFi BSSID',
+  wifiChannel: 'WiFi channel',
+  wifiMacAddress: 'WiFi MAC-address',
+  wifiPhyMode: 'WiFi PHY-mode',
+  wifiRssi: 'WiFi RSSI',
+  wifiSsid: 'WiFi SSID',
 } as const;
