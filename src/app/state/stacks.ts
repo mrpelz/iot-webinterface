@@ -2,7 +2,7 @@ import { computed, effect, signal } from '@preact/signals';
 
 import { getPath, getSegments } from '../util/path.js';
 import { previous, readOnly } from '../util/signal.js';
-import { isPWA } from '../util/useragent.js';
+import { isiPWA, isPWA } from '../util/useragent.js';
 import { setMenuVisible } from './menu.js';
 
 /**
@@ -81,29 +81,39 @@ export const resetStack = (): void => {
 /**
  * The URL shows the active stack. The browser's back button closes its top
  * route: there is always an entry to go back to, which gets added again.
+ *
+ * Not on the home screen of iOS: there is no such button, but with an entry to
+ * go back to, the system has a back gesture. It would get in the way of the
+ * one of `Navigation`, which is all that's needed.
  */
-const initialPath = location.pathname;
+if (!isiPWA) {
+  const initialPath = location.pathname;
 
-history.replaceState({ root: true }, '', '/');
-history.pushState(undefined, '', initialPath);
+  history.replaceState({ root: true }, '', '/');
+  history.pushState(undefined, '', initialPath);
+
+  let isInitialized = false;
+  addEventListener('popstate', (event) => {
+    if (event.state?.root) {
+      if (!isPWA && isInitialized) {
+        setMenuVisible(true);
+      }
+
+      history.pushState(
+        undefined,
+        '',
+        getPath([...(activeStack$.value ?? [])]),
+      );
+    }
+
+    popRoute();
+  });
+
+  setTimeout(() => (isInitialized = true), 0);
+}
 
 effect(() => {
   if (!activeStack$.value) return;
 
   history.replaceState(undefined, '', getPath([...activeStack$.value]));
 });
-
-let isInitialized = false;
-addEventListener('popstate', (event) => {
-  if (event.state?.root) {
-    if (!isPWA && isInitialized) {
-      setMenuVisible(true);
-    }
-
-    history.pushState(undefined, '', getPath([...(activeStack$.value ?? [])]));
-  }
-
-  popRoute();
-});
-
-setTimeout(() => (isInitialized = true), 0);
