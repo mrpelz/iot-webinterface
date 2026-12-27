@@ -2,6 +2,7 @@ const TYPES = [
   'automatedInputLogic',
   'brightness',
   'door',
+  'dryer',
   'hmmdMotion',
   'humidity',
   'input',
@@ -16,6 +17,7 @@ const TYPES = [
   'scene',
   'temperature',
   'tvoc',
+  'washer',
   'window',
 ];
 

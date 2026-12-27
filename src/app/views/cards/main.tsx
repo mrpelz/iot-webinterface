@@ -7,6 +7,8 @@ import { AnyObject, getId } from '../../api.js';
 import { Readable } from '../readable.js';
 import { Translation } from '../translation.js';
 import { BrightnessCard, SwitchCard, TriggerCard } from './actuators.js';
+import { ApplianceCard } from './appliance.js';
+import { MediaCard } from './media.js';
 import { BinarySensorCard, NumericSensorCard } from './sensors.js';
 import { AutomationCard, OffTimerCard } from './timers.js';
 
@@ -90,6 +92,27 @@ const getCard = (object: AnyObject): VNode | null => {
         <NumericSensorCard
           key={key}
           sensor={object}
+        />
+      );
+    }
+
+    case 'avr':
+    case 'infoscreen':
+    case 'projector': {
+      return (
+        <MediaCard
+          key={key}
+          device={object}
+        />
+      );
+    }
+
+    case 'dryer':
+    case 'washer': {
+      return (
+        <ApplianceCard
+          key={key}
+          appliance={object}
         />
       );
     }

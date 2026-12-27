@@ -3,6 +3,7 @@ import { FunctionComponent } from 'preact';
 
 import { AnyObject } from '../../api.js';
 import { Actuator } from './actuator.js';
+import { Appliance } from './appliance.js';
 import { Automation } from './automation.js';
 import { BinarySensor } from './binary-sensor.js';
 import { TDevice } from './connection.js';
@@ -58,6 +59,11 @@ export const Details: FunctionComponent<{
 
     case 'automatedInputLogic': {
       return <Automation automation={object} />;
+    }
+
+    case 'dryer':
+    case 'washer': {
+      return <Appliance appliance={object} />;
     }
 
     default: {
