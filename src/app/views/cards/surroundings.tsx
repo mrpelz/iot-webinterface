@@ -18,6 +18,8 @@ export const OccupancyCard: FunctionComponent<{ tracking: TRoomTracking }> = ({
 
   return (
     <CardItem
+      // for more than one name
+      defaultSize="2x1"
       object={tracking}
       supportedSizes={cardSizes.binaryDisplay}
     >

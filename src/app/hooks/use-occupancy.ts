@@ -14,6 +14,22 @@ export type Person = {
 export const getPersonName = ({ kind, name }: Person): string =>
   name ?? getLabel(kind === 'unknown' ? 'unknownPerson' : kind);
 
+/** Who there is, e.g. “Lennart +1” if there is someone else, or how many. */
+const getPeopleLabel = (people: Person[]): string | undefined => {
+  if (people.length === 0) return undefined;
+
+  const names = people.flatMap(({ name }) => name ?? []);
+  const others = people.length - names.length;
+
+  if (names.length === 0) {
+    const unit = others === 1 ? 'person' : 'people';
+
+    return `${others} ${getTranslationFallback(unit).value}`;
+  }
+
+  return [names.join(', '), others > 0 ? `+${others}` : []].flat().join(' ');
+};
+
 /** Whether someone is in a room, and who. */
 export const useOccupancy = (
   tracking?: TRoomTracking,
@@ -31,14 +47,7 @@ export const useOccupancy = (
     // it can't always be told
     if (occupied === undefined || occupied === null) return ['—', '—'];
 
-    const unit = people.length === 1 ? 'person' : 'people';
-
-    return [
-      people.length > 0
-        ? `${people.length} ${getTranslationFallback(unit).value}`
-        : getLabel('occupied'),
-      getLabel('empty'),
-    ];
+    return [getPeopleLabel(people) ?? getLabel('occupied'), getLabel('empty')];
   })();
 
   return { isOccupied: occupied ?? undefined, people, states };

@@ -14,6 +14,7 @@ import {
   useRelativeTimeLabel,
 } from '../../hooks/use-time-label.js';
 import { TRoomTracking } from '../../objects.js';
+import { getLabel } from '../../state/translation.js';
 import { DetailItem, TimeItem } from '../items.js';
 import { Translation } from '../translation.js';
 
@@ -38,7 +39,7 @@ const PassingItem: FunctionComponent<{ i18nKey: string; who?: Person }> = ({
 export const Occupancy: FunctionComponent<{ tracking: TRoomTracking }> = ({
   tracking,
 }) => {
-  const { isOccupied, people, states } = useOccupancy(tracking);
+  const { isOccupied, people } = useOccupancy(tracking);
 
   const { value: confidence } = useTypedEmitter(
     serialized(tracking.confidence),
@@ -50,7 +51,11 @@ export const Occupancy: FunctionComponent<{ tracking: TRoomTracking }> = ({
     <List.Root>
       <List.Section>
         <List.Group>
-          <DetailItem i18nKey="state">{states[isOccupied ? 0 : 1]}</DetailItem>
+          <DetailItem i18nKey="state">
+            {isOccupied === undefined
+              ? undefined
+              : getLabel(isOccupied ? 'occupied' : 'empty')}
+          </DetailItem>
           <TimeItem
             i18nKey="since"
             time={serialized(tracking.since)}
