@@ -4,7 +4,9 @@ import { useMemo } from 'preact/hooks';
 import { globalProperties } from '../../state/global-properties.js';
 import { rooms$ } from '../../state/navigation.js';
 import { roomProperties } from '../../state/room-properties.js';
+import { flags$ } from '../../util/flags.js';
 import { Cards, CardSection } from '../cards/main.js';
+import { HallwayStream } from '../hallway-stream.js';
 
 const Sections: FunctionComponent<{
   properties$: ReturnType<typeof globalProperties | typeof roomProperties>;
@@ -42,7 +44,10 @@ const Sections: FunctionComponent<{
 };
 
 export const Global: FunctionComponent = () => (
-  <Sections properties$={useMemo(globalProperties, [])} />
+  <>
+    {flags$.hallwayStreamEnable.value ? <HallwayStream /> : null}
+    <Sections properties$={useMemo(globalProperties, [])} />
+  </>
 );
 
 export const Room: FunctionComponent<{ name: string }> = ({ name }) => {

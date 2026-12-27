@@ -108,9 +108,10 @@ const Picture: FunctionComponent<{
 };
 
 export const Screen: FunctionComponent<{
+  overscroll?: ComponentChildren;
   picture?: string;
   title: ComponentChildren;
-}> = ({ children, picture, title }) => {
+}> = ({ children, overscroll, picture, title }) => {
   const isRoot = useContext(RouteContext).index === 0;
   const isOnline = api.isWebsocketOnline$.value;
 
@@ -152,6 +153,7 @@ export const Screen: FunctionComponent<{
           </Toolbar.Trailing>
         </Toolbar.Root>
       </Viewport.BlockStart>
+      {overscroll}
       <Page.Root
         className="screen-page"
         data-has-picture={hasPicture ? '' : undefined}

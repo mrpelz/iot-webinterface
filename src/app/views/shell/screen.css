@@ -15,6 +15,12 @@
   background-color: transparent;
 }
 
+/* Pulled down, it shows what's behind it (see `Viewport.Overscroll`). Only
+   Safari moves it by itself, in other browsers uikit-ish tells how far. */
+.screen-page {
+  translate: 0 var(--uikit-viewport-bounce);
+}
+
 /* Sections out of view aren't laid out or painted. Until they have been once,
    they count as five rows high. */
 .screen-page .uikit-list-section {

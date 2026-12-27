@@ -19,6 +19,7 @@ import { FloorPlan } from '../pages/floor-plan.js';
 import { Hierarchy } from '../pages/hierarchy.js';
 import { Log } from '../pages/log.js';
 import { Test } from '../pages/navigation-test.js';
+import { Quote } from '../pages/quote.js';
 import { Global, Room } from '../pages/room.js';
 import { Settings } from '../pages/settings.js';
 import { Translation } from '../translation.js';
@@ -93,6 +94,7 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
 
   return (
     <Screen
+      overscroll={route === 'global' ? <Quote /> : undefined}
       picture={isKnownPage ? getBackground(route) : undefined}
       title={
         <Translation

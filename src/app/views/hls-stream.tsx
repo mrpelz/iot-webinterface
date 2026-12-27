@@ -1,3 +1,8 @@
+import './hls-stream.css';
+
+import { sfPauseFill } from '@bradleyhodges/sfsymbols/sfPauseFill';
+import { sfPlayFill } from '@bradleyhodges/sfsymbols/sfPlayFill';
+import { Symbol, Typography } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import {
   useCallback,
@@ -7,15 +12,13 @@ import {
   useState,
 } from 'preact/hooks';
 
-import { PauseIcon, PlayIcon } from '../components/icons.js';
-import { Video } from '../components/video.js';
 import { usePromise } from '../hooks/use-promise.js';
+import { useIsShown } from '../hooks/use-route.js';
 import { msToNextSecond, useTimeIncrement } from '../hooks/use-time-label.js';
 import { isFocused$ } from '../state/focus.js';
 import { isScreensaverActive$ } from '../state/screensaver.js';
-import { dimensions } from '../style.js';
 import { fetchFallback } from '../util/fetch.js';
-import { Category } from './category.js';
+import { Readable } from './readable.js';
 import { Translation } from './translation.js';
 
 // const next10thSecondIncrement = (): number => msToNextSecond(10);
@@ -37,13 +40,11 @@ export const HLSStream: FunctionComponent<{
     setActive(false);
   }, [isFocused, isScreensaverActive]);
 
-  const effectiveSrc = useMemo(
-    () => (isActive ? src : undefined),
-    [isActive, src],
-  );
+  // paused while another page is open, and going on after that
+  const effectiveSrc = useIsShown() && isActive ? src : undefined;
 
   const HLS = usePromise(
-    import(/* webpackChunkName: "hls" */ 'hls.js'),
+    useMemo(() => import(/* webpackChunkName: "hls" */ 'hls.js'), []),
   )?.default;
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -171,37 +172,29 @@ export const HLSStream: FunctionComponent<{
   const onClick = useCallback(() => setActive((state) => !state), []);
 
   return (
-    <Category
-      header={
-        <>
+    <section className="hls-stream">
+      <Typography
+        render={<h2 />}
+        textStyle="headline"
+      >
+        <Readable>
           <Translation
-            capitalize={true}
+            capitalize
             i18nKey="surveillance"
           />{' '}
           <Translation i18nKey="is" />{' '}
-          {effectiveSrc ? (
-            <PlayIcon
-              height={dimensions.fontSizeSmall}
-              viewBox="0 -2 24 24"
-            />
-          ) : (
-            <PauseIcon
-              height={dimensions.fontSizeSmall}
-              viewBox="0 -2 24 24"
-            />
-          )}
-        </>
-      }
-    >
-      <Video
+          <Symbol icon={effectiveSrc ? sfPlayFill : sfPauseFill} />
+        </Readable>
+      </Typography>
+      <video
         ref={videoRef}
-        autoPlay={true}
-        loop={false}
-        muted={true}
-        playsInline={true}
+        autoPlay
+        muted
+        playsInline
+        className="hls-stream-video"
         poster={posterUrl}
         onClick={onClick}
       />
-    </Category>
+    </section>
   );
 };
