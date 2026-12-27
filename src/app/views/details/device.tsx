@@ -1,46 +1,47 @@
-import { sfCheckmarkCircleFill } from '@bradleyhodges/sfsymbols/sfCheckmarkCircleFill';
-import { sfXmarkCircleFill } from '@bradleyhodges/sfsymbols/sfXmarkCircleFill';
 import { excludePattern, Level } from '@iot/iot-monolith/tree';
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
-import { List, Symbol } from '@mrpelz/uikit-ish';
-import { FunctionComponent } from 'preact';
+import { Alert, List } from '@mrpelz/uikit-ish';
+import { ComponentProps, Fragment, FunctionComponent } from 'preact';
+import { useMemo } from 'preact/hooks';
 
-import { LevelObject, serialized } from '../../api.js';
+import { serialized } from '../../api.js';
 import {
   useMatch,
+  useTypedCollector,
   useTypedCollectorEmitter,
   useTypedEmitter,
 } from '../../hooks/use-api.js';
-import { getTranslationFallback } from '../../state/translation.js';
-import { DetailItem, FlipItem, TimeItem, TriggerItem } from './items.js';
+import {
+  useAbsoluteTimeLabel,
+  useDateFromEpoch,
+  useRelativeTimeLabel,
+} from '../../hooks/use-time-label.js';
+import { api } from '../../main.js';
+import { pushRoute } from '../../state/stacks.js';
+import { getObjectName } from '../../state/title.js';
+import { camelCaseToWords } from '../../util/string.js';
+import { Translation } from '../translation.js';
+import {
+  ConnectionSymbol,
+  getConnections,
+  getSignalBars,
+  LinkSymbol,
+  OnlineSymbol,
+  TDevice,
+  useLink,
+} from './connection.js';
+import { hasDetails } from './has-details.js';
+import { DetailItem, FlipItem, TriggerItem } from './items.js';
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-export type TDevice = LevelObject[Level.DEVICE];
+type Hello = Exclude<
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  Extract<TDevice, { $: 'ipDevice' }>['hello'],
+  undefined
+>['fields'];
 
-// the comma-separated values a device introduces itself with, in their order
-const HELLO_KEYS = [
-  undefined,
-  'nodeName',
-  'boardName',
-  'hardwareName',
-  'gitRevision',
-  'pioEnvironment',
-  'pioPlatform',
-  'pioFramework',
-  'chipId',
-  'flashId',
-  'ethernetMacAddress',
-  'wifiMacAddress',
-  'wifiBssid',
-  'wifiChannel',
-  'wifiRssi',
-  'wifiPhyMode',
-  'wifiSsid',
-  'dieTemperature',
-] as const;
-
-const NO_TEMPERATURE = 'BYE';
+// by the bars of the WiFi symbol
+const SIGNAL_QUALITIES = [undefined, 'weak', 'fair', 'good'] as const;
 
 const getMacAddress = (identifier: number[]) =>
   identifier
@@ -51,120 +52,408 @@ const getMacAddress = (identifier: number[]) =>
 const getEv1527Identifier = (identifier: number[]) =>
   identifier.reduce((result, byte) => result * 256 + byte, 0);
 
-export const OnlineSymbol: FunctionComponent<{ isOnline: boolean }> = ({
-  isOnline,
-}) => (
-  <Symbol
-    aria-label={getTranslationFallback(isOnline ? 'online' : 'offline').value}
-    icon={isOnline ? sfCheckmarkCircleFill : sfXmarkCircleFill}
-    style={{
-      color: `var(--color-ui-system-${isOnline ? 'green' : 'red'})`,
-    }}
-  />
-);
+const ConnectionItems: FunctionComponent<{
+  connection: TDevice;
+  isForUpdates: boolean;
+}> = ({ connection, isForUpdates }) => {
+  const { lastSeen } = ensureKeys(connection, 'lastSeen');
+  const { online } = ensureKeys(connection, 'online');
 
-const AddressItems: FunctionComponent<{ device: TDevice }> = ({ device }) => {
-  const { type } = device;
-  const { host, port } = ensureKeys(device, 'host', 'port');
-  const { identifier } = ensureKeys(device, 'identifier');
+  const ownLink = useLink(connection);
+  const link = isForUpdates ? 'wifi' : ownLink;
 
-  switch (type) {
-    case 'ESPNowDevice': {
-      return identifier ? (
-        <DetailItem i18nKey="wifiMacAddress">
-          {getMacAddress(identifier)}
-        </DetailItem>
-      ) : null;
-    }
-    case 'Ev1527Device': {
-      return identifier ? (
-        <DetailItem i18nKey="identifier">
-          {getEv1527Identifier(identifier)}
-        </DetailItem>
-      ) : null;
-    }
-    case 'TCPDevice':
-    case 'UDPDevice': {
-      return host && port ? (
-        <>
-          <DetailItem i18nKey="host">{host}</DetailItem>
-          <DetailItem i18nKey="port">
-            {type === 'TCPDevice' ? 'tcp' : 'udp'}/{port}
-          </DetailItem>
-        </>
-      ) : null;
-    }
-    default: {
-      return null;
-    }
-  }
-};
-
-const OnlineItems: FunctionComponent<{ device: TDevice }> = ({ device }) => {
-  const { lastSeen } = ensureKeys(device, 'lastSeen');
-  const { online } = ensureKeys(device, 'online');
-
-  const { value: isOnline } = useTypedEmitter(serialized(online?.main));
+  const { value: isOnline = false } = useTypedEmitter(serialized(online?.main));
   const { value: isSetOnline } = useTypedCollectorEmitter(
     serialized(online?.main),
+  );
+  const onlineChange = useAbsoluteTimeLabel(
+    useDateFromEpoch(
+      useTypedEmitter(serialized(online?.lastChange.main)).value,
+    ),
+  );
+  const seen = useRelativeTimeLabel(
+    useDateFromEpoch(useTypedEmitter(serialized(lastSeen?.main)).value),
   );
 
   return (
     <>
+      <List.Item>
+        <List.Leading>
+          <List.Image variant="symbol">
+            <ConnectionSymbol connection={connection} />
+          </List.Image>
+        </List.Leading>
+        <List.Content>
+          <List.Title>
+            <Translation
+              capitalize
+              i18nKey={link ?? connection.$}
+            />
+            {isForUpdates ? (
+              <>
+                {' '}
+                (<Translation i18nKey="onlyForUpdates" />)
+              </>
+            ) : null}
+          </List.Title>
+          {online ? (
+            <List.Subtitle>
+              <Translation i18nKey={isOnline ? 'online' : 'offline'} />
+              {onlineChange ? (
+                <>
+                  {' '}
+                  <Translation i18nKey="since" /> {onlineChange}
+                </>
+              ) : null}
+            </List.Subtitle>
+          ) : (
+            <List.Subtitle>
+              <Translation i18nKey="lastSeen" />: {seen ?? '—'}
+            </List.Subtitle>
+          )}
+        </List.Content>
+        {online && (isOnline || !isForUpdates) ? (
+          <List.Trailing>
+            <OnlineSymbol isOnline={isOnline} />
+          </List.Trailing>
+        ) : null}
+      </List.Item>
       {online ? (
-        <>
-          <FlipItem
-            flip={serialized(online.flip)}
-            i18nKey="setOnline"
-            isOn={isSetOnline}
-          />
-          <DetailItem i18nKey="online">
-            {isOnline === undefined ? null : (
-              <OnlineSymbol isOnline={isOnline} />
-            )}
-          </DetailItem>
-          <TimeItem
-            i18nKey="lastChange"
-            time={serialized(online.lastChange.main)}
-          />
-        </>
-      ) : null}
-      {lastSeen ? (
-        <TimeItem
-          i18nKey="lastSeen"
-          time={serialized(lastSeen.main)}
+        <FlipItem
+          flip={serialized(online.flip)}
+          i18nKey="connect"
+          isOn={isSetOnline}
         />
       ) : null}
     </>
   );
 };
 
-const HelloSection: FunctionComponent<{ device: TDevice }> = ({ device }) => {
-  const { hello } = ensureKeys(device, 'hello');
-  const { value: helloValue } = useTypedEmitter(serialized(hello?.main));
+// what the device can do: its relays, buttons, sensors …
+const FunctionsSection: FunctionComponent<{ device: TDevice }> = ({
+  device,
+}) => {
+  const functions = useMemo(() => {
+    const parentPath = serialized(device).$path?.slice(0, -1) ?? [];
 
-  if (!helloValue) return null;
+    // eslint-disable-next-line unicorn/no-array-reduce
+    const parent = parentPath.reduce<object | undefined>(
+      (object, key) => object?.[key as keyof typeof object],
+      api.hierarchy,
+    );
 
-  const values = helloValue.split(',');
+    return Object.entries(parent ?? {}).filter(
+      ([, object]) => object?.level === Level.PROPERTY,
+    );
+  }, [device]);
+
+  if (functions.length === 0) return null;
 
   return (
     <List.Section>
+      <List.Header prominence="nested">
+        <List.Title>
+          <Translation
+            capitalize
+            i18nKey="functions"
+          />
+        </List.Title>
+      </List.Header>
       <List.Group>
-        {HELLO_KEYS.map((key, index) => {
-          const value = values[index];
-          if (!key || !value || value === NO_TEMPERATURE) return null;
-
-          return (
-            <DetailItem
-              key={key}
-              i18nKey={key}
-            >
-              {key === 'wifiRssi' ? `${value} dBm` : value}
-            </DetailItem>
-          );
-        })}
+        {functions.map(([key, object]) => (
+          <List.Item key={key}>
+            <List.Content>
+              <List.Title
+                render={
+                  hasDetails(object) ? (
+                    <button
+                      type="button"
+                      onClick={() => pushRoute(object.$id)}
+                    />
+                  ) : undefined
+                }
+              >
+                {object.$path
+                  ? getObjectName(object)
+                  : camelCaseToWords(key).join(' ')}
+              </List.Title>
+            </List.Content>
+            <List.Trailing>
+              <List.Detail>
+                <Translation i18nKey={object.$ ?? key} />
+              </List.Detail>
+              {hasDetails(object) ? <List.DrillIn /> : null}
+            </List.Trailing>
+          </List.Item>
+        ))}
       </List.Group>
     </List.Section>
+  );
+};
+
+// a single value a device introduces itself with, if it does
+const HelloItem: FunctionComponent<{ hello: Hello; name: keyof Hello }> = ({
+  hello,
+  name,
+}) => {
+  const field = serialized(hello[name]);
+  const { value } = useTypedEmitter(field);
+
+  if (value === undefined || value === null || value === '') return null;
+
+  return (
+    <DetailItem i18nKey={name}>
+      {typeof value === 'number' ? Math.round(value) : value}
+      {field.unit ? (
+        <>
+          {' '}
+          <Translation i18nKey={field.unit} />
+        </>
+      ) : null}
+    </DetailItem>
+  );
+};
+
+const SignalItem: FunctionComponent<{ connection: TDevice }> = ({
+  connection,
+}) => {
+  const { hello } = ensureKeys(connection, 'hello');
+  const { value } = useTypedEmitter(serialized(hello?.fields.wifiRssi));
+
+  if (!value) return null;
+
+  return (
+    <DetailItem i18nKey="wifiRssi">
+      <Translation i18nKey={SIGNAL_QUALITIES[getSignalBars(value)]} /> ({value}{' '}
+      dBm){' '}
+      <LinkSymbol
+        connection={connection}
+        link="wifi"
+      />
+    </DetailItem>
+  );
+};
+
+const HelloSection: FunctionComponent<{ i18nKey: string }> = ({
+  children,
+  i18nKey,
+}) => (
+  <List.Section>
+    <List.Header prominence="nested">
+      <List.Title>
+        <Translation
+          capitalize
+          i18nKey={i18nKey}
+        />
+      </List.Title>
+    </List.Header>
+    <List.Group>{children}</List.Group>
+  </List.Section>
+);
+
+// what a device tells about itself, once it has: then each section has values
+const HelloSections: FunctionComponent<{ connection: TDevice }> = ({
+  connection,
+}) => {
+  const { hello } = ensureKeys(connection, 'hello');
+  const link = useLink(connection);
+
+  if (!hello || !link) return null;
+
+  const { fields } = hello;
+
+  return (
+    <>
+      <HelloSection i18nKey="network">
+        {link === 'wifi' ? (
+          <>
+            <HelloItem
+              hello={fields}
+              name="wifiSsid"
+            />
+            <SignalItem connection={connection} />
+          </>
+        ) : (
+          <HelloItem
+            hello={fields}
+            name="ethMacAddress"
+          />
+        )}
+      </HelloSection>
+      <HelloSection i18nKey="hardware">
+        <HelloItem
+          hello={fields}
+          name="boardName"
+        />
+        <HelloItem
+          hello={fields}
+          name="hardwareName"
+        />
+        <HelloItem
+          hello={fields}
+          name="chipId"
+        />
+        <HelloItem
+          hello={fields}
+          name="dieTemp"
+        />
+      </HelloSection>
+      <HelloSection i18nKey="firmware">
+        <HelloItem
+          hello={fields}
+          name="pioEnvironment"
+        />
+        <HelloItem
+          hello={fields}
+          name="gitRevision"
+        />
+      </HelloSection>
+    </>
+  );
+};
+
+const AddressItems: FunctionComponent<{ connection: TDevice }> = ({
+  connection,
+}) => {
+  const { host, port } = ensureKeys(connection, 'host', 'port');
+  const { identifier } = ensureKeys(connection, 'identifier');
+
+  if (host && port) {
+    return (
+      <>
+        <DetailItem i18nKey="host">{host}</DetailItem>
+        <DetailItem i18nKey="port">
+          {connection.type === 'TCPDevice' ? 'tcp' : 'udp'}/{port}
+        </DetailItem>
+      </>
+    );
+  }
+
+  if (!identifier) return null;
+
+  return connection.type === 'Ev1527Device' ? (
+    <DetailItem i18nKey="identifier">
+      {getEv1527Identifier(identifier)}
+    </DetailItem>
+  ) : (
+    <DetailItem i18nKey="macAddress">{getMacAddress(identifier)}</DetailItem>
+  );
+};
+
+// what the other sections don't show
+const TechnicalHelloItems: FunctionComponent<{ connection: TDevice }> = ({
+  connection,
+}) => {
+  const { hello } = ensureKeys(connection, 'hello');
+
+  if (!hello) return null;
+
+  return (
+    [
+      'nodeName',
+      'pioPlatform',
+      'pioFramework',
+      'flashId',
+      'wifiMacAddress',
+      'wifiBssid',
+      'wifiChannel',
+      'wifiPhyMode',
+    ] as const
+  ).map((name) => (
+    <HelloItem
+      key={name}
+      hello={hello.fields}
+      name={name}
+    />
+  ));
+};
+
+// only needed to debug a device, so closed at first
+const TechnicalSection: FunctionComponent<{ connections: TDevice[] }> = ({
+  connections,
+}) => (
+  <List.Section>
+    <List.Group>
+      <List.CollapsibleRoot>
+        <List.Item>
+          <List.Content>
+            <List.Title render={<List.CollapsibleTrigger />}>
+              <Translation
+                capitalize
+                i18nKey="technicalDetails"
+              />
+            </List.Title>
+          </List.Content>
+          <List.Trailing>
+            <List.Disclosure />
+          </List.Trailing>
+        </List.Item>
+        <List.CollapsiblePanel>
+          {connections.map((connection) => (
+            <Fragment key={connection.$}>
+              <DetailItem i18nKey="type">{connection.type}</DetailItem>
+              <DetailItem i18nKey="transportType">
+                {connection.transportType}
+              </DetailItem>
+              <AddressItems connection={connection} />
+              <TechnicalHelloItems connection={connection} />
+            </Fragment>
+          ))}
+        </List.CollapsiblePanel>
+      </List.CollapsibleRoot>
+    </List.Group>
+  </List.Section>
+);
+
+const ResetItem: FunctionComponent<{
+  name: string;
+  trigger: ComponentProps<typeof TriggerItem>['trigger'];
+}> = ({ name, trigger }) => {
+  const reset = useTypedCollector(trigger);
+
+  return (
+    <List.Item>
+      <List.Content>
+        <Alert.Root>
+          <Alert.Trigger render={<List.Button destructive />}>
+            <Translation
+              capitalize
+              i18nKey="restartDevice"
+            />
+          </Alert.Trigger>
+          <Alert.Popup>
+            <Alert.Header>
+              <Alert.Title>
+                <Translation
+                  capitalize
+                  i18nKey="restartDevice"
+                />
+              </Alert.Title>
+              <Alert.Description>
+                <Translation i18nKey="restartDeviceDescription" /> ({name})
+              </Alert.Description>
+            </Alert.Header>
+            <Alert.Actions>
+              <Alert.Action>
+                <Translation
+                  capitalize
+                  i18nKey="cancel"
+                />
+              </Alert.Action>
+              <Alert.Action
+                variant="destructive"
+                onClick={() => reset(null)}
+              >
+                <Translation
+                  capitalize
+                  i18nKey="restart"
+                />
+              </Alert.Action>
+            </Alert.Actions>
+          </Alert.Popup>
+        </Alert.Root>
+      </List.Content>
+    </List.Item>
   );
 };
 
@@ -188,34 +477,52 @@ const ActionSection: FunctionComponent<{ device: TDevice }> = ({ device }) => {
       <List.Group>
         {identifyDevice ? (
           <TriggerItem trigger={serialized(identifyDevice.main)}>
-            identify device
+            <Translation
+              capitalize
+              i18nKey="identifyDevice"
+            />
           </TriggerItem>
         ) : null}
         {resetDevice ? (
-          <TriggerItem trigger={serialized(resetDevice.main)}>
-            reset device
-          </TriggerItem>
+          <ResetItem
+            name={getObjectName(device)}
+            trigger={serialized(resetDevice.main)}
+          />
         ) : null}
       </List.Group>
     </List.Section>
   );
 };
 
-export const Device: FunctionComponent<{ device: TDevice }> = ({ device }) => (
-  <List.Root>
-    <List.Section>
-      <List.Group>
-        <DetailItem i18nKey="type">{device.type}</DetailItem>
-        <DetailItem i18nKey="transportType">{device.transportType}</DetailItem>
-        <AddressItems device={device} />
-      </List.Group>
-    </List.Section>
-    <List.Section>
-      <List.Group>
-        <OnlineItems device={device} />
-      </List.Group>
-    </List.Section>
-    <HelloSection device={device} />
-    <ActionSection device={device} />
-  </List.Root>
-);
+export const Device: FunctionComponent<{ device: TDevice }> = ({ device }) => {
+  const connections = useMemo(() => {
+    const [connection, updateConnection] = getConnections(device);
+
+    return updateConnection ? [connection, updateConnection] : [connection];
+  }, [device]);
+
+  return (
+    <List.Root>
+      <List.Section>
+        <List.Group>
+          {connections.map((connection, index) => (
+            <ConnectionItems
+              key={connection.$}
+              connection={connection}
+              isForUpdates={index > 0}
+            />
+          ))}
+        </List.Group>
+      </List.Section>
+      <FunctionsSection device={device} />
+      {connections.map((connection) => (
+        <HelloSections
+          key={connection.$}
+          connection={connection}
+        />
+      ))}
+      <ActionSection device={device} />
+      <TechnicalSection connections={connections} />
+    </List.Root>
+  );
+};

@@ -13,7 +13,14 @@ import { useDateFromEpoch, useTimeLabel } from '../../hooks/use-time-label.js';
 import { roomSorting } from '../../i18n/mapping.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
-import { OnlineSymbol, TDevice } from '../details/device.js';
+import {
+  ConnectionSymbol,
+  getConnections,
+  LinkSymbol,
+  OnlineSymbol,
+  TDevice,
+  useLink,
+} from '../details/connection.js';
 import { Readable } from '../readable.js';
 import { Translation } from '../translation.js';
 
@@ -22,12 +29,20 @@ const mainDeviceMatch = {
   isSubDevice: false as const,
 };
 
-// some devices are either online or not, others only tell when they were seen
+// some connections are either online or not, others only tell when the device
+// was seen
 const DeviceState: FunctionComponent<{ device: TDevice }> = ({ device }) => {
-  const { lastSeen } = ensureKeys(device, 'lastSeen');
-  const { online } = ensureKeys(device, 'online');
+  const [connection, updateConnection] = getConnections(device);
+
+  const { lastSeen } = ensureKeys(connection, 'lastSeen');
+  const { online } = ensureKeys(connection, 'online');
+  const { online: update } = updateConnection
+    ? ensureKeys(updateConnection, 'online')
+    : {};
 
   const { value: isOnline = false } = useTypedEmitter(serialized(online?.main));
+  const { value: isUpdating } = useTypedEmitter(serialized(update?.main));
+  const link = useLink(connection);
   const { value: time } = useTypedEmitter(
     serialized((lastSeen ?? online?.lastChange)?.main),
   );
@@ -41,30 +56,55 @@ const DeviceState: FunctionComponent<{ device: TDevice }> = ({ device }) => {
     >
       <List.Detail>{timeLabel ?? '—'}</List.Detail>
       {online ? <OnlineSymbol isOnline={isOnline} /> : null}
+      {link ? (
+        <List.Detail>
+          <LinkSymbol
+            connection={connection}
+            link={link}
+          />
+        </List.Detail>
+      ) : null}
+      {isUpdating && updateConnection ? (
+        <List.Detail>
+          <LinkSymbol
+            connection={updateConnection}
+            link="wifi"
+          />
+        </List.Detail>
+      ) : null}
     </Stack>
   );
 };
 
-const DeviceItem: FunctionComponent<{ device: TDevice }> = ({ device }) => (
-  <List.Item>
-    <List.Content>
-      <List.Title
-        render={
-          <button
-            type="button"
-            onClick={() => pushRoute(serialized(device).$id)}
-          />
-        }
-      >
-        {getObjectName(device)}
-      </List.Title>
-    </List.Content>
-    <List.Trailing>
-      <DeviceState device={device} />
-      <List.DrillIn />
-    </List.Trailing>
-  </List.Item>
-);
+const DeviceItem: FunctionComponent<{ device: TDevice }> = ({ device }) => {
+  const [connection] = getConnections(device);
+
+  return (
+    <List.Item>
+      <List.Leading>
+        <List.Image variant="symbol">
+          <ConnectionSymbol connection={connection} />
+        </List.Image>
+      </List.Leading>
+      <List.Content>
+        <List.Title
+          render={
+            <button
+              type="button"
+              onClick={() => pushRoute(serialized(device).$id)}
+            />
+          }
+        >
+          {getObjectName(device)}
+        </List.Title>
+      </List.Content>
+      <List.Trailing>
+        <DeviceState device={device} />
+        <List.DrillIn />
+      </List.Trailing>
+    </List.Item>
+  );
+};
 
 const RoomSection: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment

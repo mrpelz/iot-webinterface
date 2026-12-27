@@ -4,7 +4,8 @@ import { FunctionComponent } from 'preact';
 import { AnyObject } from '../../api.js';
 import { Placeholder } from '../pages/placeholder.js';
 import { BinarySensor } from './binary-sensor.js';
-import { Device, TDevice } from './device.js';
+import { TDevice } from './connection.js';
+import { Device } from './device.js';
 import { OffTimer } from './off-timer.js';
 import { OpenSensor } from './open-sensor.js';
 
