@@ -18,6 +18,7 @@ import { FunctionComponent, render as preactRender } from 'preact';
 
 import { theme$ } from './state/theme.js';
 import { i18n$ } from './state/translation.js';
+import { Screensaver } from './views/screensaver.js';
 import { App } from './views/shell/app.js';
 
 export const Root: FunctionComponent = () => {
@@ -40,6 +41,7 @@ export const Root: FunctionComponent = () => {
             <App />
           </Viewport.Content>
         </Viewport.Provider>
+        <Screensaver />
       </Settings.Provider>
     </>
   );

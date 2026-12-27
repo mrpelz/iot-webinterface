@@ -1,10 +1,8 @@
+import './screensaver.css';
+
 import { FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
-import {
-  Screensaver as ScreensaverComponent,
-  Time,
-} from '../components/screensaver.js';
 import {
   nextMinuteIncrement,
   useTimeIncrement,
@@ -37,7 +35,7 @@ export const Screensaver: FunctionComponent = () => {
     isScreensaverActive ? nextMinutePlusDelayIncrement : undefined,
   );
 
-  const [date = null, time = null, x = 0, y = 0] = useMemo(() => {
+  const [time, date, x = 0, y = 0] = useMemo(() => {
     if (!effectiveLocale || !nextMinute) return [];
 
     const now = new Date();
@@ -60,20 +58,21 @@ export const Screensaver: FunctionComponent = () => {
   }, [effectiveLocale, isScreensaverPositionRandomized, nextMinute]);
 
   return (
-    <ScreensaverComponent
-      isVisible={isScreensaverActive}
+    <div
+      className="screensaver"
+      data-active={isScreensaverActive ? '' : undefined}
       onClick={flipScreensaverActive}
     >
       {isScreensaverActive ? (
-        <Time
-          x={x}
-          y={y}
+        <time
+          className="screensaver-time"
+          style={`--x: ${x}; --y: ${y}`}
         >
-          {date}
-          <br />
           {time}
-        </Time>
+          <br />
+          {date}
+        </time>
       ) : null}
-    </ScreensaverComponent>
+    </div>
   );
 };
