@@ -2,6 +2,7 @@ import './main.css';
 
 import { sfEye } from '@bradleyhodges/sfsymbols/sfEye';
 import {
+  ActionSheet,
   Button,
   Grid,
   Menu,
@@ -183,6 +184,40 @@ const getCard = (object: AnyObject): VNode | null => {
   }
 };
 
+/** Asks before the order, sizes and hidden cards of a page are given up. */
+const ResetButton: FunctionComponent<{ onReset: () => void }> = ({
+  onReset,
+}) => (
+  <ActionSheet.Root>
+    <ActionSheet.Trigger
+      render={
+        <Button.Root
+          context="adaptive"
+          variant="glass"
+        />
+      }
+    >
+      {getLabel('reset')}
+    </ActionSheet.Trigger>
+    <ActionSheet.Popup>
+      <ActionSheet.Header>
+        <ActionSheet.Title>{getLabel('resetCards')}</ActionSheet.Title>
+        <ActionSheet.Description>
+          <Translation i18nKey="resetCardsDescription" />
+        </ActionSheet.Description>
+      </ActionSheet.Header>
+      <ActionSheet.Actions>
+        <ActionSheet.Action
+          variant="destructive"
+          onClick={onReset}
+        >
+          {getLabel('reset')}
+        </ActionSheet.Action>
+      </ActionSheet.Actions>
+    </ActionSheet.Popup>
+  </ActionSheet.Root>
+);
+
 /**
  * A grid of cards, which can be put in order, resized and hidden. Gaps left by
  * wide ones are filled by those after them.
@@ -202,19 +237,7 @@ export const Cards: FunctionComponent = ({ children }) => {
         {children}
       </Grid.Root>
       <div className="cards-actions">
-        {isEditing ? (
-          <Button.Root
-            context="adaptive"
-            disabled={!layout}
-            variant="glass"
-            onClick={() => setLayout(undefined)}
-          >
-            <Translation
-              capitalize
-              i18nKey="resetToDefault"
-            />
-          </Button.Root>
-        ) : (
+        {isEditing ? null : (
           <Button.Root
             context="adaptive"
             variant="glass"
@@ -226,6 +249,7 @@ export const Cards: FunctionComponent = ({ children }) => {
             />
           </Button.Root>
         )}
+        {layout ? <ResetButton onReset={() => setLayout(undefined)} /> : null}
       </div>
     </PageLayoutContext.Provider>
   );

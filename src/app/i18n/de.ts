@@ -182,6 +182,10 @@ const s = {
   refresh: 'aktualisieren',
   relativeHumidity: 'relative luftfeuchtigkeit',
   remainingTime: 'verbleibende zeit',
+  reset: 'zurücksetzen',
+  resetCards: 'karten zurücksetzen',
+  resetCardsDescription:
+    'Reihenfolge, Größen und ausgeblendete Karten dieser Seite werden zurückgesetzt.',
   resetToDefault: 'auf standard zurücksetzen',
   resize: 'größe ändern',
   restart: 'neu starten',

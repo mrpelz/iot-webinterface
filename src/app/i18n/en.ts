@@ -181,6 +181,10 @@ const s = {
   refresh: 'refresh',
   relativeHumidity: 'relative humidity',
   remainingTime: 'remaining time',
+  reset: 'reset',
+  resetCards: 'reset cards',
+  resetCardsDescription:
+    'The order, sizes and hidden cards of this page are set back.',
   resetToDefault: 'reset to default',
   resize: 'resize',
   restart: 'restart',

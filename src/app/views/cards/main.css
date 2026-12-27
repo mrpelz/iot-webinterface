@@ -6,6 +6,7 @@
 .cards-actions {
   display: flex;
   justify-content: center;
+  gap: 12px;
   margin-block-end: 24px;
 }
 
