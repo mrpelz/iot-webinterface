@@ -262,6 +262,7 @@ const s = {
   triggeredBy: 'ausgelöst durch',
   turningOff: 'schaltet aus',
   twilight: 'dämmerung',
+  unconfirmed: 'unbestätigt',
   unknown: 'unbekannt',
   unknownPerson: 'unbekannte person',
   until: 'bis',

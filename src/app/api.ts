@@ -205,6 +205,13 @@ export class Api {
     return computed(() => signal$.value);
   }
 
+  /** The device something is a part of. */
+  findDevice(id: string): object | undefined {
+    const path = this.findDevicePath(id);
+
+    return path && this.getObject([...path.slice(0, -1), 'device']);
+  }
+
   /**
    * Where something is as a part of a device, e.g. `[…, 'devices',
    * 'ceilingLight', 'relay']`, no matter what else refers to it.

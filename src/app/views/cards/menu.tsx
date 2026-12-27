@@ -44,14 +44,10 @@ export const CardMenu: FunctionComponent<{
   const { route } = useContext(RouteContext);
 
   const id = getId(object);
-  const [path, device] = useMemo(() => {
-    const devicePath = api.findDevicePath(id);
-
-    return [
-      api.findPath(id),
-      devicePath && api.getObject([...devicePath.slice(0, -1), 'device']),
-    ];
-  }, [id]);
+  const [path, device] = useMemo(
+    () => [api.findPath(id), api.findDevice(id)],
+    [id],
+  );
 
   return (
     <ContextualMenu.Root disabled={isEditing}>

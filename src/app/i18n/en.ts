@@ -258,6 +258,7 @@ const s = {
   triggeredBy: 'triggered by',
   turningOff: 'turning off',
   twilight: 'twilight',
+  unconfirmed: 'unconfirmed',
   unknown: 'unknown',
   unknownPerson: 'unknown person',
   until: 'until',

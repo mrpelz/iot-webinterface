@@ -19,11 +19,11 @@ export const DeviceItem: FunctionComponent<{ object: object }> = ({
   object,
 }) => {
   const [device, channel] = useMemo(() => {
-    const path = api.findDevicePath(getId(object));
+    const id = getId(object);
 
     return [
-      path && (api.getObject([...path.slice(0, -1), 'device']) as TDevice),
-      path?.at(-1),
+      api.findDevice(id) as TDevice | undefined,
+      api.findDevicePath(id)?.at(-1),
     ];
   }, [object]);
 
