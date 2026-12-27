@@ -5,12 +5,12 @@ import { useMemo } from 'preact/hooks';
 
 import { getId, serialized } from '../../api.js';
 import { useMatch, useTypedEmitter } from '../../hooks/use-api.js';
-import { useDateFromEpoch, useTimeLabel } from '../../hooks/use-time-label.js';
 import { api } from '../../main.js';
 import { TButton } from '../../objects.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
 import { Key, ObjectName } from '../key.js';
+import { TimeLabel } from '../time-label.js';
 import { Translation } from '../translation.js';
 import { TDevice } from './connection.js';
 
@@ -70,7 +70,7 @@ const ButtonItem: FunctionComponent<{ button: TButton }> = ({ button }) => {
       </List.Content>
       <List.Trailing>
         <List.Detail>
-          {useTimeLabel(useDateFromEpoch(value)) ?? '—'}
+          <TimeLabel time={value} />
         </List.Detail>
       </List.Trailing>
     </List.Item>

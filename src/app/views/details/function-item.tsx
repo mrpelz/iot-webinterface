@@ -11,7 +11,6 @@ import { useTypedEmitter } from '../../hooks/use-api.js';
 import { useOffTimer } from '../../hooks/use-off-timer.js';
 import { useOnChange } from '../../hooks/use-on-change.js';
 import { useBinarySensor, useMeasurement } from '../../hooks/use-sensor.js';
-import { useDateFromEpoch, useTimeLabel } from '../../hooks/use-time-label.js';
 import {
   TActuator,
   TBinarySensor,
@@ -28,6 +27,7 @@ import { getObjectName, isTechnical } from '../../state/title.js';
 import { getLabel } from '../../state/translation.js';
 import { Key } from '../key.js';
 import { Layer } from '../layer.js';
+import { TimeLabel } from '../time-label.js';
 import { Translation } from '../translation.js';
 import { getDetailsKind } from './kind.js';
 import { Details } from './main.js';
@@ -65,8 +65,6 @@ const ButtonState: FunctionComponent<{
 }> = ({ button }) => {
   const { value } = useTypedEmitter(serialized(button.lastSeen.main));
 
-  const label = useTimeLabel(useDateFromEpoch(value));
-
   // lights up as it is pressed
   const [presses, setPresses] = useState(0);
   useOnChange(value, () => setPresses((old) => old + 1));
@@ -76,7 +74,7 @@ const ButtonState: FunctionComponent<{
       key={presses}
       className={presses ? 'button-pressed' : undefined}
     >
-      {label ?? '—'}
+      <TimeLabel time={value} />
     </List.Detail>
   );
 };

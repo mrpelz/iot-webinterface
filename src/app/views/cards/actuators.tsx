@@ -8,13 +8,13 @@ import { useActuator } from '../../hooks/use-actuator.js';
 import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { useDraft } from '../../hooks/use-draft.js';
 import { useOnChange } from '../../hooks/use-on-change.js';
-import { useDateFromEpoch, useTimeLabel } from '../../hooks/use-time-label.js';
 import {
   TBinaryActuator,
   TBrightnessActuator,
   TTrigger,
 } from '../../objects.js';
 import { i18n$ } from '../../state/translation.js';
+import { TimeLabel } from '../time-label.js';
 import { DetailsButton } from './details-button.js';
 import { GroupCard, useMembers } from './group.js';
 import { CardItem } from './item.js';
@@ -116,7 +116,6 @@ export const TriggerCard: FunctionComponent<{
   const setTrigger = useTypedCollector(serialized(trigger.main));
 
   const { value } = useTypedEmitter(serialized(trigger.lastSeen.main));
-  const lastSeen = useTimeLabel(useDateFromEpoch(value), undefined, NARROW);
 
   // also lights up when triggered from elsewhere
   const actionsRef = useRef<CardActions>(null);
@@ -130,7 +129,12 @@ export const TriggerCard: FunctionComponent<{
       <ControlCards.Button
         {...useCardProps(trigger)}
         actionsRef={actionsRef}
-        status={lastSeen ?? '—'}
+        status={
+          <TimeLabel
+            options={NARROW}
+            time={value}
+          />
+        }
         onClick={() => setTrigger(null)}
       />
     </CardItem>
