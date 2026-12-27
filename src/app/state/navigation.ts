@@ -14,7 +14,6 @@ import {
   promisedSignal,
   TSignal,
 } from '../util/signal.js';
-import { setBackground } from './background.js';
 import { rootPath$, setRootPath } from './path.js';
 import { isVisible$ } from './visibility.js';
 
@@ -315,10 +314,6 @@ effect(() => {
   if (!rootPath) return;
 
   setRootRoute$.value = rootPath;
-});
-
-effect(() => {
-  setBackground(staticPage$.value ?? roomName$.value);
 });
 
 effect(() => {

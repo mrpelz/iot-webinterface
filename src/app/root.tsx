@@ -1,6 +1,5 @@
 import './root.css';
 import './hooks/use-api.js';
-import './state/background.js';
 import './state/focus.js';
 import './state/menu.js';
 import './state/navigation.js';

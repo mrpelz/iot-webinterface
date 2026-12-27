@@ -3,9 +3,9 @@ import { Navigation } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { useMatch } from '../../hooks/use-api.js';
-import { getBackground } from '../../state/background.js';
 import { goUp, segments$ } from '../../state/path.js';
 import { getObjectName } from '../../state/title.js';
+import { getBackground } from '../../util/background.js';
 import { getPath } from '../../util/path.js';
 import { Details } from '../details/main.js';
 import { Devices } from '../pages/devices.js';
