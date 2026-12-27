@@ -1,100 +1,121 @@
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
-import { Card, ControlCards, Switch, useGridItem } from '@mrpelz/uikit-ish';
+import { forwardClick, List, Stack, Switch, Symbol } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
-import { useContext } from 'preact/hooks';
+import { useContext, useId } from 'preact/hooks';
 
 import { getId } from '../../api.js';
 import { useActuator } from '../../hooks/use-actuator.js';
 import { RouteContext } from '../../hooks/use-route.js';
+import { getCardIcon } from '../../icons.js';
 import { TActuator } from '../../objects.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
 import { getLabel } from '../../state/translation.js';
-import { useCardProps } from './props.js';
 
 // more than that are easier to be found on a page, where they are by room
 const MAX_MEMBERS = 8;
 
-/** What a group switches, if it can be shown in a card above the page. */
-export const useMembers = (
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  group: TActuator,
-): TActuator[] => {
+/** What a group switches, if that isn't too much for a `Layer`. */
+export const useMembers = (object: object): TActuator[] => {
   const { route } = useContext(RouteContext);
+  const group = object as TActuator;
   const { lights = [] } = ensureKeys(group, 'lights');
   const { outputs = lights } = ensureKeys(group, 'outputs');
 
-  return route === getId(group) || outputs.length > MAX_MEMBERS
+  return route === getId(object) || outputs.length > MAX_MEMBERS
     ? []
     : (outputs as TActuator[]);
 };
 
-const MemberRow: FunctionComponent<{
+const ActuatorItem: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   actuator: TActuator;
   name: string;
 }> = ({ actuator, name }) => {
-  const { flip, isOn } = useActuator(actuator);
+  const id = useId();
+  const { flip, isOn, states } = useActuator(actuator);
+  const { emphasizedIcon, icon } = getCardIcon(actuator);
 
   return (
-    <Card.Row
-      value={
-        <Switch.Root
-          aria-label={name}
-          checked={isOn}
-          onCheckedChange={flip}
+    <List.Item onClick={forwardClick('[role=switch]')}>
+      <List.Leading>
+        <List.Image variant="symbol">
+          <Symbol icon={(isOn && emphasizedIcon) || icon} />
+        </List.Image>
+      </List.Leading>
+      <List.Content>
+        <List.Title id={id}>{name}</List.Title>
+      </List.Content>
+      <List.Trailing>
+        <Stack
+          align="center"
+          axis="horizontal"
+          spacing="small"
         >
-          <Switch.Thumb />
-        </Switch.Root>
-      }
-    >
-      {name}
-    </Card.Row>
+          <List.Detail>{states[isOn ? 0 : 1]}</List.Detail>
+          <Switch.Root
+            aria-labelledby={id}
+            checked={isOn}
+            onCheckedChange={flip}
+          >
+            <Switch.Thumb />
+          </Switch.Root>
+        </Stack>
+      </List.Trailing>
+    </List.Item>
   );
 };
 
-/** The card of a group: opened above the page, it has a switch for each member. */
-export const GroupCard: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  group: TActuator;
+/** A switch for a group and for each of its members, and the way to its page. */
+export const GroupList: FunctionComponent<{
+  group: object;
   members: TActuator[];
-}> = ({ children, group, members }) => {
-  const item = useGridItem();
-  const props = useCardProps(group);
-  const { isOn, states } = useActuator(group);
-
-  if (!item?.open) return <>{children}</>;
-
-  return (
-    <ControlCards.List
-      {...props}
-      status={states[isOn ? 0 : 1]}
-    >
-      <Card.Rows>
-        <MemberRow
-          actuator={group}
+  onLeave: () => void;
+}> = ({ group, members, onLeave }) => (
+  <List.Root>
+    <List.Section>
+      <List.Group>
+        <ActuatorItem
+          actuator={group as TActuator}
           name={getLabel('allMembers')}
         />
+      </List.Group>
+    </List.Section>
+    <List.Section>
+      <List.Group>
         {members.map((member) => (
-          <MemberRow
+          <ActuatorItem
             key={getId(member)}
             actuator={member}
             name={getObjectName(member, group)}
           />
         ))}
-        <Card.Row
-          onClick={() => {
-            item.setOpen(false);
-            pushRoute(getId(group));
-          }}
-        >
-          {getLabel('details')}
-        </Card.Row>
-      </Card.Rows>
-      <Card.CloseButton aria-label={getLabel('close')} />
-    </ControlCards.List>
-  );
-};
+      </List.Group>
+    </List.Section>
+    <List.Section>
+      <List.Group>
+        <List.Item>
+          <List.Content>
+            <List.Title
+              render={
+                <button
+                  type="button"
+                  onClick={() => {
+                    onLeave();
+                    pushRoute(getId(group));
+                  }}
+                />
+              }
+            >
+              {getLabel('details')}
+            </List.Title>
+          </List.Content>
+          <List.Trailing>
+            <List.DrillIn />
+          </List.Trailing>
+        </List.Item>
+      </List.Group>
+    </List.Section>
+  </List.Root>
+);

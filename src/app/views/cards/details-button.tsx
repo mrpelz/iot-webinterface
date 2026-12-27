@@ -1,10 +1,4 @@
-import {
-  Card,
-  forwardClick,
-  gridIcons,
-  SymbolIcon,
-  useGridItem,
-} from '@mrpelz/uikit-ish';
+import { Card, forwardClick, gridIcons, SymbolIcon } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useContext } from 'preact/hooks';
 
@@ -16,6 +10,7 @@ import { getDetailsKind } from '../details/kind.js';
 import { Details } from '../details/main.js';
 import { ObjectName } from '../key.js';
 import { Layer } from '../layer.js';
+import { GroupList, useMembers } from './group.js';
 
 /** For cards with nothing to be switched: a press on them opens the details. */
 export const openDetails = forwardClick('.card-details, .card-warning');
@@ -32,27 +27,38 @@ export const DetailsButton: FunctionComponent<{
   const id = getId(object);
   const kind = getDetailsKind(object);
 
-  const canOpen = useGridItem()?.canOpen;
+  const members = useMembers(object);
 
   if (route === id || !kind) return null;
-  if (canOpen) return <Card.OpenButton aria-label={getLabel('showMembers')} />;
 
   const corner = atTop ? 'top-trailing' : 'bottom-trailing';
 
-  if (kind === 'layer') {
+  if (kind === 'layer' || members.length > 0) {
     return (
       <Layer
         title={<ObjectName object={object} />}
         trigger={
           <Card.CornerButton
-            aria-label={getLabel('details')}
             className="card-details"
             corner={corner}
             icon={gridIcons.open}
+            aria-label={getLabel(
+              members.length > 0 ? 'showMembers' : 'details',
+            )}
           />
         }
       >
-        <Details object={object as AnyObject} />
+        {(close) =>
+          members.length > 0 ? (
+            <GroupList
+              group={object}
+              members={members}
+              onLeave={close}
+            />
+          ) : (
+            <Details object={object as AnyObject} />
+          )
+        }
       </Layer>
     );
   }

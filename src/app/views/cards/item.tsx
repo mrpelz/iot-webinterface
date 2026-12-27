@@ -1,6 +1,6 @@
-import { Grid, GridOpenSize, GridSize } from '@mrpelz/uikit-ish';
+import { Grid, GridSize } from '@mrpelz/uikit-ish';
 import { ComponentChildren, FunctionComponent } from 'preact';
-import { useContext, useState } from 'preact/hooks';
+import { useContext } from 'preact/hooks';
 
 import { getId } from '../../api.js';
 import { CardLayoutContext } from '../../hooks/use-card-layout.js';
@@ -15,7 +15,6 @@ export const CardItem: FunctionComponent<{
   hasMenu?: boolean;
   menuItems?: ComponentChildren;
   object: object;
-  openSize?: GridOpenSize;
   supportedSizes: readonly GridSize[];
   titleLines?: number;
 }> = ({
@@ -24,20 +23,14 @@ export const CardItem: FunctionComponent<{
   hasMenu = true,
   menuItems,
   object,
-  openSize,
   supportedSizes,
   titleLines = 2,
 }) => {
   const layout = useContext(CardLayoutContext);
   const id = getId(object);
 
-  // opened above the page, a card is as high as it has to be: only if it's all
-  // there is in the item
-  const [isOpen, setOpen] = useState(false);
-
-  const name = useObjectName(object);
   const defaultSize = getFittingSize(
-    name,
+    useObjectName(object),
     smallestSize,
     supportedSizes,
     titleLines,
@@ -46,18 +39,14 @@ export const CardItem: FunctionComponent<{
   return (
     <Grid.Item
       dropName={id}
-      open={isOpen}
-      openLabel={name}
-      openSize={openSize}
       reorderHandle={layout?.handle}
       size={layout?.sizes[id] ?? defaultSize}
       supportedSizes={supportedSizes}
-      onOpenChange={setOpen}
       onSizeChange={(size) =>
         layout?.resize(id, size === defaultSize ? undefined : size)
       }
     >
-      {hasMenu && !isOpen ? (
+      {hasMenu ? (
         <CardMenu
           items={menuItems}
           object={object}
