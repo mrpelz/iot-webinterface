@@ -4,7 +4,12 @@ import { computed, effect } from '@preact/signals';
 import { AnyObject, LevelObject, serialized } from '../api.js';
 import { api } from '../main.js';
 import { isPWA } from '../util/useragent.js';
-import { isPage, root$, shortenedPath } from './navigation.js';
+import {
+  getHierarchyPath,
+  isPage,
+  root$,
+  shortenedPath,
+} from './navigation.js';
 import { activeStack$ } from './stacks.js';
 import { getCapitalization, getTranslationFallback } from './translation.js';
 
@@ -35,6 +40,10 @@ export const title$ = computed(() => {
 
   if (isPage(route)) {
     return getCapitalization(getTranslationFallback(route)).value;
+  }
+
+  if (getHierarchyPath(route)) {
+    return getCapitalization(getTranslationFallback('hierarchy')).value;
   }
 
   const [object] = root$.value ? api.match({ $id: route }, excludePattern) : [];

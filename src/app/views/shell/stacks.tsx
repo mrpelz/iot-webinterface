@@ -7,7 +7,7 @@ import { useMemo } from 'preact/hooks';
 
 import { useMatch } from '../../hooks/use-api.js';
 import { RouteContext } from '../../hooks/use-route.js';
-import { isPage } from '../../state/navigation.js';
+import { getHierarchyPath, isPage } from '../../state/navigation.js';
 import { activeRoot$, popRoute, stacks$ } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
 import { getTranslation } from '../../state/translation.js';
@@ -15,6 +15,8 @@ import { getBackground } from '../../util/background.js';
 import { getPath } from '../../util/path.js';
 import { Details } from '../details/main.js';
 import { Devices } from '../pages/devices.js';
+import { Diagnostics } from '../pages/diagnostics.js';
+import { Hierarchy } from '../pages/hierarchy.js';
 import { Test } from '../pages/navigation-test.js';
 import { Placeholder } from '../pages/placeholder.js';
 import { Settings } from '../pages/settings.js';
@@ -25,6 +27,9 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
   switch (page) {
     case 'devices': {
       return <Devices />;
+    }
+    case 'diagnostics': {
+      return <Diagnostics />;
     }
     case 'settings': {
       return <Settings />;
@@ -38,9 +43,25 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
   }
 };
 
-// a route is either a page or the `$id` of an object
+// a route is either a page, a place in the hierarchy or the `$id` of an object
 const Route: FunctionComponent<{ route: string }> = ({ route }) => {
   const [object] = useMatch({ $id: route }, excludePattern);
+  const hierarchyPath = getHierarchyPath(route);
+
+  if (hierarchyPath) {
+    return (
+      <Screen
+        title={
+          <Translation
+            capitalize
+            i18nKey="hierarchy"
+          />
+        }
+      >
+        <Hierarchy path={hierarchyPath} />
+      </Screen>
+    );
+  }
 
   if (object) {
     return (

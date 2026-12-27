@@ -220,6 +220,23 @@ export const isPage = (route: string): boolean =>
   Boolean(rooms$.value?.some(({ $ }) => $ === route));
 
 /**
+ * HIERARCHY
+ */
+
+const HIERARCHY = 'hierarchy';
+
+/** The route of the whole hierarchy, opened at a place in it if given. */
+export const getHierarchyRoute = (path: PropertyKey[] = []): string =>
+  [HIERARCHY, ...path].join('.');
+
+/** The place a route opens the hierarchy at, `undefined` for other routes. */
+export const getHierarchyPath = (route: string): string[] | undefined => {
+  const [name, ...path] = route.split('.');
+
+  return name === HIERARCHY ? path : undefined;
+};
+
+/**
  * START
  */
 

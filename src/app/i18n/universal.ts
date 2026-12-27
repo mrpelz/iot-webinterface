@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 
 export const universal = {
+  api: 'API',
+  baseUrl: 'base-URL',
   chipId: 'chip ID',
   co2: 'CO₂',
   'deg-c': '°C',
@@ -9,6 +11,8 @@ export const universal = {
   ethernet: 'Ethernet',
   ev1527Device: '433 MHz (EV1527)',
   flashId: 'flash ID',
+  installationId: 'installation ID',
+  instanceId: 'instance ID',
   lux: 'lx',
   macAddress: 'MAC-address',
   'micrograms/m3': 'µg/m³',
@@ -22,6 +26,7 @@ export const universal = {
   ppb: 'ppb',
   ppm: 'ppm',
   tvoc: '𝐭VOCs',
+  webPush: 'Web Push',
   wifi: 'WiFi',
   wifiBssid: 'WiFi BSSID',
   wifiChannel: 'WiFi channel',

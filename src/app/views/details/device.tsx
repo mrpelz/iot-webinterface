@@ -17,10 +17,11 @@ import {
   useRelativeTimeLabel,
 } from '../../hooks/use-time-label.js';
 import { api } from '../../main.js';
+import { getHierarchyRoute } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
 import { camelCaseToWords } from '../../util/string.js';
-import { DetailItem, FlipItem, TriggerItem } from '../items.js';
+import { ButtonItem, DetailItem, FlipItem, TriggerItem } from '../items.js';
 import { Translation } from '../translation.js';
 import {
   ConnectionSymbol,
@@ -369,9 +370,10 @@ const TechnicalHelloItems: FunctionComponent<{ connection: TDevice }> = ({
 };
 
 // only needed to debug a device, so closed at first
-const TechnicalSection: FunctionComponent<{ connections: TDevice[] }> = ({
-  connections,
-}) => (
+const TechnicalSection: FunctionComponent<{
+  connections: TDevice[];
+  device: TDevice;
+}> = ({ connections, device }) => (
   <List.Section>
     <List.Group>
       <List.CollapsibleRoot>
@@ -399,6 +401,16 @@ const TechnicalSection: FunctionComponent<{ connections: TDevice[] }> = ({
               <TechnicalHelloItems connection={connection} />
             </Fragment>
           ))}
+          <ButtonItem
+            onClick={() =>
+              pushRoute(getHierarchyRoute(serialized(device).$path))
+            }
+          >
+            <Translation
+              capitalize
+              i18nKey="showInHierarchy"
+            />
+          </ButtonItem>
         </List.CollapsiblePanel>
       </List.CollapsibleRoot>
     </List.Group>
@@ -522,7 +534,10 @@ export const Device: FunctionComponent<{ device: TDevice }> = ({ device }) => {
         />
       ))}
       <ActionSection device={device} />
-      <TechnicalSection connections={connections} />
+      <TechnicalSection
+        connections={connections}
+        device={device}
+      />
     </List.Root>
   );
 };
