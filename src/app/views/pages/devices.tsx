@@ -14,6 +14,7 @@ import { roomSorting } from '../../i18n/mapping.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
 import { OnlineSymbol, TDevice } from '../details/device.js';
+import { Readable } from '../readable.js';
 import { Translation } from '../translation.js';
 
 const mainDeviceMatch = {
@@ -78,10 +79,12 @@ const RoomSection: FunctionComponent<{
     <List.Section>
       <List.Header>
         <List.Title>
-          <Translation
-            capitalize
-            i18nKey={room.$}
-          />
+          <Readable>
+            <Translation
+              capitalize
+              i18nKey={room.$}
+            />
+          </Readable>
         </List.Title>
       </List.Header>
       <List.Group>

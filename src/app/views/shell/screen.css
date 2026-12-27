@@ -1,6 +1,12 @@
-/* fades from the page's own background to the picture behind it */
-.screen-page {
-  transition: background-color 500ms;
+/* The picture fades in on the page's background color, which the page itself
+   lets through at once: so what's behind the text can be sampled right away. */
+.screen-picture {
+  opacity: 0;
+  transition: opacity 500ms;
+}
+
+.screen-picture[data-shown] {
+  opacity: 1;
 }
 
 .screen-page[data-has-picture] {

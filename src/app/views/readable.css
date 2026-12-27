@@ -1,0 +1,9 @@
+/* `color-scheme` only changes colors that are set here, not inherited ones.
+   (A large title fades by its color as it scrolls out: that is kept.) */
+.readable {
+  color: color-mix(
+    in srgb,
+    var(--color-ui-label) calc(var(--uikit-header-large-title-fade, 1) * 100%),
+    transparent
+  );
+}

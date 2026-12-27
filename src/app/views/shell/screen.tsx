@@ -29,6 +29,7 @@ import {
 } from '../../state/menu.js';
 import { openStack, previousRoot$ } from '../../state/stacks.js';
 import { getTranslationFallback } from '../../state/translation.js';
+import { Readable } from '../readable.js';
 
 const MAP_PAGE = 'map';
 
@@ -85,6 +86,27 @@ const MapButton: FunctionComponent = () => {
   );
 };
 
+const Picture: FunctionComponent<{
+  isShown: boolean;
+  onLoad: () => void;
+  src: string;
+}> = ({ isShown, onLoad, src }) => {
+  // tells what is placed on the picture how bright it is there
+  const ref = useRef<HTMLImageElement>(null);
+  useImageBackdropMarker(ref);
+
+  return (
+    <img
+      ref={ref}
+      alt=""
+      className="screen-picture"
+      data-shown={isShown ? '' : undefined}
+      src={src}
+      onLoad={onLoad}
+    />
+  );
+};
+
 export const Screen: FunctionComponent<{
   picture?: string;
   title: ComponentChildren;
@@ -95,36 +117,30 @@ export const Screen: FunctionComponent<{
   // not every page has a picture, so only show it after it could be loaded
   const [hasPicture, setHasPicture] = useState(false);
 
-  // titles are placed directly on the picture, choose their color accordingly
-  const pictureRef = useRef<HTMLImageElement>(null);
-  const { titles } = useImageBackdropMarker(pictureRef, {
-    areas: { titles: [0, 0, 1, 0.2] },
-  });
-  const titleColorScheme =
-    hasPicture && titles ? { bright: 'light', dim: 'dark' }[titles] : undefined;
-
   return (
     <Header.Root>
       {picture ? (
         <Viewport.Background>
-          <img
-            ref={pictureRef}
-            alt=""
-            className="screen-picture"
+          <Picture
+            isShown={hasPicture}
             src={picture}
             onLoad={() => setHasPicture(true)}
           />
         </Viewport.Background>
       ) : null}
       <Viewport.BlockStart
-        data-color-scheme={titleColorScheme}
         edgeTint={isOnline ? undefined : 'var(--color-ui-system-red)'}
       >
-        <Toolbar.Root placement="block-start">
+        <Toolbar.Root
+          context="adaptive"
+          placement="block-start"
+        >
           <Toolbar.Leading>
             {isRoot ? <MenuButton /> : <BackButton />}
           </Toolbar.Leading>
-          <Toolbar.Title>{title}</Toolbar.Title>
+          <Toolbar.Title>
+            <Readable>{title}</Readable>
+          </Toolbar.Title>
           <Toolbar.Trailing>
             <ActivityIndicator
               aria-label={getTranslationFallback('offline').value}
@@ -141,8 +157,8 @@ export const Screen: FunctionComponent<{
         data-has-picture={hasPicture ? '' : undefined}
       >
         <Viewport.Padding edge="block-start" />
-        <Header.LargeTitle data-color-scheme={titleColorScheme}>
-          {title}
+        <Header.LargeTitle>
+          <Readable>{title}</Readable>
         </Header.LargeTitle>
         {children}
         <Viewport.Padding edge="block-end" />
