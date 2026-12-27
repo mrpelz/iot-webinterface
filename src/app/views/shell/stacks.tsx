@@ -1,6 +1,5 @@
 import './stacks.css';
 
-import { excludePattern } from '@iot/iot-monolith/tree';
 import { Navigation } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
@@ -56,7 +55,7 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
 
 // a route is either a page, a place in the hierarchy or the `$id` of an object
 const Route: FunctionComponent<{ route: string }> = ({ route }) => {
-  const [object] = useMatch({ $id: route }, excludePattern);
+  const [object] = useMatch({ $id: route }, undefined);
   const hierarchyPath = getHierarchyPath(route);
 
   if (hierarchyPath) {

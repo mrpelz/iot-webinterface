@@ -111,7 +111,8 @@ const RoomSection: FunctionComponent<{
   // @ts-ignore
   room: LevelObject[Level.ROOM];
 }> = ({ room }) => {
-  const devices = useMatch(mainDeviceMatch, excludePattern, room);
+  // the test room's devices are excluded from the home, but are to be seen here
+  const devices = useMatch(mainDeviceMatch, undefined, room);
 
   if (devices.length === 0) return null;
 

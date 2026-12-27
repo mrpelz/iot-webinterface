@@ -1,4 +1,4 @@
-import { excludePattern, Level } from '@iot/iot-monolith/tree';
+import { Level } from '@iot/iot-monolith/tree';
 import { computed, effect } from '@preact/signals';
 
 import { AnyObject, LevelObject, serialized } from '../api.js';
@@ -46,7 +46,7 @@ export const title$ = computed(() => {
     return getCapitalization(getTranslationFallback('hierarchy')).value;
   }
 
-  const [object] = root$.value ? api.match({ $id: route }, excludePattern) : [];
+  const [object] = root$.value ? api.match({ $id: route }, undefined) : [];
 
   return object ? getObjectName(object) : undefined;
 });
