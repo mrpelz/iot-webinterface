@@ -8,7 +8,7 @@ import { TAutomatedInputLogic, TOffTimer } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
 import { CardItem } from './item.js';
 import { PageButton } from './page-button.js';
-import { getCardProps } from './props.js';
+import { useCardProps } from './props.js';
 
 /** A bar with the time a timer has left, or if it isn't running just a state. */
 const State: FunctionComponent<{
@@ -48,7 +48,7 @@ export const OffTimerCard: FunctionComponent<{
       supportedSizes={cardSizes.progressDisplay}
     >
       <ControlCards.Progress
-        {...getCardProps(timer)}
+        {...useCardProps(timer)}
         active={isEnabled}
         onClick={running ? cancel : flip}
       >
@@ -89,7 +89,7 @@ export const AutomationCard: FunctionComponent<{
       supportedSizes={cardSizes.progressDisplay}
     >
       <ControlCards.Progress
-        {...getCardProps(automation)}
+        {...useCardProps(automation)}
         active={isEnabled}
         onClick={isRunning ? cancel : flip}
       >

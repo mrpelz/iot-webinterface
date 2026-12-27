@@ -2,6 +2,7 @@ import { Level } from '@iot/iot-monolith/tree';
 import { FunctionComponent } from 'preact';
 
 import { AnyObject } from '../../api.js';
+import { PageObjectContext } from '../../hooks/use-object-name.js';
 import { isRoomTracking, TBuzzer, TRGBLight } from '../../objects.js';
 import { Actuator } from './actuator.js';
 import { Appliance } from './appliance.js';
@@ -15,7 +16,7 @@ import { OffTimer } from './off-timer.js';
 import { OpenSensor } from './open-sensor.js';
 import { RFReadout } from './rf-readout.js';
 
-export const Details: FunctionComponent<{
+const DetailsByKind: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   object: AnyObject;
@@ -86,3 +87,14 @@ export const Details: FunctionComponent<{
     }
   }
 };
+
+/** The page of an object. */
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+export const Details: FunctionComponent<{ object: AnyObject }> = ({
+  object,
+}) => (
+  <PageObjectContext.Provider value={object}>
+    <DetailsByKind object={object} />
+  </PageObjectContext.Provider>
+);

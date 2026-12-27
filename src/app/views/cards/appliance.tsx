@@ -15,7 +15,7 @@ import { TAppliance } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
 import { CardItem } from './item.js';
 import { PageButton, WarningButton } from './page-button.js';
-import { getCardProps } from './props.js';
+import { useCardProps } from './props.js';
 
 // how long it's worth telling that it's done, its page always tells when it was
 const FINISHED_TIME = 12 * epochs.hour;
@@ -57,7 +57,7 @@ export const ApplianceCard: FunctionComponent<{
   })();
 
   // there is no room for more than a title above the stages
-  const props = getCardProps(appliance);
+  const props = useCardProps(appliance);
 
   return (
     <CardItem

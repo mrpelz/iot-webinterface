@@ -199,6 +199,8 @@ const s = {
   timeFormat: 'time format',
   timeout: 'timeout',
   timer: 'timer',
+  timerAutomation: 'pause timer',
+  timerOutput: 'off timer',
   timers: 'timers',
   tracking: 'occupancy',
   trigger: 'trigger',

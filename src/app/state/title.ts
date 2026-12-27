@@ -37,7 +37,7 @@ const DEVICES = 'devices';
 export const isTechnical = (object: object): boolean =>
   getObjectPath(object).includes(DEVICES);
 
-export const getObjectName = (object: object): string => {
+const getFullName = (object: object): string => {
   const path = getObjectPath(object).map(String);
 
   // `[…, device name, 'device']`
@@ -53,9 +53,29 @@ export const getObjectName = (object: object): string => {
       .join('.');
   }
 
-  const name = shortenedPath(path).value?.join(' ') ?? '';
+  const name = (shortenedPath(path).value ?? [])
+    .map((segment) => getTranslationFallback(String(segment)).value)
+    .join(' ');
 
-  return getCapitalization(getTranslationFallback(name)).value ?? name;
+  return getCapitalization(name).value ?? name;
+};
+
+/**
+ * What an object is called. On the page of another one, that one's name isn't
+ * repeated: the “Ceiling Light Off Timer” of “Ceiling Light” is an “Off Timer”.
+ */
+export const getObjectName = (object: object, page?: object): string => {
+  const name = getFullName(object);
+  if (!page) return name;
+
+  const pageName = getFullName(page);
+
+  // keys have a dot between their parts
+  return [`${pageName} `, `${pageName}.`].some((prefix) =>
+    name.startsWith(prefix),
+  )
+    ? name.slice(pageName.length + 1)
+    : name;
 };
 
 export const title$ = computed(() => {

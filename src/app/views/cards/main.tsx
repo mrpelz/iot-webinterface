@@ -20,6 +20,7 @@ import {
   usePageLayout,
   useSectionLayout,
 } from '../../hooks/use-card-layout.js';
+import { PageObjectContext } from '../../hooks/use-object-name.js';
 import { getCardIcon } from '../../icons.js';
 import { isRoomTracking, TBuzzer, TRGBLight } from '../../objects.js';
 import { getObjectName } from '../../state/title.js';
@@ -234,36 +235,40 @@ export const Cards: FunctionComponent = ({ children }) => {
 const HiddenCards: FunctionComponent<{
   objects: object[];
   show: (id: string) => void;
-}> = ({ objects, show }) => (
-  <Menu.Root size={useSizeClass()}>
-    <Grid.Spawn
-      aria-label={getLabel('showHidden')}
-      render={
-        <Menu.Trigger className="cards-hidden">
-          <Symbol icon={sfEye} />
-          {objects.length}
-        </Menu.Trigger>
-      }
-    />
-    <Menu.Portal>
-      <Menu.Positioner>
-        <Menu.Popup>
-          {objects.map((object) => (
-            <Menu.Item
-              key={getId(object)}
-              onClick={() => show(getId(object))}
-            >
-              <Menu.Icon>
-                <Symbol icon={getCardIcon(object).icon} />
-              </Menu.Icon>
-              <Menu.Label>{getObjectName(object)}</Menu.Label>
-            </Menu.Item>
-          ))}
-        </Menu.Popup>
-      </Menu.Positioner>
-    </Menu.Portal>
-  </Menu.Root>
-);
+}> = ({ objects, show }) => {
+  const page = useContext(PageObjectContext);
+
+  return (
+    <Menu.Root size={useSizeClass()}>
+      <Grid.Spawn
+        aria-label={getLabel('showHidden')}
+        render={
+          <Menu.Trigger className="cards-hidden">
+            <Symbol icon={sfEye} />
+            {objects.length}
+          </Menu.Trigger>
+        }
+      />
+      <Menu.Portal>
+        <Menu.Positioner>
+          <Menu.Popup>
+            {objects.map((object) => (
+              <Menu.Item
+                key={getId(object)}
+                onClick={() => show(getId(object))}
+              >
+                <Menu.Icon>
+                  <Symbol icon={getCardIcon(object).icon} />
+                </Menu.Icon>
+                <Menu.Label>{getObjectName(object, page)}</Menu.Label>
+              </Menu.Item>
+            ))}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+};
 
 /** The cards of some objects, what there is no card for is left out. */
 export const CardSection: FunctionComponent<{

@@ -6,7 +6,7 @@ import { warningIcons } from '../../icons.js';
 import { TBinarySensor, TNumericSensor, TOpenSensor } from '../../objects.js';
 import { CardItem } from './item.js';
 import { PageButton, WarningButton } from './page-button.js';
-import { getCardProps } from './props.js';
+import { useCardProps } from './props.js';
 
 export const BinarySensorCard: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -21,7 +21,7 @@ export const BinarySensorCard: FunctionComponent<{
       supportedSizes={cardSizes.binaryDisplay}
     >
       <ControlCards.State
-        {...getCardProps(sensor)}
+        {...useCardProps(sensor)}
         active={isOn}
         states={states}
       >
@@ -55,7 +55,7 @@ export const NumericSensorCard: FunctionComponent<{
       supportedSizes={cardSizes.numericalDisplay}
     >
       <ControlCards.Value
-        {...getCardProps(sensor)}
+        {...useCardProps(sensor)}
         data-outdated={isOutdated ? '' : undefined}
         value={label}
       >

@@ -2,7 +2,8 @@ import './key.css';
 
 import { Fragment, FunctionComponent } from 'preact';
 
-import { getObjectName, isTechnical } from '../state/title.js';
+import { useObjectName } from '../hooks/use-object-name.js';
+import { isTechnical } from '../state/title.js';
 
 /** A technical key, shown as it is. If it has to be wrapped, then at a dot. */
 export const Key: FunctionComponent<{ children?: string }> = ({
@@ -26,7 +27,7 @@ export const Key: FunctionComponent<{ children?: string }> = ({
 export const ObjectName: FunctionComponent<{ object: object }> = ({
   object,
 }) => {
-  const name = getObjectName(object);
+  const name = useObjectName(object);
 
   return isTechnical(object) ? <Key>{name}</Key> : <>{name}</>;
 };

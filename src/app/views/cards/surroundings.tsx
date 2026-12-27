@@ -9,7 +9,7 @@ import { TRoomTracking, TSun } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
 import { CardItem } from './item.js';
 import { PageButton } from './page-button.js';
-import { getCardProps } from './props.js';
+import { useCardProps } from './props.js';
 
 export const OccupancyCard: FunctionComponent<{ tracking: TRoomTracking }> = ({
   tracking,
@@ -22,7 +22,7 @@ export const OccupancyCard: FunctionComponent<{ tracking: TRoomTracking }> = ({
       supportedSizes={cardSizes.binaryDisplay}
     >
       <ControlCards.State
-        {...getCardProps(tracking)}
+        {...useCardProps(tracking)}
         active={isOccupied}
         states={states}
       >
@@ -64,7 +64,7 @@ export const SunCard: FunctionComponent<{ sun: TSun }> = ({ sun }) => {
       supportedSizes={cardSizes.numericalDisplay}
     >
       <ControlCards.Value
-        {...getCardProps(sun)}
+        {...useCardProps(sun)}
         icon={sunIcons[phase]}
         value={isKnown ? `${getLabel(phase)} · ${Math.round(elevation)}°` : '—'}
       />

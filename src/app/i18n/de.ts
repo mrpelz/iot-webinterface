@@ -201,6 +201,8 @@ const s = {
   timeFormat: 'zeitformat',
   timeout: 'timeout',
   timer: 'timer',
+  timerAutomation: 'pausen-timer',
+  timerOutput: 'aus-timer',
   timers: 'timer',
   tracking: 'anwesenheit',
   trigger: 'auslösen',

@@ -17,7 +17,7 @@ import {
 import { i18n$ } from '../../state/translation.js';
 import { CardItem } from './item.js';
 import { PageButton } from './page-button.js';
-import { getCardProps } from './props.js';
+import { useCardProps } from './props.js';
 
 const NARROW = { style: 'narrow' } as const;
 const PERCENT = { style: 'percent' } as const;
@@ -40,7 +40,7 @@ export const SwitchCard: FunctionComponent<{
       supportedSizes={cardSizes.binaryControl}
     >
       <ControlCards.Switch
-        {...getCardProps(actuator)}
+        {...useCardProps(actuator)}
         checked={isOn}
         states={states}
         tint={getTint(actuator)}
@@ -74,7 +74,7 @@ export const BrightnessCard: FunctionComponent<{
       supportedSizes={cardSizes.numericalControl}
     >
       <ControlCards.Slider
-        {...getCardProps(actuator)}
+        {...useCardProps(actuator)}
         brightness
         checked={isOn}
         format={PERCENT}
@@ -112,7 +112,7 @@ export const TriggerCard: FunctionComponent<{
       supportedSizes={cardSizes.binaryControl}
     >
       <ControlCards.Button
-        {...getCardProps(trigger)}
+        {...useCardProps(trigger)}
         actionsRef={actionsRef}
         status={lastSeen ?? '—'}
         onClick={() => setTrigger(null)}

@@ -9,7 +9,7 @@ import { TBuzzer, TRGBLight } from '../../objects.js';
 import { getLabel, i18n$ } from '../../state/translation.js';
 import { CardItem } from './item.js';
 import { PageButton } from './page-button.js';
-import { getCardProps } from './props.js';
+import { useCardProps } from './props.js';
 
 // so far, no room uses what is shown here, only the device of the test room
 
@@ -62,7 +62,7 @@ export const RGBCard: FunctionComponent<{ light: TRGBLight }> = ({ light }) => {
       supportedSizes={['2x2', '3x2']}
     >
       <ControlCards.Light
-        {...getCardProps(light)}
+        {...useCardProps(light)}
         checked={isOn}
         locale={translationLocale ?? translationLanguage}
         states={[getLabel('on'), getLabel('off')]}
@@ -112,7 +112,7 @@ export const BuzzerCard: FunctionComponent<{ buzzer: TBuzzer }> = ({
       supportedSizes={cardSizes.numericalControl}
     >
       <ControlCards.Slider
-        {...getCardProps(buzzer)}
+        {...useCardProps(buzzer)}
         checked={isOn}
         getValueText={(_, hertz) => (hertz ? `${hertz} Hz` : getLabel('off'))}
         max={MAX_FREQUENCY}

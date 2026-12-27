@@ -9,7 +9,7 @@ import { TMediaDevice } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
 import { CardItem } from './item.js';
 import { PageButton } from './page-button.js';
-import { getCardProps } from './props.js';
+import { useCardProps } from './props.js';
 
 // what else a projector tells than being on or off
 const getTransition = (state?: string | null) => {
@@ -57,7 +57,7 @@ export const MediaCard: FunctionComponent<{
       supportedSizes={cardSizes.binaryControl}
     >
       <ControlCards.Switch
-        {...getCardProps(device)}
+        {...useCardProps(device)}
         checked={isOn}
         states={states}
         onCheckedChange={flip}
