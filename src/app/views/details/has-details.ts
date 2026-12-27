@@ -8,6 +8,6 @@ const TYPES = [
   'window',
 ];
 
-/** Whether `Details` has something to show for an object. */
+/** Whether `Details` has a page of its own for an object. */
 export const hasDetails = (object: object): boolean =>
-  'offTimer' in object || ('$' in object && TYPES.includes(object.$ as string));
+  '$' in object && TYPES.includes(object.$ as string);

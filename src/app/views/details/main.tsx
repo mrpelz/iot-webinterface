@@ -47,9 +47,7 @@ export const Details: FunctionComponent<{
     }
 
     default: {
-      return 'offTimer' in object ? (
-        <OffTimer actuator={object.offTimer} />
-      ) : null;
+      return null;
     }
   }
 };

@@ -138,9 +138,17 @@ const FunctionsSection: FunctionComponent<{ device: TDevice }> = ({
     const parentPath = serialized(device).$path?.slice(0, -1) ?? [];
     const parent = api.getObject(parentPath);
 
-    return Object.entries(parent ?? {}).filter(
-      ([, object]) => object?.level === Level.PROPERTY,
-    );
+    // the timer of an output is a function of its own
+    return Object.entries(parent ?? {})
+      .filter(([, object]) => object?.level === Level.PROPERTY)
+      .flatMap(([key, object]) =>
+        'offTimer' in object
+          ? [
+              [key, object] as const,
+              [`${key}OffTimer`, object.offTimer] as const,
+            ]
+          : [[key, object] as const],
+      );
   }, [device]);
 
   if (functions.length === 0) return null;
