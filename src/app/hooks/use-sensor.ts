@@ -2,7 +2,11 @@ import { ensureKeys } from '@mrpelz/misc-utils/oop';
 import { useMemo } from 'preact/hooks';
 
 import { serialized } from '../api.js';
-import { defaultNumberFormat, measuredNumberFormats } from '../i18n/mapping.js';
+import {
+  defaultNumberFormat,
+  measuredNumberFormats,
+  trendRanges,
+} from '../i18n/mapping.js';
 import { TBinarySensor, TNumericSensor, TOpenSensor } from '../objects.js';
 import {
   getLabel,
@@ -96,6 +100,44 @@ export const useMeasurement = (
   // the unit stays on the same line
   return {
     isOutdated,
+    label: [
+      numberFormat.format(value),
+      main.unit ? getTranslationFallback(main.unit).value : [],
+    ]
+      .flat()
+      .join(' '),
+  };
+};
+
+/**
+ * How a value changed within the last hour, e.g. “+0.35 °C”, and how steep an
+ * arrow for that is (-90 to 90 degrees). Not known as long as a sensor told too
+ * few values.
+ */
+export const useTrend = ({
+  $,
+  main,
+  timeSeries: { linearRegression },
+}: Pick<TNumericSensor, '$' | 'main' | 'timeSeries'>): {
+  angle?: number;
+  label?: string;
+} => {
+  const { translationLanguage, translationLocale } = i18n$.value;
+  const { value } = useTypedEmitter(serialized(linearRegression?.change));
+
+  if (typeof value !== 'number') return {};
+
+  const range = trendRanges[$];
+  const numberFormat = new Intl.NumberFormat(
+    translationLocale || translationLanguage,
+    {
+      ...(measuredNumberFormats[$] ?? defaultNumberFormat),
+      signDisplay: 'exceptZero',
+    },
+  );
+
+  return {
+    angle: range ? (Math.atan(value / range) * 180) / Math.PI : undefined,
     label: [
       numberFormat.format(value),
       main.unit ? getTranslationFallback(main.unit).value : [],

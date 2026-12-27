@@ -61,3 +61,15 @@ export const measuredNumberFormats: Record<string, Intl.NumberFormatOptions> = {
     minimumFractionDigits: 0,
   },
 };
+
+/**
+ * How much something has to change within an hour for its trend to be shown as
+ * an arrow at 45°, in the unit it is measured in.
+ */
+export const trendRanges: Record<string, number> = {
+  brightness: 100,
+  humidity: 5,
+  pressure: 100,
+  temperature: 1,
+  tvoc: 100,
+};

@@ -1,12 +1,19 @@
 import { cardSizes, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
-import { useBinarySensor, useMeasurement } from '../../hooks/use-sensor.js';
+import {
+  useBinarySensor,
+  useMeasurement,
+  useTrend,
+} from '../../hooks/use-sensor.js';
 import { warningIcons } from '../../icons.js';
 import { TBinarySensor, TNumericSensor, TOpenSensor } from '../../objects.js';
 import { DetailsButton, WarningButton } from './details-button.js';
 import { CardItem } from './item.js';
 import { useCardProps } from './props.js';
+
+// their values are too long for a small card, as soon as there is a trend
+const WIDE_KINDS: string[] = ['humidity', 'pressure'];
 
 export const BinarySensorCard: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -48,15 +55,18 @@ export const NumericSensorCard: FunctionComponent<{
   sensor: TNumericSensor;
 }> = ({ sensor }) => {
   const { isOutdated, label } = useMeasurement(sensor, sensor.$);
+  const { angle } = useTrend(sensor);
 
   return (
     <CardItem
+      defaultSize={WIDE_KINDS.includes(sensor.$) ? '2x1' : '1x1'}
       object={sensor}
       supportedSizes={cardSizes.numericalDisplay}
     >
       <ControlCards.Value
         {...useCardProps(sensor)}
         data-outdated={isOutdated ? '' : undefined}
+        trend={isOutdated ? undefined : angle}
         value={label}
       >
         {isOutdated ? (

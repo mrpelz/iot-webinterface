@@ -3,7 +3,7 @@ import { FunctionComponent } from 'preact';
 
 import { serialized } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
-import { useMeasurement } from '../../hooks/use-sensor.js';
+import { useMeasurement, useTrend } from '../../hooks/use-sensor.js';
 import { TNumericSensor } from '../../objects.js';
 import { DetailItem, TimeItem } from '../items.js';
 import { Translation } from '../translation.js';
@@ -39,6 +39,7 @@ export const NumericSensor: FunctionComponent<{
   } = sensor;
 
   const { isOutdated, label } = useMeasurement(sensor, $);
+  const { label: trendLabel } = useTrend(sensor);
 
   // both are measured like the sensor itself, so are as old
   const { label: meanLabel } = useMeasurement({ ...mean, metricStaleness }, $);
@@ -84,6 +85,7 @@ export const NumericSensor: FunctionComponent<{
           </List.Title>
         </List.Header>
         <List.Group>
+          <DetailItem i18nKey="change">{trendLabel}</DetailItem>
           <DetailItem i18nKey="mean">{meanLabel}</DetailItem>
           <DetailItem i18nKey="median">{medianLabel}</DetailItem>
         </List.Group>
