@@ -6,8 +6,23 @@ import { goUp, segments$ } from '../../state/path.js';
 import { getPath } from '../../util/path.js';
 import { Test } from '../pages/navigation-test.js';
 import { Placeholder } from '../pages/placeholder.js';
+import { Settings } from '../pages/settings.js';
 import { Translation } from '../translation.js';
 import { Screen } from './screen.js';
+
+const PageContent: FunctionComponent<{ page: string }> = ({ page }) => {
+  switch (page) {
+    case 'settings': {
+      return <Settings />;
+    }
+    case 'test': {
+      return <Test />;
+    }
+    default: {
+      return <Placeholder />;
+    }
+  }
+};
 
 const PageScreen: FunctionComponent<{ segments: string[] }> = ({
   segments,
@@ -15,15 +30,13 @@ const PageScreen: FunctionComponent<{ segments: string[] }> = ({
   const [page = '', ...subPages] = segments;
   const subPage = subPages.at(-1);
 
-  const content = page === 'test' ? <Test /> : <Placeholder />;
-
   if (subPage) {
     return (
       <Screen
         isSubPage
         title={subPage}
       >
-        {content}
+        <PageContent page={page} />
       </Screen>
     );
   }
@@ -38,7 +51,7 @@ const PageScreen: FunctionComponent<{ segments: string[] }> = ({
         />
       }
     >
-      {content}
+      <PageContent page={page} />
     </Screen>
   );
 };
