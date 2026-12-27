@@ -1,11 +1,15 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
+import './sidebar.css';
+
 import { sfInsetFilledLeadinghalfArrowLeadingRectangle } from '@bradleyhodges/sfsymbols/sfInsetFilledLeadinghalfArrowLeadingRectangle';
 import {
   excludePattern,
   Level,
   levelObjectMatch,
 } from '@iot/iot-monolith/tree';
+import { ensureKeys } from '@mrpelz/misc-utils/oop';
 import {
+  Badge,
   Button,
   Header,
   List,
@@ -22,6 +26,7 @@ import { useMemo } from 'preact/hooks';
 import { LevelObject, serialized, sortBy } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { useAppliance } from '../../hooks/use-appliance.js';
+import { useOccupancy } from '../../hooks/use-occupancy.js';
 import { roomSorting } from '../../i18n/mapping.js';
 import {
   getCardIcon,
@@ -30,7 +35,7 @@ import {
   roomStateIcons,
 } from '../../icons.js';
 import { api } from '../../main.js';
-import { TAppliance } from '../../objects.js';
+import { TAppliance, TRoomTracking } from '../../objects.js';
 import { setMenuVisible, setSidebarOpen } from '../../state/menu.js';
 import {
   floors$,
@@ -127,17 +132,43 @@ const AppliancesState: FunctionComponent<{
     ) : null,
   );
 
+/** How many people are in a room, or a dot if it can't be told. */
+const OccupancyBadge: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
+  room,
+}) => {
+  const { tracking } = ensureKeys(
+    room as { tracking?: TRoomTracking },
+    'tracking',
+  );
+  const { isOccupied, people, states } = useOccupancy(tracking);
+
+  return isOccupied ? (
+    <Badge
+      aria-label={states[0]}
+      placement="symbol"
+      role="img"
+      tint="var(--color-ui-system-green)"
+    >
+      {people.length || null}
+    </Badge>
+  ) : null;
+};
+
 const PageItem: FunctionComponent<{
+  badge?: ComponentChildren;
   page: string;
   state?: ComponentChildren;
-}> = ({ page, state }) => {
+}> = ({ badge, page, state }) => {
   const isActive = activeRoot$.value === page;
 
   return (
     <List.Item selected={isActive}>
       <List.Leading>
-        <List.Image variant="symbol">
-          <Symbol icon={getPageIcon(page)} />
+        <List.Image
+          className="sidebar-icon"
+          variant="symbol"
+        >
+          <Symbol icon={getPageIcon(page)}>{badge}</Symbol>
         </List.Image>
       </List.Leading>
       <List.Content>
@@ -189,6 +220,7 @@ const Floor: FunctionComponent<{
         {rooms.map((room) => (
           <PageItem
             key={room.$}
+            badge={<OccupancyBadge room={room} />}
             page={room.$}
             state={
               <Stack
