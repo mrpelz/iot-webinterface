@@ -13,8 +13,8 @@ import {
   useDurationLabel,
   useTimeIncrement,
 } from '../../hooks/use-time-label.js';
+import { TOffTimer } from '../../objects.js';
 import { getTranslationFallback } from '../../state/translation.js';
-import { TOffTimer } from '../controls/actuators/off-timer.js';
 import { FlipItem, TriggerItem } from '../items.js';
 import { Translation } from '../translation.js';
 

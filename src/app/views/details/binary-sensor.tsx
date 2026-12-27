@@ -4,15 +4,14 @@ import { FunctionComponent } from 'preact';
 
 import { serialized } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
-import { TBinarySensor } from '../controls/sensor/binary.js';
-import { THMMDMotionSensor } from '../controls/sensor/hmmd-motion.js';
+import { TBinarySensor } from '../../objects.js';
 import { DetailItem, TimeItem } from '../items.js';
 import { Translation } from '../translation.js';
 
 export const BinarySensor: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
-  sensor: TBinarySensor | THMMDMotionSensor;
+  sensor: TBinarySensor;
 }> = ({ sensor }) => {
   const { lastChange, lastSeen, main } = sensor;
   const { distance } = ensureKeys(sensor, 'distance');

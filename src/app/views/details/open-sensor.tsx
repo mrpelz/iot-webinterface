@@ -3,7 +3,7 @@ import { FunctionComponent } from 'preact';
 
 import { serialized } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
-import { TOpenSensor } from '../controls/sensor/open.js';
+import { TOpenSensor } from '../../objects.js';
 import { DetailItem, TimeItem } from '../items.js';
 import { Translation } from '../translation.js';
 

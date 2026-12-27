@@ -1,8 +1,11 @@
 import { sfAntennaRadiowavesLeftAndRight } from '@bradleyhodges/sfsymbols/sfAntennaRadiowavesLeftAndRight';
+import { sfAqiMedium } from '@bradleyhodges/sfsymbols/sfAqiMedium';
 import { sfArchivebox } from '@bradleyhodges/sfsymbols/sfArchivebox';
+import { sfBarometer } from '@bradleyhodges/sfsymbols/sfBarometer';
 import { sfBathtub } from '@bradleyhodges/sfsymbols/sfBathtub';
 import { sfBedDouble } from '@bradleyhodges/sfsymbols/sfBedDouble';
 import { sfBrain } from '@bradleyhodges/sfsymbols/sfBrain';
+import { sfButtonProgrammable } from '@bradleyhodges/sfsymbols/sfButtonProgrammable';
 import { sfCableConnector } from '@bradleyhodges/sfsymbols/sfCableConnector';
 import { sfCheckmarkCircleFill } from '@bradleyhodges/sfsymbols/sfCheckmarkCircleFill';
 import { sfCooktop } from '@bradleyhodges/sfsymbols/sfCooktop';
@@ -10,19 +13,49 @@ import { sfCpu } from '@bradleyhodges/sfsymbols/sfCpu';
 import { sfDesktopcomputer } from '@bradleyhodges/sfsymbols/sfDesktopcomputer';
 import { sfDoorLeftHandClosed } from '@bradleyhodges/sfsymbols/sfDoorLeftHandClosed';
 import { sfDoorLeftHandOpen } from '@bradleyhodges/sfsymbols/sfDoorLeftHandOpen';
+import { sfFan } from '@bradleyhodges/sfsymbols/sfFan';
+import { sfFanFill } from '@bradleyhodges/sfsymbols/sfFanFill';
+import { sfFigureStand } from '@bradleyhodges/sfsymbols/sfFigureStand';
+import { sfFigureWalkMotion } from '@bradleyhodges/sfsymbols/sfFigureWalkMotion';
+import { sfFlame } from '@bradleyhodges/sfsymbols/sfFlame';
+import { sfFlameFill } from '@bradleyhodges/sfsymbols/sfFlameFill';
 import { sfFlask } from '@bradleyhodges/sfsymbols/sfFlask';
 import { sfGearshape } from '@bradleyhodges/sfsymbols/sfGearshape';
+import { sfGearshapeArrowTrianglehead2ClockwiseRotate90 } from '@bradleyhodges/sfsymbols/sfGearshapeArrowTrianglehead2ClockwiseRotate90';
 import { sfHouse } from '@bradleyhodges/sfsymbols/sfHouse';
+import { sfHumidity } from '@bradleyhodges/sfsymbols/sfHumidity';
+import { sfLampCeiling } from '@bradleyhodges/sfsymbols/sfLampCeiling';
+import { sfLampCeilingFill } from '@bradleyhodges/sfsymbols/sfLampCeilingFill';
+import { sfLampFloor } from '@bradleyhodges/sfsymbols/sfLampFloor';
+import { sfLampFloorFill } from '@bradleyhodges/sfsymbols/sfLampFloorFill';
+import { sfLightbulb } from '@bradleyhodges/sfsymbols/sfLightbulb';
+import { sfLightbulb2 } from '@bradleyhodges/sfsymbols/sfLightbulb2';
+import { sfLightbulb2Fill } from '@bradleyhodges/sfsymbols/sfLightbulb2Fill';
 import { sfLightbulbFill } from '@bradleyhodges/sfsymbols/sfLightbulbFill';
+import { sfLightRibbon } from '@bradleyhodges/sfsymbols/sfLightRibbon';
+import { sfLightRibbonFill } from '@bradleyhodges/sfsymbols/sfLightRibbonFill';
 import { sfMap } from '@bradleyhodges/sfsymbols/sfMap';
+import { sfMirrorSideRight } from '@bradleyhodges/sfsymbols/sfMirrorSideRight';
+import { sfMirrorSideRightAndHeatWaves } from '@bradleyhodges/sfsymbols/sfMirrorSideRightAndHeatWaves';
+import { sfMoon } from '@bradleyhodges/sfsymbols/sfMoon';
+import { sfMoonFill } from '@bradleyhodges/sfsymbols/sfMoonFill';
 import { sfNetwork } from '@bradleyhodges/sfsymbols/sfNetwork';
 import { sfPersonalhotspot } from '@bradleyhodges/sfsymbols/sfPersonalhotspot';
+import { sfPower } from '@bradleyhodges/sfsymbols/sfPower';
 import { sfScroll } from '@bradleyhodges/sfsymbols/sfScroll';
 import { sfShower } from '@bradleyhodges/sfsymbols/sfShower';
 import { sfSofa } from '@bradleyhodges/sfsymbols/sfSofa';
 import { sfSquare } from '@bradleyhodges/sfsymbols/sfSquare';
 import { sfStethoscope } from '@bradleyhodges/sfsymbols/sfStethoscope';
+import { sfSunMax } from '@bradleyhodges/sfsymbols/sfSunMax';
+import { sfThermometerMedium } from '@bradleyhodges/sfsymbols/sfThermometerMedium';
+import { sfTimer } from '@bradleyhodges/sfsymbols/sfTimer';
+import { sfTv } from '@bradleyhodges/sfsymbols/sfTv';
+import { sfTvFill } from '@bradleyhodges/sfsymbols/sfTvFill';
+import { sfWandAndSparkles } from '@bradleyhodges/sfsymbols/sfWandAndSparkles';
+import { sfWandAndSparklesInverse } from '@bradleyhodges/sfsymbols/sfWandAndSparklesInverse';
 import { sfWifi } from '@bradleyhodges/sfsymbols/sfWifi';
+import { sfWindowVerticalClosed } from '@bradleyhodges/sfsymbols/sfWindowVerticalClosed';
 import { sfWindowVerticalOpen } from '@bradleyhodges/sfsymbols/sfWindowVerticalOpen';
 import { sfXmarkCircleFill } from '@bradleyhodges/sfsymbols/sfXmarkCircleFill';
 import { SymbolIcon } from '@mrpelz/uikit-ish';
@@ -111,6 +144,66 @@ export const onlineIcons = {
   offline: sfXmarkCircleFill,
   online: sfCheckmarkCircleFill,
 } satisfies Record<string, SymbolIcon>;
+
+/** What a card shows: `emphasizedIcon` (usually filled) while it is on. */
+type CardIcon = { emphasizedIcon?: SymbolIcon; icon: SymbolIcon };
+
+/** Cards, by the kind of what they show (`$`). */
+export const cardIcons = {
+  automatedInputLogic: { icon: sfGearshapeArrowTrianglehead2ClockwiseRotate90 },
+  brightness: { icon: sfSunMax },
+  door: { emphasizedIcon: sfDoorLeftHandOpen, icon: sfDoorLeftHandClosed },
+  hmmdMotion: { emphasizedIcon: sfFigureWalkMotion, icon: sfFigureStand },
+  humidity: { icon: sfHumidity },
+  input: { emphasizedIcon: sfFigureWalkMotion, icon: sfFigureStand },
+  inputGrouping: { emphasizedIcon: sfFigureWalkMotion, icon: sfFigureStand },
+  led: { emphasizedIcon: sfLightRibbonFill, icon: sfLightRibbon },
+  ledGrouping: { emphasizedIcon: sfLightRibbonFill, icon: sfLightRibbon },
+  motion: { emphasizedIcon: sfFigureWalkMotion, icon: sfFigureStand },
+  offTimer: { icon: sfTimer },
+  output: { icon: sfPower },
+  outputGrouping: { icon: sfPower },
+  pressure: { icon: sfBarometer },
+  scene: { emphasizedIcon: sfWandAndSparklesInverse, icon: sfWandAndSparkles },
+  temperature: { icon: sfThermometerMedium },
+  triggerElement: { icon: sfButtonProgrammable },
+  tvoc: { icon: sfAqiMedium },
+  window: {
+    emphasizedIcon: sfWindowVerticalOpen,
+    icon: sfWindowVerticalClosed,
+  },
+} satisfies Record<string, CardIcon>;
+
+/** Outputs and groups are told apart by what they are for (`topic`). */
+export const topicIcons: Record<string, CardIcon> = {
+  lighting: { emphasizedIcon: sfLightbulbFill, icon: sfLightbulb },
+  media: { emphasizedIcon: sfTvFill, icon: sfTv },
+  open: cardIcons.window,
+};
+
+/** Single objects with an icon of their own, by their name. Any can be added. */
+export const objectIcons: Record<string, CardIcon> = {
+  allLights: { emphasizedIcon: sfLightbulb2Fill, icon: sfLightbulb2 },
+  ceilingLight: { emphasizedIcon: sfLampCeilingFill, icon: sfLampCeiling },
+  fan: { emphasizedIcon: sfFanFill, icon: sfFan },
+  heatLamp: { emphasizedIcon: sfFlameFill, icon: sfFlame },
+  mirrorHeating: { icon: sfMirrorSideRightAndHeatWaves },
+  mirrorLight: { icon: sfMirrorSideRight },
+  nightLight: { emphasizedIcon: sfMoonFill, icon: sfMoon },
+  standingLamp: { emphasizedIcon: sfLampFloorFill, icon: sfLampFloor },
+};
+
+/** The icon of a card: by name, else by topic, else by kind. */
+export const getCardIcon = (object: {
+  $: string;
+  $path?: PropertyKey[];
+  topic?: string;
+}): CardIcon =>
+  objectIcons[String(object.$path?.at(-1))] ??
+  (['output', 'outputGrouping', 'inputGrouping'].includes(object.$)
+    ? topicIcons[object.topic ?? '']
+    : undefined) ??
+  (cardIcons as Record<string, CardIcon>)[object.$] ?? { icon: sfSquare };
 
 /** The icon of a sidebar page: a room or any other one. */
 export const getPageIcon = (page: string): SymbolIcon =>
