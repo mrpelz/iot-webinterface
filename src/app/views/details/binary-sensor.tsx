@@ -7,7 +7,7 @@ import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { useBinarySensor } from '../../hooks/use-sensor.js';
 import { TBinarySensor, TGuardedMotion } from '../../objects.js';
 import { Cards } from '../cards/main.js';
-import { DetailItem, TextItem, TimeItem, TriggerItem } from '../items.js';
+import { DetailItem, StepperItem, TimeItem, TriggerItem } from '../items.js';
 import { Translation } from '../translation.js';
 import { Members } from './members.js';
 
@@ -32,14 +32,10 @@ const Threshold: FunctionComponent<{
   return (
     <List.Section>
       <List.Group>
-        <TextItem
+        <StepperItem
           i18nKey="triggerThreshold"
-          inputMode="numeric"
-          value={value ?? null}
-          onChange={(input) => {
-            const next = Math.round(Number(input));
-            if (input && next >= 0 && next !== value) setValue(next);
-          }}
+          value={value}
+          onChange={setValue}
         />
         {value ? (
           <DetailItem i18nKey="triggerCount">{countValue}</DetailItem>

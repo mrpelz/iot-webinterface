@@ -16,7 +16,8 @@ import {
   TRGBLight,
 } from '../../objects.js';
 import { Cards, CardSection } from '../cards/main.js';
-import { TextItem, TimeItem } from '../items.js';
+import { ButtonItem, StepperItem, TimeItem } from '../items.js';
+import { Translation } from '../translation.js';
 import { Members } from './members.js';
 import { ButtonsSection, DeviceItem } from './origin.js';
 
@@ -33,20 +34,24 @@ const RampTimeItem: FunctionComponent<{
   const setValue = useTypedCollector(serialized(rampTime));
 
   return (
-    <TextItem
-      i18nKey="rampTime"
-      inputMode="numeric"
-      placeholder="—"
-      unit="ms"
-      value={value ?? null}
-      onChange={(input) => {
-        const time = input ? Math.round(Number(input)) : null;
-        if (time === value || Number.isNaN(time) || Number(time) < 0) return;
-
+    <>
+      <StepperItem
+        i18nKey="rampTime"
+        step={100}
+        unit="ms"
+        value={value}
+        onChange={setValue}
+      />
+      {typeof value === 'number' ? (
         // the backend takes `null`, though its type doesn't tell
-        setValue(time as number);
-      }}
-    />
+        <ButtonItem onClick={() => setValue(null as unknown as number)}>
+          <Translation
+            capitalize
+            i18nKey="resetToDefault"
+          />
+        </ButtonItem>
+      ) : null}
+    </>
   );
 };
 

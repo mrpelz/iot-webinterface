@@ -11,6 +11,8 @@ import {
   forwardClick,
   List,
   Menu,
+  Stack,
+  Stepper,
   Switch,
   Symbol,
   TextField,
@@ -24,12 +26,13 @@ import {
 import { useId } from 'preact/hooks';
 
 import { useTypedCollector, useTypedEmitter } from '../hooks/use-api.js';
+import { useDraft } from '../hooks/use-draft.js';
 import {
   useAbsoluteTimeLabel,
   useDateFromEpoch,
   useRelativeTimeLabel,
 } from '../hooks/use-time-label.js';
-import { getTranslation } from '../state/translation.js';
+import { getLabel, getTranslation } from '../state/translation.js';
 import { Key } from './key.js';
 import { Translation } from './translation.js';
 
@@ -238,6 +241,56 @@ export const TextItem: FunctionComponent<
     </List.Trailing>
   </TextField.Root>
 );
+
+/** A number to be set step by step, held to go on. */
+export const StepperItem: FunctionComponent<{
+  i18nKey: string;
+  onChange: (value: number) => void;
+  step?: number;
+  unit?: string;
+  value?: number | null;
+}> = ({ i18nKey, onChange, step = 1, unit, value }) => {
+  const id = useId();
+  const [draft, setDraft] = useDraft(value ?? undefined, (next) => {
+    if (next !== undefined) onChange(next);
+  });
+
+  return (
+    <List.Item>
+      <List.Content>
+        <List.Title id={id}>
+          <Label i18nKey={i18nKey} />
+        </List.Title>
+        <Description i18nKey={i18nKey} />
+      </List.Content>
+      <List.Trailing>
+        <Stack
+          align="center"
+          axis="horizontal"
+          spacing="small"
+        >
+          <List.Detail className="stepper-value">
+            {draft === undefined ? '—' : [draft, unit ?? []].flat().join(' ')}
+          </List.Detail>
+          <Stepper.Root
+            min={0}
+            step={step}
+            value={draft ?? 0}
+            onValueChange={(next) => {
+              if (next !== null) setDraft(next);
+            }}
+          >
+            <Stepper.Group>
+              <Stepper.Decrement aria-label={getLabel('less')} />
+              <Stepper.Input aria-labelledby={id} />
+              <Stepper.Increment aria-label={getLabel('more')} />
+            </Stepper.Group>
+          </Stepper.Root>
+        </Stack>
+      </List.Trailing>
+    </List.Item>
+  );
+};
 
 export const ButtonItem: FunctionComponent<{
   destructive?: boolean;

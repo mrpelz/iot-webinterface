@@ -16,6 +16,12 @@
   white-space: normal;
 }
 
+/* As digits come and go, the stepper stays where it is. */
+.stepper-value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* A description wraps next to a short value, instead of pushing it away. */
 .uikit-list-content:has(> .item-description) {
   flex: 1 1 0;
