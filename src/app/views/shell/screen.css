@@ -20,3 +20,10 @@
   contain-intrinsic-block-size: auto 260px;
   content-visibility: auto;
 }
+
+/* A page sliding in is out of view at first, but has to be complete already (its
+   cards, too: uikit-ish skips them the same way). */
+[data-navigation-role='top'][data-navigation-destination]
+  :is(.uikit-card-frame, .uikit-list-section) {
+  content-visibility: visible;
+}

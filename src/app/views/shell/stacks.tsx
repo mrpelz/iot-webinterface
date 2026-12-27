@@ -1,6 +1,6 @@
 import './stacks.css';
 
-import { Navigation } from '@mrpelz/uikit-ish';
+import { Navigation, NavigationBackEventDetails } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
@@ -139,6 +139,13 @@ const RouteProvider: FunctionComponent<{
   </RouteContext.Provider>
 );
 
+// The page below is rendered again first, as in `pushRoute`. Swiped back, it's
+// already shown.
+const goBack = ({ reason }: NavigationBackEventDetails) => {
+  if (reason === 'swipe') popRoute();
+  else requestAnimationFrame(popRoute);
+};
+
 export const Stacks: FunctionComponent = () => (
   <>
     {stacks$.value.map((stack) => {
@@ -149,7 +156,7 @@ export const Stacks: FunctionComponent = () => (
           key={root}
           className="stack"
           inert={root !== activeRoot$.value}
-          onBack={popRoute}
+          onBack={goBack}
         >
           <Navigation.Stack>
             {stack.map((route, index) => (

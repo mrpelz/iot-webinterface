@@ -61,10 +61,18 @@ export const cutStack = (root: string, index: number): void => {
   setStack([root, ...stack.slice(1, index)]);
 };
 
-/** Opens a route on top of the active stack. */
+/**
+ * Opens a route on top of the active stack.
+ *
+ * Its page is rendered next to the screen first, in a frame of its own. The
+ * slide starts with the next frame: rendered in the same one, the page would
+ * take its time from the slide, which would begin somewhere in the middle.
+ */
 export const pushRoute = (route: string): void => {
-  const stack = activeStack$.peek();
-  if (stack) setStack([...stack, route]);
+  requestAnimationFrame(() => {
+    const stack = activeStack$.peek();
+    if (stack) setStack([...stack, route]);
+  });
 };
 
 export const popRoute = (): void => {
