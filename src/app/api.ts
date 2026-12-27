@@ -47,7 +47,7 @@ export class Api {
   private readonly _api: Remote<API_WORKER_API>;
   private _hierarchy?: TSystem;
   private readonly _notifier: BroadcastChannel;
-  private _paths?: Map<string, string[]>;
+  private _paths?: Map<string, string[][]>;
   private readonly _stateStore = createStore('api_state', 'state');
   private readonly _valuesStore = createStore('api_values', 'values');
 
@@ -110,6 +110,35 @@ export class Api {
     );
 
     this._api.init();
+  }
+
+  // All places an object is found at, by its `$id`. Lists are left out, they
+  // only refer to what has its place elsewhere.
+  private _findPaths(id: string): string[][] {
+    if (!this._paths) {
+      const paths = new Map<string, string[][]>();
+
+      const visit = (object: object, path: string[]) => {
+        if ('$id' in object) {
+          const { $id } = object as { $id: string };
+          paths.set($id, [...(paths.get($id) ?? []), path]);
+        }
+
+        for (const [key, value] of Object.entries(object)) {
+          // what automations refer to is also in there
+          if (key === 'internal') continue;
+
+          if (isPlainObject(value) && !Array.isArray(value)) {
+            visit(value, [...path, key]);
+          }
+        }
+      };
+
+      if (this.hierarchy) visit(this.hierarchy, []);
+      this._paths = paths;
+    }
+
+    return this._paths.get(id) ?? [];
   }
 
   private async _setNotifierReaction<T>(
@@ -177,31 +206,19 @@ export class Api {
   }
 
   /**
-   * Where an object is found, by its `$id`: not all have a main reference
-   * (`$path`), e.g. what a device can do without a room using it. Lists are left
-   * out, they only refer to what has its place elsewhere.
+   * Where something is as a part of a device, e.g. `[…, 'devices',
+   * 'ceilingLight', 'relay']`, no matter what else refers to it.
+   */
+  findDevicePath(id: string): string[] | undefined {
+    return this._findPaths(id).find((path) => path.at(-3) === 'devices');
+  }
+
+  /**
+   * Where an object is: not all have a main reference (`$path`), e.g. what a
+   * device can do without a room using it.
    */
   findPath(id: string): string[] | undefined {
-    if (!this._paths) {
-      const paths = new Map<string, string[]>();
-
-      const visit = (object: object, path: string[]) => {
-        if ('$id' in object && !paths.has(object.$id as string)) {
-          paths.set(object.$id as string, path);
-        }
-
-        for (const [key, value] of Object.entries(object)) {
-          if (isPlainObject(value) && !Array.isArray(value)) {
-            visit(value, [...path, key]);
-          }
-        }
-      };
-
-      if (this.hierarchy) visit(this.hierarchy, []);
-      this._paths = paths;
-    }
-
-    return this._paths.get(id);
+    return this._findPaths(id).at(0);
   }
 
   /** An object by its place in the hierarchy (`$path`). */
