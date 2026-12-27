@@ -7,6 +7,7 @@ import { useMeasurement, useTrend } from '../../hooks/use-sensor.js';
 import { TNumericSensor } from '../../objects.js';
 import { DetailItem, TimeItem } from '../items.js';
 import { Translation } from '../translation.js';
+import { History } from './history.js';
 
 type Measurement = Pick<TNumericSensor, 'main' | 'metricStaleness'>;
 
@@ -85,6 +86,7 @@ export const NumericSensor: FunctionComponent<{
           </List.Title>
         </List.Header>
         <List.Group>
+          <History sensor={sensor} />
           <DetailItem i18nKey="change">{trendLabel}</DetailItem>
           <DetailItem i18nKey="mean">{meanLabel}</DetailItem>
           <DetailItem i18nKey="median">{medianLabel}</DetailItem>

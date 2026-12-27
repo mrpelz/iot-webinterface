@@ -1,5 +1,4 @@
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
-import { useMemo } from 'preact/hooks';
 
 import { serialized } from '../api.js';
 import {
@@ -68,6 +67,25 @@ export const useBinarySensor = (
   };
 };
 
+/** A value in its unit, both on the same line, e.g. “21.50 °C”. */
+export const getValueLabel = (
+  kind: string,
+  value: number,
+  unit?: string,
+  options?: Intl.NumberFormatOptions,
+): string => {
+  const { translationLanguage, translationLocale } = i18n$.value;
+
+  const label = new Intl.NumberFormat(
+    translationLocale || translationLanguage,
+    { ...(measuredNumberFormats[kind] ?? defaultNumberFormat), ...options },
+  ).format(value);
+
+  return [label, unit ? getTranslationFallback(unit).value : []]
+    .flat()
+    .join('\u00A0');
+};
+
 type Measurement = Pick<TNumericSensor, 'main' | 'metricStaleness'>;
 
 /**
@@ -78,35 +96,16 @@ export const useMeasurement = (
   { main, metricStaleness }: Measurement,
   kind = '',
 ): { isOutdated: boolean; label: string } => {
-  const { translationLanguage, translationLocale } = i18n$.value;
   const { value } = useTypedEmitter(serialized(main));
   const { value: isOutdated = false } = useTypedEmitter(
     serialized(metricStaleness.main),
-  );
-
-  const numberFormat = useMemo(
-    () =>
-      new Intl.NumberFormat(
-        translationLocale || translationLanguage,
-        measuredNumberFormats[kind] ?? defaultNumberFormat,
-      ),
-    [kind, translationLanguage, translationLocale],
   );
 
   if (value === undefined || value === null) {
     return { isOutdated: false, label: '—' };
   }
 
-  // the unit stays on the same line
-  return {
-    isOutdated,
-    label: [
-      numberFormat.format(value),
-      main.unit ? getTranslationFallback(main.unit).value : [],
-    ]
-      .flat()
-      .join(' '),
-  };
+  return { isOutdated, label: getValueLabel(kind, value, main.unit) };
 };
 
 /**
@@ -122,27 +121,14 @@ export const useTrend = ({
   angle?: number;
   label?: string;
 } => {
-  const { translationLanguage, translationLocale } = i18n$.value;
   const { value } = useTypedEmitter(serialized(linearRegression?.change));
 
   if (typeof value !== 'number') return {};
 
   const range = trendRanges[$];
-  const numberFormat = new Intl.NumberFormat(
-    translationLocale || translationLanguage,
-    {
-      ...(measuredNumberFormats[$] ?? defaultNumberFormat),
-      signDisplay: 'exceptZero',
-    },
-  );
 
   return {
     angle: range ? (Math.atan(value / range) * 180) / Math.PI : undefined,
-    label: [
-      numberFormat.format(value),
-      main.unit ? getTranslationFallback(main.unit).value : [],
-    ]
-      .flat()
-      .join(' '),
+    label: getValueLabel($, value, main.unit, { signDisplay: 'exceptZero' }),
   };
 };
