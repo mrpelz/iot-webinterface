@@ -1,116 +1,53 @@
-import { computed, effect, ReadonlySignal, signal } from '@preact/signals';
+import { computed, effect } from '@preact/signals';
+import i18next, { TFunction } from 'i18next';
 
-import {
-  I18nTranslation,
-  nonCapitalizations,
-  reconcileLanguage,
-  translations,
-} from '../i18n/main.js';
-import { universal } from '../i18n/universal.js';
+import { isLanguage, isTextKey, Language } from '../i18n/main.js';
 import { flags$ } from '../util/flags.js';
 import { getCountry, getLanguage } from '../util/locale.js';
-import { AnySignal, callbackSignal, isSignal } from '../util/signal.js';
-import {
-  camelCaseToWords,
-  capitalize as capitalizeUtil,
-} from '../util/string.js';
+import { camelCaseToWords, capitalize } from '../util/string.js';
 
-const country = getCountry();
-const language = getLanguage();
+export const country = getCountry();
 
-export const i18n$ = computed(() => {
-  const languageOverride = flags$.language.value;
+/** As chosen in the settings, otherwise that of the browser. */
+export const language$ = computed<Language>(() => {
+  const language = flags$.language.value || getLanguage();
 
-  const translationLanguage = reconcileLanguage(languageOverride || language);
-
-  const locale = country ? `${language}-${country}` : null;
-
-  const translationLocale = country
-    ? `${translationLanguage}-${country}`
-    : null;
-
-  const translation = { ...universal, ...translations[translationLanguage] };
-
-  const nonCapitalization = nonCapitalizations[translationLanguage];
-
-  return {
-    country,
-    language,
-    locale,
-    nonCapitalization,
-    translation,
-    translationLanguage,
-    translationLocale,
-  };
+  return isLanguage(language) ? language : 'en';
 });
+
+/** For numbers and times: they're written as usual in the country. */
+export const locale$ = computed(() =>
+  country ? `${language$.value}-${country}` : language$.value,
+);
 
 // e.g. for hyphens where a word doesn’t fit
 effect(() => {
-  document.documentElement.lang = i18n$.value.translationLanguage;
+  document.documentElement.lang = language$.value;
 });
 
-export const getTranslation = (
-  key$:
-    | undefined
-    | keyof I18nTranslation
-    | string
-    | AnySignal<keyof I18nTranslation | string | undefined>,
-): ReadonlySignal<string | undefined> =>
-  callbackSignal(
-    ({ i18n: { translation }, key }) => {
-      if (!key || !(key in translation)) return undefined;
+const t$ = computed(() => i18next.getFixedT(language$.value));
 
-      return translation[key as unknown as keyof I18nTranslation];
-    },
-    {
-      i18n: i18n$,
-      key: isSignal(key$) ? key$ : signal(key$),
-    },
-  )();
+/**
+ * A text in the current language, e.g. `t(($) => $.off)`. It is read from a
+ * signal: components and computed signals follow when the language changes.
+ */
+export const t = ((...args: Parameters<TFunction>) =>
+  t$.value(...args)) as TFunction;
 
-export const getTranslationFallback = (
-  key$:
-    | undefined
-    | keyof I18nTranslation
-    | string
-    | AnySignal<keyof I18nTranslation | string | undefined>,
-): ReadonlySignal<string> => {
-  const key$_ =
-    typeof key$ === 'object' && key$ && 'brand' in key$ ? key$ : signal(key$);
-  const result$ = getTranslation(key$);
-
-  return computed(() => {
-    const { value } = result$;
-
-    if (value) return value;
-    if (key$_.value) return camelCaseToWords(key$_.value).join(' ');
-
-    return '<[empty]>';
-  });
-};
-
-export const getCapitalization = (
-  input$: string | undefined | AnySignal<string | undefined>,
-): ReadonlySignal<string | undefined> =>
-  callbackSignal(
-    ({ i18n: { nonCapitalization }, input }) => {
-      const inputWords = input ? input.split(' ') : undefined;
-      if (!inputWords) return undefined;
-
-      return inputWords
-        .map((word) =>
-          (nonCapitalization as unknown as string[]).includes(word)
-            ? word
-            : capitalizeUtil(word),
-        )
+/**
+ * What the backend calls `livingRoom` is only known once it's running, so there
+ * may be no text for it. Then it's made of the name itself, “Living Room”.
+ */
+export const getName = (name: string): string =>
+  isTextKey(name)
+    ? t(($) => $[name])
+    : camelCaseToWords(name)
+        .map((word) => capitalize(word))
         .join(' ');
-    },
-    {
-      i18n: i18n$,
-      input: isSignal(input$) ? input$ : signal(input$),
-    },
-  )();
 
-/** A label where only plain text can be used. */
-export const getLabel = (i18nKey: string): string =>
-  getCapitalization(getTranslationFallback(i18nKey)).value ?? i18nKey;
+/** What something is good for, if there is a text for it. */
+export const getDescription = (key: string): string | undefined => {
+  const description = `${key}Description`;
+
+  return isTextKey(description) ? t(($) => $[description]) : undefined;
+};

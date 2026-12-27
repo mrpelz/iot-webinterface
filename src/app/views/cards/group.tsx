@@ -10,7 +10,7 @@ import { getCardIcon } from '../../icons.js';
 import { TActuator } from '../../objects.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
-import { getLabel } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 
 // more than that are easier to be found on a page, where they are by room
 const MAX_MEMBERS = 8;
@@ -78,7 +78,7 @@ export const GroupList: FunctionComponent<{
       <List.Group>
         <ActuatorItem
           actuator={group as TActuator}
-          name={getLabel('allMembers')}
+          name={t(($) => $.allMembers)}
         />
       </List.Group>
     </List.Section>
@@ -108,7 +108,7 @@ export const GroupList: FunctionComponent<{
                 />
               }
             >
-              {getLabel('details')}
+              {t(($) => $.details)}
             </List.Title>
           </List.Content>
           <List.Trailing>

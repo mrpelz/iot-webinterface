@@ -14,7 +14,7 @@ import { useTypedEmitter } from '../../hooks/use-api.js';
 import { getValueLabel } from '../../hooks/use-sensor.js';
 import { useWidth } from '../../hooks/use-width.js';
 import { TNumericSensor } from '../../objects.js';
-import { getLabel, i18n$ } from '../../state/translation.js';
+import { locale$, t } from '../../state/translation.js';
 
 type Point = { time: number; value: number };
 
@@ -46,14 +46,11 @@ const getNearest = (points: Point[], time: number): number => {
 };
 
 const formatTime = (time: Date | number, seconds = false) =>
-  new Date(time).toLocaleTimeString(
-    i18n$.value.translationLocale ?? i18n$.value.translationLanguage,
-    {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: seconds ? '2-digit' : undefined,
-    },
-  );
+  new Date(time).toLocaleTimeString(locale$.value, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: seconds ? '2-digit' : undefined,
+  });
 
 /** Pointed at, or by the arrow keys, it tells each value. */
 const Chart: FunctionComponent<{
@@ -108,7 +105,7 @@ const Chart: FunctionComponent<{
         ref={ref}
         // a finger moves along the line instead of the sheet
         data-base-ui-swipe-ignore
-        aria-label={getLabel('lastHour')}
+        aria-label={t(($) => $.lastHour)}
         className="history"
         role="img"
         tabIndex={0}

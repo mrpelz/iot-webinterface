@@ -13,14 +13,15 @@ import { useContext, useMemo } from 'preact/hooks';
 import { getId } from '../../api.js';
 import { EditingContext } from '../../hooks/use-card-layout.js';
 import { RouteContext } from '../../hooks/use-route.js';
+import { TextKey } from '../../i18n/main.js';
 import { api } from '../../main.js';
 import { getHierarchyRoute } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
-import { getLabel } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 import { getDetailsKind } from '../details/kind.js';
 
 export const MenuItem: FunctionComponent<{
-  i18nKey: string;
+  i18nKey: TextKey;
   icon: SymbolIcon;
   onClick: () => void;
 }> = ({ i18nKey, icon, onClick }) => (
@@ -28,7 +29,7 @@ export const MenuItem: FunctionComponent<{
     <ContextualMenu.Icon>
       <Symbol icon={icon} />
     </ContextualMenu.Icon>
-    <ContextualMenu.Label>{getLabel(i18nKey)}</ContextualMenu.Label>
+    <ContextualMenu.Label>{t(($) => $[i18nKey])}</ContextualMenu.Label>
   </ContextualMenu.Item>
 );
 

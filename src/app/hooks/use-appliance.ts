@@ -15,8 +15,14 @@ const STAGES = {
 // how long it's worth telling that it's done, its page always tells when it was
 const FINISHED_TIME = 12 * epochs.hour;
 
+type Stage = {
+  [K in keyof typeof STAGES]: keyof (typeof STAGES)[K];
+}[keyof typeof STAGES];
+
 const getStages = ($: keyof typeof STAGES) =>
-  Object.entries<number>(STAGES[$]).toSorted(([, a], [, b]) => a - b);
+  (Object.entries(STAGES[$]) as [Stage, number][]).toSorted(
+    ([, a], [, b]) => a - b,
+  );
 
 /** What a washer or dryer does: its state, its stages, how long it takes. */
 export const useAppliance = (
@@ -27,8 +33,8 @@ export const useAppliance = (
   isFinished: boolean;
   isRunning: boolean;
   remainingMinutes?: number;
-  stage?: string;
-  stages: string[];
+  stage?: Stage;
+  stages: Stage[];
   state: 'offline' | 'off' | 'paused' | 'running' | 'selecting';
 } => {
   const { $, isOn, isRunning, isSocketConnected } = appliance;

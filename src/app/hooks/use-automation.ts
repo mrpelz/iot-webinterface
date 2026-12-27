@@ -20,7 +20,7 @@ export const useAutomation = (
   isEnabled: boolean;
   isRunning: boolean;
   running: ReturnType<typeof useOffTimer>['running'];
-  state: string;
+  state: 'off' | 'offBySchedule' | 'on' | 'paused' | 'turningOff';
 } => {
   const { automationEnable, timerAutomation, timerOutput } = automation;
 

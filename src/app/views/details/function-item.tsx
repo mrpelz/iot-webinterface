@@ -24,11 +24,10 @@ import {
 } from '../../objects.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getObjectName, isTechnical } from '../../state/title.js';
-import { getLabel } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 import { Key } from '../key.js';
 import { Layer } from '../layer.js';
 import { TimeLabel } from '../time-label.js';
-import { Translation } from '../translation.js';
 import { getDetailsKind } from './kind.js';
 import { Details } from './main.js';
 
@@ -116,7 +115,7 @@ const OutputState: FunctionComponent<{ output: TBuzzer | TRGBLight }> = ({
     return `${[r, g, b].map((share) => Math.round(share * 100)).join('/')} %`;
   })();
 
-  return <List.Detail>{label ?? getLabel('off')}</List.Detail>;
+  return <List.Detail>{label ?? t(($) => $.off)}</List.Detail>;
 };
 
 const OffTimerState: FunctionComponent<{
@@ -128,12 +127,7 @@ const OffTimerState: FunctionComponent<{
 
   return (
     <List.Detail style={{ fontVariantNumeric: 'tabular-nums' }}>
-      {running?.label ?? (
-        <Translation
-          capitalize
-          i18nKey={isEnabled ? 'on' : 'off'}
-        />
-      )}
+      {running?.label ?? t(($) => $[isEnabled ? 'on' : 'off'])}
     </List.Detail>
   );
 };

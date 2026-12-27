@@ -6,7 +6,7 @@ import { useTypedEmitter } from '../../hooks/use-api.js';
 import { useOccupancy } from '../../hooks/use-occupancy.js';
 import { sunIcons } from '../../icons.js';
 import { TRoomTracking, TSun } from '../../objects.js';
-import { getLabel } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 import { DetailsButton, openDetails } from './details-button.js';
 import { CardItem } from './item.js';
 import { useCardProps } from './props.js';
@@ -69,7 +69,9 @@ export const SunCard: FunctionComponent<{ sun: TSun }> = ({ sun }) => {
       <ControlCards.Value
         {...useCardProps(sun)}
         icon={sunIcons[phase]}
-        value={isKnown ? `${getLabel(phase)} · ${Math.round(elevation)}°` : '—'}
+        value={
+          isKnown ? `${t(($) => $[phase])} · ${Math.round(elevation)}°` : '—'
+        }
       />
     </CardItem>
   );

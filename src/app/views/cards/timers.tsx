@@ -6,8 +6,9 @@ import { FunctionComponent } from 'preact';
 import { useAutomation } from '../../hooks/use-automation.js';
 import { useOffTimer } from '../../hooks/use-off-timer.js';
 import { nextSecond } from '../../hooks/use-time-label.js';
+import { TextKey } from '../../i18n/main.js';
 import { TAutomatedInputLogic, TOffTimer } from '../../objects.js';
-import { getLabel } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
 import { MenuItem } from './menu.js';
@@ -16,9 +17,9 @@ import { useCardProps } from './props.js';
 /** A bar with the time a timer has left, or if it isn't running just a state. */
 const State: FunctionComponent<{
   running?: { duration: number; label: string; remaining: number };
-  state: string;
+  state: TextKey;
 }> = ({ running, state }) => {
-  if (!running) return <Card.Value>{getLabel(state)}</Card.Value>;
+  if (!running) return <Card.Value>{t(($) => $[state])}</Card.Value>;
 
   const { duration, label, remaining } = running;
 
@@ -29,7 +30,7 @@ const State: FunctionComponent<{
       value={nextSecond(Math.min(remaining, duration))}
     >
       <Card.ProgressBar className="smooth-progress">
-        <Card.ProgressLabel>{getLabel(state)}</Card.ProgressLabel>
+        <Card.ProgressLabel>{t(($) => $[state])}</Card.ProgressLabel>
         <Card.ProgressDetail>{label}</Card.ProgressDetail>
       </Card.ProgressBar>
     </Card.Progress>
@@ -79,7 +80,7 @@ export const OffTimerCard: FunctionComponent<{
         />
         {running ? (
           <Card.CornerButton
-            aria-label={getLabel('restartTimer')}
+            aria-label={t(($) => $.restartTimer)}
             corner="top-trailing"
             icon={sfArrowClockwise}
             onClick={restart}

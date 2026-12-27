@@ -11,7 +11,7 @@ import {
   linkIcons,
   onlineIcons,
 } from '../../icons.js';
-import { getTranslationFallback } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -56,7 +56,7 @@ export const useLink = (connection: TDevice): TLink | undefined => {
 };
 
 /** The bars of a WiFi signal (dBm, the higher the better), 1 to 3. */
-export const getSignalBars = (rssi: number): number => {
+export const getSignalBars = (rssi: number): 1 | 2 | 3 => {
   if (rssi >= -67) return 3;
   if (rssi >= -75) return 2;
   return 1;
@@ -66,7 +66,7 @@ export const ConnectionSymbol: FunctionComponent<{ connection: TDevice }> = ({
   connection,
 }) => (
   <Symbol
-    aria-label={getTranslationFallback(connection.$).value}
+    aria-label={t(($) => $[connection.$])}
     icon={connectionIcons[connection.$ as keyof typeof connectionIcons]}
   />
 );
@@ -80,7 +80,7 @@ export const LinkSymbol: FunctionComponent<{
 
   return (
     <Symbol
-      aria-label={getTranslationFallback(link).value}
+      aria-label={t(($) => $[link])}
       icon={
         link === 'wifi' && rssi
           ? getWifiIcon(getSignalBars(rssi))
@@ -94,7 +94,7 @@ export const OnlineSymbol: FunctionComponent<{ isOnline: boolean }> = ({
   isOnline,
 }) => (
   <Symbol
-    aria-label={getTranslationFallback(isOnline ? 'online' : 'offline').value}
+    aria-label={t(($) => $[isOnline ? 'online' : 'offline'])}
     icon={isOnline ? onlineIcons.online : onlineIcons.offline}
     style={{
       color: `var(--color-ui-system-${isOnline ? 'green' : 'red'})`,

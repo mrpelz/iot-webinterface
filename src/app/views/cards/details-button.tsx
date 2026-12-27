@@ -4,8 +4,9 @@ import { useContext } from 'preact/hooks';
 
 import { AnyObject, getId } from '../../api.js';
 import { RouteContext } from '../../hooks/use-route.js';
+import { TextKey } from '../../i18n/main.js';
 import { pushRoute } from '../../state/stacks.js';
-import { getLabel, getTranslation } from '../../state/translation.js';
+import { getDescription, t } from '../../state/translation.js';
 import { getDetailsKind } from '../details/kind.js';
 import { Details } from '../details/main.js';
 import { ObjectName } from '../key.js';
@@ -42,8 +43,8 @@ export const DetailsButton: FunctionComponent<{
             className="card-details"
             corner={corner}
             icon={gridIcons.open}
-            aria-label={getLabel(
-              members.length > 0 ? 'showMembers' : 'details',
+            aria-label={t(
+              ($) => $[members.length > 0 ? 'showMembers' : 'details'],
             )}
           />
         }
@@ -65,7 +66,7 @@ export const DetailsButton: FunctionComponent<{
 
   return (
     <Card.CornerButton
-      aria-label={getLabel('details')}
+      aria-label={t(($) => $.details)}
       className="card-details"
       corner={corner}
       icon={gridIcons.drillIn}
@@ -76,24 +77,22 @@ export const DetailsButton: FunctionComponent<{
 
 /** Something is wrong with what a card shows: what it is, and the details. */
 export const WarningButton: FunctionComponent<{
-  i18nKey: string;
+  i18nKey: TextKey;
   icon: SymbolIcon;
   object: object;
 }> = ({ i18nKey, icon, object }) => (
   <Layer
-    title={getLabel(i18nKey)}
+    title={t(($) => $[i18nKey])}
     trigger={
       <Card.CornerButton
-        aria-label={getLabel(i18nKey)}
+        aria-label={t(($) => $[i18nKey])}
         className="card-warning"
         corner="top-trailing"
         icon={icon}
       />
     }
   >
-    <p className="layer-text">
-      {getTranslation(`${i18nKey}Description`).value}
-    </p>
+    <p className="layer-text">{getDescription(i18nKey)}</p>
     {getDetailsKind(object) === 'layer' ? (
       <Details object={object as AnyObject} />
     ) : null}

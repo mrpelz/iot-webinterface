@@ -8,7 +8,7 @@ import {
   setSidebarOpen,
 } from '../../state/menu.js';
 import { activeStack$ } from '../../state/stacks.js';
-import { getTranslationFallback } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 import { Background } from './background.js';
 import { Sidebar } from './sidebar.js';
 import { Stacks } from './stacks.js';
@@ -32,7 +32,7 @@ export const App: FunctionComponent = () => {
           {isRoot ? <Drawer.SwipeArea /> : null}
           <Drawer.Popup
             floating
-            aria-label={getTranslationFallback('menu').value}
+            aria-label={t(($) => $.menu)}
             size={SIDEBAR_SIZE}
           >
             <Sidebar />

@@ -15,7 +15,7 @@ import { ComponentChildren, FunctionComponent, VNode } from 'preact';
 import { useState } from 'preact/hooks';
 
 import { theme$ } from '../state/theme.js';
-import { getLabel } from '../state/translation.js';
+import { t } from '../state/translation.js';
 
 const Bar: FunctionComponent<{ close?: VNode; title: ComponentChildren }> = ({
   close,
@@ -74,7 +74,7 @@ export const Layer: FunctionComponent<{
                   <Sheet.Close
                     render={
                       <Toolbar.Button
-                        aria-label={getLabel('close')}
+                        aria-label={t(($) => $.close)}
                         shape="circle"
                       />
                     }

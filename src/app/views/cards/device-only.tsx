@@ -6,7 +6,7 @@ import { serialized } from '../../api.js';
 import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { useDraft } from '../../hooks/use-draft.js';
 import { TBuzzer, TRGBLight } from '../../objects.js';
-import { getLabel, i18n$ } from '../../state/translation.js';
+import { locale$, t } from '../../state/translation.js';
 import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
 import { useCardProps } from './props.js';
@@ -44,8 +44,6 @@ const useLastOn = <T,>(value: T, isOn: boolean, initial: T) => {
 };
 
 export const RGBCard: FunctionComponent<{ light: TRGBLight }> = ({ light }) => {
-  const { translationLanguage, translationLocale } = i18n$.value;
-
   const { value } = useTypedEmitter(serialized(light.main));
   const [color, setColor] = useDraft(
     (value ?? BLACK) as Color,
@@ -65,8 +63,8 @@ export const RGBCard: FunctionComponent<{ light: TRGBLight }> = ({ light }) => {
       <ControlCards.Light
         {...useCardProps(light)}
         checked={isOn}
-        locale={translationLocale ?? translationLanguage}
-        states={[getLabel('on'), getLabel('off')]}
+        locale={locale$.value}
+        states={[t(($) => $.on), t(($) => $.off)]}
         onCheckedChange={(checked) =>
           setColor(checked ? lastOnRef.current : BLACK)
         }
@@ -76,7 +74,7 @@ export const RGBCard: FunctionComponent<{ light: TRGBLight }> = ({ light }) => {
             <Card.Channel
               key={channel}
               format={PERCENT}
-              label={getLabel(name)}
+              label={t(($) => $[name])}
               max={1}
               min={0}
               step={0.01}
@@ -116,7 +114,7 @@ export const BuzzerCard: FunctionComponent<{ buzzer: TBuzzer }> = ({
       <ControlCards.Slider
         {...useCardProps(buzzer)}
         checked={isOn}
-        getValueText={(_, hertz) => (hertz ? `${hertz} Hz` : getLabel('off'))}
+        getValueText={(_, hertz) => (hertz ? `${hertz} Hz` : t(($) => $.off))}
         max={MAX_FREQUENCY}
         value={frequency}
         onValueChange={(next) => setFrequency(Math.round(next))}

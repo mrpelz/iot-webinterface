@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 
-import { getTranslation, i18n$ } from '../state/translation.js';
+import { locale$, t } from '../state/translation.js';
 import { flags$ } from '../util/flags.js';
 import { useIsShown } from './use-route.js';
 
@@ -98,9 +98,7 @@ const getUnit = (duration: number): Unit =>
 
 /** How long something lasts since, e.g. “12m”. */
 export const useElapsedLabel = (since?: Date): string | undefined => {
-  const {
-    value: { translationLanguage, translationLocale },
-  } = i18n$;
+  const locale = locale$.value;
   const now = useTimeIncrement(since ? nextSecondIncrement : undefined);
 
   return useMemo(() => {
@@ -109,35 +107,27 @@ export const useElapsedLabel = (since?: Date): string | undefined => {
     const elapsed = Math.max(0, now.getTime() - since.getTime());
     const unit = getUnit(elapsed);
 
-    return new Intl.NumberFormat(translationLocale || translationLanguage, {
+    return new Intl.NumberFormat(locale, {
       style: 'unit',
       unit,
       unitDisplay: 'narrow',
     }).format(Math.floor(elapsed / epochs[unit]));
-  }, [now, since, translationLanguage, translationLocale]);
+  }, [locale, now, since]);
 };
-
-const nowLabel$ = getTranslation('now');
 
 export const useRelativeTimeLabel = (
   date?: Date,
   nowSpan = 4000,
   options?: Intl.RelativeTimeFormatOptions,
 ): string | undefined => {
-  const {
-    value: { translationLanguage, translationLocale },
-  } = i18n$;
-  const effectiveLocale = useMemo(
-    () => translationLocale || translationLanguage,
-    [translationLanguage, translationLocale],
-  );
+  const locale = locale$.value;
 
   const relativeTimeFormat = useMemo(
-    () => new Intl.RelativeTimeFormat(effectiveLocale, options),
-    [effectiveLocale, options],
+    () => new Intl.RelativeTimeFormat(locale, options),
+    [locale, options],
   );
 
-  const nowLabel = nowLabel$.value;
+  const nowLabel = t(($) => $.now);
 
   const compareDate = useTimeIncrement(date ? nextSecondIncrement : undefined);
 
@@ -163,13 +153,7 @@ export const useRelativeTimeLabel = (
 };
 
 export const useAbsoluteTimeLabel = (date?: Date): string | undefined => {
-  const {
-    value: { translationLanguage, translationLocale },
-  } = i18n$;
-  const effectiveLocale = useMemo(
-    () => translationLocale || translationLanguage,
-    [translationLanguage, translationLocale],
-  );
+  const locale = locale$.value;
 
   const nextDay = useTimeIncrement(date ? nextDayIncrement : undefined);
 
@@ -181,14 +165,14 @@ export const useAbsoluteTimeLabel = (date?: Date): string | undefined => {
       date.getMonth() === nextDay.getMonth() &&
       date.getFullYear() === nextDay.getFullYear();
 
-    const timeString = date.toLocaleTimeString(effectiveLocale);
+    const timeString = date.toLocaleTimeString(locale);
 
     return isSameDay
       ? timeString
-      : `${date.toLocaleDateString(effectiveLocale, {
+      : `${date.toLocaleDateString(locale, {
           dateStyle: 'medium',
         })}, ${timeString}`;
-  }, [date, effectiveLocale, nextDay]);
+  }, [date, locale, nextDay]);
 };
 
 export const useTimeLabel = (
@@ -213,18 +197,15 @@ export const useDurationLabel = (
   duration: number,
   style: 'digital' | 'short' = 'short',
 ): string => {
-  const {
-    value: { translationLanguage, translationLocale },
-  } = i18n$;
-  const effectiveLocale = translationLocale || translationLanguage;
+  const locale = locale$.value;
 
   const durationFormat = useMemo(
     () =>
-      new Intl.DurationFormat(effectiveLocale, {
+      new Intl.DurationFormat(locale, {
         hoursDisplay: 'auto',
         style,
       }),
-    [effectiveLocale, style],
+    [locale, style],
   );
 
   const seconds = Math.ceil(duration / epochs.second);

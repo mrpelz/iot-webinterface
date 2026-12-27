@@ -21,6 +21,7 @@ import {
   useAbsoluteTimeLabel,
   useDateFromEpoch,
 } from '../../hooks/use-time-label.js';
+import { TextKey } from '../../i18n/main.js';
 import { installationId, instanceId } from '../../main.js';
 import { TTracker } from '../../objects.js';
 import { RECONNECT_NOTIFIER } from '../../reload.js';
@@ -29,11 +30,7 @@ import { building$, getHierarchyRoute } from '../../state/navigation.js';
 import { isScreensaverActive$ } from '../../state/screensaver.js';
 import { activeRoot$, pushRoute, stacks$ } from '../../state/stacks.js';
 import { theme$ } from '../../state/theme.js';
-import {
-  getLabel,
-  getTranslationFallback,
-  i18n$,
-} from '../../state/translation.js';
+import { country, language$, locale$, t } from '../../state/translation.js';
 import { isVisible$ } from '../../state/visibility.js';
 import { pushSubscribeResult$ } from '../../sw.js';
 import { flags$ } from '../../util/flags.js';
@@ -46,20 +43,14 @@ import {
   isSafari,
 } from '../../util/useragent.js';
 import { DetailItem } from '../items.js';
-import { Translation } from '../translation.js';
 
 const ValuesSection: FunctionComponent<{
-  title: string;
+  title: TextKey;
   values: Record<string, unknown>;
 }> = ({ title, values }) => (
   <List.Section>
     <List.Header prominence="nested">
-      <List.Title>
-        <Translation
-          capitalize
-          i18nKey={title}
-        />
-      </List.Title>
+      <List.Title>{t(($) => $[title])}</List.Title>
     </List.Header>
     <List.Group>
       {Object.entries(values).map(([key, value]) => (
@@ -87,10 +78,7 @@ const HierarchySection: FunctionComponent = () => (
               />
             }
           >
-            <Translation
-              capitalize
-              i18nKey="hierarchy"
-            />
+            {t(($) => $.hierarchy)}
           </List.Title>
         </List.Content>
         <List.Trailing>
@@ -139,11 +127,11 @@ const CameraItem: FunctionComponent<{
   const until = useAbsoluteTimeLabel(useDateFromEpoch(privateUntil));
 
   const states = (() => {
-    if (!isConnected) return [getLabel('offline')];
+    if (!isConnected) return [t(($) => $.offline)];
     if (isPrivate) {
       return [
-        getLabel('notWatching'),
-        until ? `${getTranslationFallback('until').value} ${until}` : undefined,
+        t(($) => $.notWatching),
+        until ? t(($) => $.untilTime, { time: until }) : undefined,
       ];
     }
 
@@ -168,12 +156,7 @@ const CamerasSection: FunctionComponent = () => {
   return (
     <List.Section>
       <List.Header prominence="nested">
-        <List.Title>
-          <Translation
-            capitalize
-            i18nKey="cameras"
-          />
-        </List.Title>
+        <List.Title>{t(($) => $.cameras)}</List.Title>
       </List.Header>
       <List.Group>
         {cameraNames.map((name) => (
@@ -207,23 +190,17 @@ const PushSection: FunctionComponent = () => {
   );
 };
 
-const LocaleSection: FunctionComponent = () => {
-  const { country, language, locale, translationLanguage, translationLocale } =
-    i18n$.value;
-
-  return (
-    <ValuesSection
-      title="language"
-      values={{
-        country,
-        language,
-        locale,
-        translationLanguage,
-        translationLocale,
-      }}
-    />
-  );
-};
+const LocaleSection: FunctionComponent = () => (
+  <ValuesSection
+    title="language"
+    values={{
+      browserLanguage: navigator.language,
+      country,
+      language: language$.value,
+      locale: locale$.value,
+    }}
+  />
+);
 
 export const Diagnostics: FunctionComponent = () => (
   <List.Root>

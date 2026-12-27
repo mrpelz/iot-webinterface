@@ -8,10 +8,9 @@ import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { TAutomatedInputLogic } from '../../objects.js';
 import { getLogRoute, getRoomName } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
-import { getLabel } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 import { Cards, CardSection } from '../cards/main.js';
 import { ButtonItem, DetailItem } from '../items.js';
-import { Translation } from '../translation.js';
 
 const modes = ['on', 'paused', 'off'] as const;
 
@@ -53,7 +52,7 @@ const Mode: FunctionComponent<{
         <List.Item>
           <List.Span>
             <Segmented.Root
-              aria-label={getLabel('state')}
+              aria-label={t(($) => $.state)}
               value={mode}
               onValueChange={(next) => {
                 setPermanent(next !== 'off');
@@ -65,7 +64,7 @@ const Mode: FunctionComponent<{
                   key={name}
                   value={name}
                 >
-                  {getLabel(name)}
+                  {t(($) => $[name])}
                 </Segmented.Item>
               ))}
               <Segmented.Highlight />
@@ -74,13 +73,11 @@ const Mode: FunctionComponent<{
         </List.Item>
         {scheduled ? (
           <DetailItem i18nKey="schedule">
-            {getLabel(isScheduled ? 'active' : 'inactive')}
+            {t(($) => $[isScheduled ? 'active' : 'inactive'])}
           </DetailItem>
         ) : null}
       </List.Group>
-      <List.Footer>
-        <Translation i18nKey={descriptions[mode]} />
-      </List.Footer>
+      <List.Footer>{t(($) => $[descriptions[mode]])}</List.Footer>
     </List.Section>
   );
 };
@@ -126,10 +123,7 @@ export const Automation: FunctionComponent<{
               <ButtonItem
                 onClick={() => pushRoute(getLogRoute('logicReasoning', room))}
               >
-                <Translation
-                  capitalize
-                  i18nKey="showLog"
-                />
+                {t(($) => $.showLog)}
               </ButtonItem>
             </List.Group>
           </List.Section>

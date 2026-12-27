@@ -5,8 +5,8 @@ import { serialized } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { useMeasurement, useTrend } from '../../hooks/use-sensor.js';
 import { TNumericSensor } from '../../objects.js';
+import { t } from '../../state/translation.js';
 import { DetailItem, TimeItem } from '../items.js';
-import { Translation } from '../translation.js';
 import { History } from './history.js';
 
 type Measurement = Pick<TNumericSensor, 'main' | 'metricStaleness'>;
@@ -33,20 +33,23 @@ export const NumericSensor: FunctionComponent<{
   sensor: TNumericSensor;
 }> = ({ sensor }) => {
   const {
-    $,
+    $: kind,
     main,
     metricStaleness,
     timeSeries: { mean, median },
   } = sensor;
 
-  const { isOutdated, label } = useMeasurement(sensor, $);
+  const { isOutdated, label } = useMeasurement(sensor, kind);
   const { label: trendLabel } = useTrend(sensor);
 
   // both are measured like the sensor itself, so are as old
-  const { label: meanLabel } = useMeasurement({ ...mean, metricStaleness }, $);
+  const { label: meanLabel } = useMeasurement(
+    { ...mean, metricStaleness },
+    kind,
+  );
   const { label: medianLabel } = useMeasurement(
     { ...median, metricStaleness },
-    $,
+    kind,
   );
 
   // a value can be made from those of several sensors, or come with others
@@ -63,7 +66,7 @@ export const NumericSensor: FunctionComponent<{
           <DetailItem i18nKey="value">{label}</DetailItem>
           {typeof value === 'number' ? (
             <DetailItem i18nKey="upToDate">
-              <Translation i18nKey={isOutdated ? 'no' : 'yes'} />
+              {t(($) => $[isOutdated ? 'no' : 'yes'])}
             </DetailItem>
           ) : null}
           <TimeItem
@@ -78,12 +81,7 @@ export const NumericSensor: FunctionComponent<{
       </List.Section>
       <List.Section>
         <List.Header prominence="nested">
-          <List.Title>
-            <Translation
-              capitalize
-              i18nKey="lastHour"
-            />
-          </List.Title>
+          <List.Title>{t(($) => $.lastHour)}</List.Title>
         </List.Header>
         <List.Group>
           <History sensor={sensor} />
@@ -95,18 +93,13 @@ export const NumericSensor: FunctionComponent<{
       {others.length > 0 ? (
         <List.Section>
           <List.Header prominence="nested">
-            <List.Title>
-              <Translation
-                capitalize
-                i18nKey="measurements"
-              />
-            </List.Title>
+            <List.Title>{t(($) => $.measurements)}</List.Title>
           </List.Header>
           <List.Group>
             {others.map(([name, measurement]) => (
               <MeasurementItem
                 key={name}
-                kind={$}
+                kind={kind}
                 measurement={measurement as Measurement}
                 name={name}
               />

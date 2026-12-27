@@ -26,9 +26,8 @@ import { PageObjectContext } from '../../hooks/use-object-name.js';
 import { getCardIcon } from '../../icons.js';
 import { isRoomTracking, TBuzzer, TRGBLight } from '../../objects.js';
 import { getObjectName } from '../../state/title.js';
-import { getLabel } from '../../state/translation.js';
+import { getName, t } from '../../state/translation.js';
 import { Readable } from '../readable.js';
-import { Translation } from '../translation.js';
 import { BrightnessCard, SwitchCard, TriggerCard } from './actuators.js';
 import { ApplianceCard } from './appliance.js';
 import { BuzzerCard, RGBCard } from './device-only.js';
@@ -198,13 +197,13 @@ const ResetButton: FunctionComponent<{ onReset: () => void }> = ({
         />
       }
     >
-      {getLabel('reset')}
+      {t(($) => $.reset)}
     </ActionSheet.Trigger>
     <ActionSheet.Popup>
       <ActionSheet.Header>
-        <ActionSheet.Title>{getLabel('resetCards')}</ActionSheet.Title>
+        <ActionSheet.Title>{t(($) => $.resetCards)}</ActionSheet.Title>
         <ActionSheet.Description>
-          <Translation i18nKey="resetCardsDescription" />
+          {t(($) => $.resetCardsDescription)}
         </ActionSheet.Description>
       </ActionSheet.Header>
       <ActionSheet.Actions>
@@ -212,7 +211,7 @@ const ResetButton: FunctionComponent<{ onReset: () => void }> = ({
           variant="destructive"
           onClick={onReset}
         >
-          {getLabel('reset')}
+          {t(($) => $.reset)}
         </ActionSheet.Action>
       </ActionSheet.Actions>
     </ActionSheet.Popup>
@@ -249,10 +248,7 @@ export const Cards: FunctionComponent = ({ children }) => {
             variant="glass"
             onClick={() => setEditing(true)}
           >
-            <Translation
-              capitalize
-              i18nKey="edit"
-            />
+            {t(($) => $.edit)}
           </Button.Root>
         )}
         {layout ? <ResetButton onReset={() => setLayout(undefined)} /> : null}
@@ -271,7 +267,7 @@ const HiddenCards: FunctionComponent<{
   return (
     <Menu.Root size={useSizeClass()}>
       <Grid.Spawn
-        aria-label={getLabel('showHidden')}
+        aria-label={t(($) => $.showHidden)}
         render={
           <Menu.Trigger className="cards-hidden">
             <Symbol icon={sfEye} />
@@ -302,6 +298,7 @@ const HiddenCards: FunctionComponent<{
 
 /** The cards of some objects, what there is no card for is left out. */
 export const CardSection: FunctionComponent<{
+  /** What they are, a text or a room. */
   i18nKey?: string;
   objects: object[];
 }> = ({ i18nKey, objects }) => {
@@ -332,12 +329,7 @@ export const CardSection: FunctionComponent<{
             render={<h2 />}
             textStyle="headline"
           >
-            <Readable>
-              <Translation
-                capitalize
-                i18nKey={i18nKey}
-              />
-            </Readable>
+            <Readable>{getName(i18nKey)}</Readable>
           </Typography>
         </Grid.Header>
       ) : null}

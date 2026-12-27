@@ -14,11 +14,12 @@ import {
   useDateFromEpoch,
   useRelativeTimeLabel,
 } from '../../hooks/use-time-label.js';
+import { TextKey } from '../../i18n/main.js';
 import { api } from '../../main.js';
 import { getHierarchyRoute } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
+import { getName, t } from '../../state/translation.js';
 import { ButtonItem, DetailItem, FlipItem } from '../items.js';
-import { Translation } from '../translation.js';
 import {
   ConnectionSymbol,
   getConnections,
@@ -83,30 +84,20 @@ const ConnectionItems: FunctionComponent<{
         </List.Leading>
         <List.Content>
           <List.Title>
-            <Translation
-              capitalize
-              i18nKey={link ?? connection.$}
-            />
-            {isForUpdates ? (
-              <>
-                {' '}
-                (<Translation i18nKey="onlyForUpdates" />)
-              </>
-            ) : null}
+            {t(($) => $[link ?? connection.$])}
+            {isForUpdates ? <> ({t(($) => $.onlyForUpdates)})</> : null}
           </List.Title>
           {online ? (
             <List.Subtitle>
-              <Translation i18nKey={isOnline ? 'online' : 'offline'} />
-              {onlineChange ? (
-                <>
-                  {' '}
-                  <Translation i18nKey="since" /> {onlineChange}
-                </>
-              ) : null}
+              {onlineChange
+                ? t(($) => $[isOnline ? 'onlineSince' : 'offlineSince'], {
+                    time: onlineChange,
+                  })
+                : t(($) => $[isOnline ? 'online' : 'offline'])}
             </List.Subtitle>
           ) : (
             <List.Subtitle>
-              <Translation i18nKey="lastSeen" />: {seen ?? '—'}
+              {t(($) => $.lastSeenAt, { time: seen ?? '—' })}
             </List.Subtitle>
           )}
         </List.Content>
@@ -165,12 +156,7 @@ const FunctionsSection: FunctionComponent<{ device: TDevice }> = ({
   return (
     <List.Section>
       <List.Header prominence="nested">
-        <List.Title>
-          <Translation
-            capitalize
-            i18nKey="functions"
-          />
-        </List.Title>
+        <List.Title>{t(($) => $.functions)}</List.Title>
       </List.Header>
       <List.Group>
         {functions.map(([key, object]) => (
@@ -198,12 +184,7 @@ const HelloItem: FunctionComponent<{ hello: Hello; name: keyof Hello }> = ({
   return (
     <DetailItem i18nKey={name}>
       {typeof value === 'number' ? Math.round(value) : value}
-      {field.unit ? (
-        <>
-          {' '}
-          <Translation i18nKey={field.unit} />
-        </>
-      ) : null}
+      {field.unit ? <> {getName(field.unit)}</> : null}
     </DetailItem>
   );
 };
@@ -218,8 +199,7 @@ const SignalItem: FunctionComponent<{ connection: TDevice }> = ({
 
   return (
     <DetailItem i18nKey="wifiRssi">
-      <Translation i18nKey={SIGNAL_QUALITIES[getSignalBars(value)]} /> ({value}{' '}
-      dBm){' '}
+      {t(($) => $[SIGNAL_QUALITIES[getSignalBars(value)]])} ({value} dBm){' '}
       <LinkSymbol
         connection={connection}
         link="wifi"
@@ -228,18 +208,13 @@ const SignalItem: FunctionComponent<{ connection: TDevice }> = ({
   );
 };
 
-const HelloSection: FunctionComponent<{ i18nKey: string }> = ({
+const HelloSection: FunctionComponent<{ i18nKey: TextKey }> = ({
   children,
   i18nKey,
 }) => (
   <List.Section>
     <List.Header prominence="nested">
-      <List.Title>
-        <Translation
-          capitalize
-          i18nKey={i18nKey}
-        />
-      </List.Title>
+      <List.Title>{t(($) => $[i18nKey])}</List.Title>
     </List.Header>
     <List.Group>{children}</List.Group>
   </List.Section>
@@ -373,10 +348,7 @@ const TechnicalSection: FunctionComponent<{
         <List.Item>
           <List.Content>
             <List.Title render={<List.CollapsibleTrigger />}>
-              <Translation
-                capitalize
-                i18nKey="technicalDetails"
-              />
+              {t(($) => $.technicalDetails)}
             </List.Title>
           </List.Content>
           <List.Trailing>
@@ -399,10 +371,7 @@ const TechnicalSection: FunctionComponent<{
               pushRoute(getHierarchyRoute(serialized(device).$path))
             }
           >
-            <Translation
-              capitalize
-              i18nKey="showInHierarchy"
-            />
+            {t(($) => $.showInHierarchy)}
           </ButtonItem>
         </List.CollapsiblePanel>
       </List.CollapsibleRoot>

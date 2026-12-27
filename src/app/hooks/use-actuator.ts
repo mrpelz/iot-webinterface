@@ -5,7 +5,7 @@ import { useCallback, useMemo } from 'preact/hooks';
 import { getId, LevelObject, serialized } from '../api.js';
 import { api } from '../main.js';
 import { TActuator } from '../objects.js';
-import { getLabel, getTranslationFallback } from '../state/translation.js';
+import { t } from '../state/translation.js';
 import {
   useTypedCollector,
   useTypedEmitter,
@@ -57,7 +57,7 @@ export const useActuator = (
 
   const states = ((): [string, string] => {
     if (isStale) {
-      const label = getLabel(isOnline === false ? 'offline' : 'unconfirmed');
+      const label = t(($) => $[isOnline === false ? 'offline' : 'unconfirmed']);
 
       return [label, label];
     }
@@ -65,14 +65,13 @@ export const useActuator = (
     if (isLoading) return ['…', '…'];
     if (value === undefined || value === null) return ['—', '—'];
 
-    const on = getLabel('on');
-    const off = getLabel('off');
+    const on = t(($) => $.on);
+    const off = t(($) => $.off);
 
     if (members.length > 1) {
       const count = members.filter(Boolean).length;
-      const of = getTranslationFallback('of').value;
 
-      return [`${count} ${of} ${members.length}`, off];
+      return [t(($) => $.membersOn, { all: members.length, on: count }), off];
     }
 
     return [running?.label ?? on, off];

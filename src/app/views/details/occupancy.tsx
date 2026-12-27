@@ -13,13 +13,13 @@ import {
   useDateFromEpoch,
   useRelativeTimeLabel,
 } from '../../hooks/use-time-label.js';
+import { TextKey } from '../../i18n/main.js';
 import { TRoomTracking } from '../../objects.js';
-import { getLabel } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 import { DetailItem, TimeItem } from '../items.js';
-import { Translation } from '../translation.js';
 
 /** Who entered or left last, and when. */
-const PassingItem: FunctionComponent<{ i18nKey: string; who?: Person }> = ({
+const PassingItem: FunctionComponent<{ i18nKey: TextKey; who?: Person }> = ({
   i18nKey,
   who,
 }) => {
@@ -54,7 +54,7 @@ export const Occupancy: FunctionComponent<{ tracking: TRoomTracking }> = ({
           <DetailItem i18nKey="state">
             {isOccupied === undefined
               ? undefined
-              : getLabel(isOccupied ? 'occupied' : 'empty')}
+              : t(($) => $[isOccupied ? 'occupied' : 'empty'])}
           </DetailItem>
           <TimeItem
             i18nKey="since"
@@ -70,12 +70,7 @@ export const Occupancy: FunctionComponent<{ tracking: TRoomTracking }> = ({
       {people.length > 0 ? (
         <List.Section>
           <List.Header prominence="nested">
-            <List.Title>
-              <Translation
-                capitalize
-                i18nKey="people"
-              />
-            </List.Title>
+            <List.Title>{t(($) => $.people)}</List.Title>
           </List.Header>
           <List.Group>
             {people.map((person, index) => (

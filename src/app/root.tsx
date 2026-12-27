@@ -17,7 +17,7 @@ import {
 import { FunctionComponent, render as preactRender } from 'preact';
 
 import { theme$ } from './state/theme.js';
-import { i18n$ } from './state/translation.js';
+import { language$, locale$ } from './state/translation.js';
 import { Screensaver } from './views/screensaver.js';
 import { App } from './views/shell/app.js';
 
@@ -26,15 +26,14 @@ export const Root: FunctionComponent = () => {
   useFocusShiftPrevention();
 
   const theme = theme$.value;
-  const { translationLanguage, translationLocale } = i18n$.value;
 
   return (
     <>
       <Styles colorScheme={theme} />
       <Settings.Provider
         colorScheme={theme}
-        languages={[translationLanguage]}
-        locale={translationLocale ?? undefined}
+        languages={[language$.value]}
+        locale={locale$.value}
       >
         <Viewport.Provider minSafeArea={{ top: 8 }}>
           <Viewport.Content>

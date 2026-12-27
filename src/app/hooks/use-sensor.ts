@@ -7,11 +7,7 @@ import {
   trendRanges,
 } from '../i18n/mapping.js';
 import { TBinarySensor, TNumericSensor, TOpenSensor } from '../objects.js';
-import {
-  getLabel,
-  getTranslationFallback,
-  i18n$,
-} from '../state/translation.js';
+import { getName, locale$, t } from '../state/translation.js';
 import { useTypedEmitter } from './use-api.js';
 import { useDateFromEpoch, useElapsedLabel } from './use-time-label.js';
 
@@ -49,14 +45,14 @@ export const useBinarySensor = (
 
     if (open || topic === 'open') {
       return [
-        [getLabel('open'), elapsed ?? []].flat().join(' · '),
-        getLabel('closed'),
+        [t(($) => $.open), elapsed ?? []].flat().join(' · '),
+        t(($) => $.closed),
       ];
     }
 
     return [
-      [getLabel('yes'), distanceValue || []].flat().join(' · '),
-      getLabel('no'),
+      [t(($) => $.yes), distanceValue || []].flat().join(' · '),
+      t(($) => $.no),
     ];
   })();
 
@@ -74,16 +70,12 @@ export const getValueLabel = (
   unit?: string,
   options?: Intl.NumberFormatOptions,
 ): string => {
-  const { translationLanguage, translationLocale } = i18n$.value;
+  const label = new Intl.NumberFormat(locale$.value, {
+    ...(measuredNumberFormats[kind] ?? defaultNumberFormat),
+    ...options,
+  }).format(value);
 
-  const label = new Intl.NumberFormat(
-    translationLocale || translationLanguage,
-    { ...(measuredNumberFormats[kind] ?? defaultNumberFormat), ...options },
-  ).format(value);
-
-  return [label, unit ? getTranslationFallback(unit).value : []]
-    .flat()
-    .join('\u00A0');
+  return [label, unit ? getName(unit) : []].flat().join('\u00A0');
 };
 
 type Measurement = Pick<TNumericSensor, 'main' | 'metricStaleness'>;

@@ -45,6 +45,7 @@
     "@visx/shape": "4.0.0",
     "comlink": "4.4.2",
     "hls.js": "1.7.4",
+    "i18next": "27.2.17",
     "idb-keyval": "6.3.0",
     "preact": "11.3.0",
     "proper-tags": "2.0.2",

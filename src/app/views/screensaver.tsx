@@ -11,20 +11,13 @@ import {
   flipScreensaverActive,
   isScreensaverActive$,
 } from '../state/screensaver.js';
-import { i18n$ } from '../state/translation.js';
+import { locale$ } from '../state/translation.js';
 import { flags$ } from '../util/flags.js';
 
 const nextMinutePlusDelayIncrement = () => nextMinuteIncrement() + 50;
 
 export const Screensaver: FunctionComponent = () => {
-  const {
-    value: { country, translationLocale },
-  } = i18n$;
-
-  const effectiveLocale = useMemo(
-    () => translationLocale || country,
-    [country, translationLocale],
-  );
+  const locale = locale$.value;
 
   const { value: isScreensaverPositionRandomized } =
     flags$.screensaverRandomizePosition;
@@ -36,17 +29,17 @@ export const Screensaver: FunctionComponent = () => {
   );
 
   const [time, date, x = 0, y = 0] = useMemo(() => {
-    if (!effectiveLocale || !nextMinute) return [];
+    if (!nextMinute) return [];
 
     const now = new Date();
 
     return [
-      `${now.toLocaleTimeString(effectiveLocale, {
+      `${now.toLocaleTimeString(locale, {
         hour: '2-digit',
         hour12: false,
         minute: '2-digit',
       })}`,
-      `${now.toLocaleDateString(effectiveLocale, {
+      `${now.toLocaleDateString(locale, {
         day: '2-digit',
         month: '2-digit',
         weekday: 'long',
@@ -55,7 +48,7 @@ export const Screensaver: FunctionComponent = () => {
       isScreensaverPositionRandomized ? Math.random() : 0.5,
       isScreensaverPositionRandomized ? Math.random() : 0.5,
     ] as const;
-  }, [effectiveLocale, isScreensaverPositionRandomized, nextMinute]);
+  }, [locale, isScreensaverPositionRandomized, nextMinute]);
 
   return (
     <div

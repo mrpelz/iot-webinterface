@@ -7,7 +7,7 @@ import { useTypedEmitter } from '../../hooks/use-api.js';
 import { useAppliance } from '../../hooks/use-appliance.js';
 import { warningIcons } from '../../icons.js';
 import { TAppliance } from '../../objects.js';
-import { getLabel } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 import { DetailsButton, openDetails, WarningButton } from './details-button.js';
 import { CardItem } from './item.js';
 import { useCardProps } from './props.js';
@@ -39,7 +39,7 @@ export const ApplianceCard: FunctionComponent<{
       return `${remainingMinutes} min`;
     }
 
-    return getLabel(isFinished ? 'finished' : state);
+    return t(($) => $[isFinished ? 'finished' : state]);
   })();
 
   // there is no room for more than a title above the stages
@@ -64,7 +64,7 @@ export const ApplianceCard: FunctionComponent<{
                 key={name}
                 value={name}
               >
-                {getLabel(name)}
+                {t(($) => $[name])}
               </Card.Stage>
             ))}
           </Card.StageList>

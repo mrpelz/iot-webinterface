@@ -14,8 +14,8 @@ import {
 import { api } from '../../main.js';
 import { getHierarchyRoute } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
+import { getName, t } from '../../state/translation.js';
 import { ButtonItem, Option, SelectItem } from '../items.js';
-import { Translation } from '../translation.js';
 
 const ALL_SOURCES = 'allSources';
 
@@ -76,10 +76,7 @@ const EntryItem: FunctionComponent<{ entry: LogEntry }> = ({ entry }) => {
           {source ? (
             <>
               {' · '}
-              <Translation
-                capitalize
-                i18nKey={source}
-              />
+              {getName(source)}
             </>
           ) : null}
           {level <= LEVEL_WARNING ? (
@@ -128,13 +125,7 @@ const EntriesSection: FunctionComponent<{ section: Section }> = ({
     <List.Section>
       {time ? (
         <List.Header prominence="nested">
-          <List.Title>
-            <Translation
-              capitalize
-              i18nKey="until"
-            />{' '}
-            {time}
-          </List.Title>
+          <List.Title>{t(($) => $.entriesUntil, { time })}</List.Title>
         </List.Header>
       ) : null}
       {entries.length > 0 ? (
@@ -223,10 +214,7 @@ export const Log: FunctionComponent<{ path: string; source?: string }> = ({
               setSeparators((old) => ({ ...old, [latestId]: Date.now() }));
             }}
           >
-            <Translation
-              capitalize
-              i18nKey="insertSeparator"
-            />
+            {t(($) => $.insertSeparator)}
           </ButtonItem>
         </List.Group>
       </List.Section>
@@ -240,10 +228,7 @@ export const Log: FunctionComponent<{ path: string; source?: string }> = ({
         <List.Section>
           <List.Group>
             <ButtonItem onClick={() => setLimit((old) => old + PAGE_SIZE)}>
-              <Translation
-                capitalize
-                i18nKey="moreEntries"
-              />
+              {t(($) => $.moreEntries)}
             </ButtonItem>
           </List.Group>
         </List.Section>

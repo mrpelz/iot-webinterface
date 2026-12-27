@@ -12,11 +12,7 @@ import {
   shortenedPath,
 } from './navigation.js';
 import { activeStack$ } from './stacks.js';
-import {
-  getCapitalization,
-  getLabel,
-  getTranslationFallback,
-} from './translation.js';
+import { getName, t } from './translation.js';
 
 const appName = (
   document.querySelector(
@@ -53,11 +49,9 @@ const getFullName = (object: object): string => {
       .join('.');
   }
 
-  const name = (shortenedPath(path).value ?? [])
-    .map((segment) => getTranslationFallback(String(segment)).value)
+  return (shortenedPath(path).value ?? [])
+    .map((segment) => getName(String(segment)))
     .join(' ');
-
-  return getCapitalization(name).value ?? name;
 };
 
 /**
@@ -83,14 +77,14 @@ export const title$ = computed(() => {
   if (!route) return undefined;
 
   if (isPage(route)) {
-    return getCapitalization(getTranslationFallback(route)).value;
+    return getName(route);
   }
 
   const log = getLog(route);
-  if (log) return getLabel(log.page);
+  if (log) return t(($) => $[log.page]);
 
   if (getHierarchyPath(route)) {
-    return getCapitalization(getTranslationFallback('hierarchy')).value;
+    return t(($) => $.hierarchy);
   }
 
   const object = root$.value && api.findObject(route);

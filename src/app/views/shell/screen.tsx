@@ -29,7 +29,7 @@ import {
   setSidebarOpen,
 } from '../../state/menu.js';
 import { openStack, previousRoot$ } from '../../state/stacks.js';
-import { getTranslationFallback } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 import { Readable } from '../readable.js';
 
 const MAP_PAGE = 'map';
@@ -38,7 +38,7 @@ const BackButton: FunctionComponent = () => (
   <Navigation.Back
     render={
       <Toolbar.Button
-        aria-label={getTranslationFallback('back').value}
+        aria-label={t(($) => $.back)}
         shape="circle"
       />
     }
@@ -56,7 +56,7 @@ const MenuButton: FunctionComponent = () => {
 
   return (
     <Toolbar.Button
-      aria-label={getTranslationFallback('menu').value}
+      aria-label={t(($) => $.menu)}
       shape="circle"
       onClick={() => (isCompact ? setMenuVisible(true) : setSidebarOpen(true))}
     >
@@ -74,7 +74,7 @@ const MapButton: FunctionComponent = () => {
 
   return (
     <Toolbar.Button
-      aria-label={getTranslationFallback(isMap ? 'back' : MAP_PAGE).value}
+      aria-label={t(($) => $[isMap ? 'back' : MAP_PAGE])}
       shape="circle"
       onClick={() =>
         openStack(isMap ? (previousRoot$.value ?? MAP_PAGE) : MAP_PAGE)
@@ -90,7 +90,7 @@ const MapButton: FunctionComponent = () => {
 const DoneButton: FunctionComponent<{ onDone: () => void }> = ({ onDone }) => (
   <Toolbar.Button
     prominent
-    aria-label={getTranslationFallback('done').value}
+    aria-label={t(($) => $.done)}
     shape="circle"
     onClick={onDone}
   >
@@ -129,7 +129,7 @@ export const Screen: FunctionComponent<{
           </Toolbar.Title>
           <Toolbar.Trailing>
             <ActivityIndicator
-              aria-label={getTranslationFallback('offline').value}
+              aria-label={t(($) => $.offline)}
               color="var(--color-ui-label)"
               display={isOnline ? 'finish-and-hide' : 'animate'}
               size="small"

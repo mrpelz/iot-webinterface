@@ -16,9 +16,8 @@ import {
 } from '../../hooks/use-time-label.js';
 import { api } from '../../main.js';
 import { TOffTimer } from '../../objects.js';
-import { getTranslationFallback } from '../../state/translation.js';
+import { getDescription, t } from '../../state/translation.js';
 import { FlipItem, TriggerItem } from '../items.js';
-import { Translation } from '../translation.js';
 
 const range = (length: number) => Array.from({ length }, (_, index) => index);
 
@@ -49,7 +48,7 @@ const RemainingItem: FunctionComponent<{
             {remainingLabel}
           </Typography>
           <Progress.Root
-            aria-label={getTranslationFallback('remainingTime').value}
+            aria-label={t(($) => $.remainingTime)}
             max={end - start}
             value={nextSecond(remaining)}
           >
@@ -61,11 +60,7 @@ const RemainingItem: FunctionComponent<{
             color="secondary"
             textStyle="subheadline"
           >
-            <Translation
-              capitalize
-              i18nKey="endsAt"
-            />{' '}
-            {endLabel}
+            {t(($) => $.endsAt)} {endLabel}
           </Typography>
         </Stack>
       </List.Span>
@@ -98,7 +93,7 @@ const DurationRoll: FunctionComponent<{
       <Roll.Column
         editable
         align="end"
-        aria-label={getTranslationFallback('hours').value}
+        aria-label={t(($) => $.hours)}
         value={hours}
         onValueChange={(value) => setDuration(Number(value), minutes)}
       >
@@ -116,7 +111,7 @@ const DurationRoll: FunctionComponent<{
       <Roll.Column
         editable
         align="end"
-        aria-label={getTranslationFallback('minutes').value}
+        aria-label={t(($) => $.minutes)}
         value={minutes}
         onValueChange={(value) => setDuration(hours, Number(value))}
       >
@@ -136,13 +131,9 @@ const DurationRoll: FunctionComponent<{
 };
 
 // the timers of an automation do something else than those of a light
-const getDescriptionKey = (timer: object) => {
-  const name = api.findPath(getId(timer))?.at(-1) ?? '';
-
-  return ['timerAutomation', 'timerOutput'].includes(name)
-    ? `${name}Description`
-    : 'offTimerDescription';
-};
+const getTimerDescription = (timer: object) =>
+  getDescription(api.findPath(getId(timer))?.at(-1) ?? '') ??
+  t(($) => $.offTimerDescription);
 
 export const OffTimer: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -179,17 +170,11 @@ export const OffTimer: FunctionComponent<{
               />
             ) : null}
             <TriggerItem trigger={serialized(active.reset.main)}>
-              <Translation
-                capitalize
-                i18nKey={isActive ? 'restartTimer' : 'startTimer'}
-              />
+              {t(($) => $[isActive ? 'restartTimer' : 'startTimer'])}
             </TriggerItem>
             {isActive ? (
               <TriggerItem trigger={serialized(active.cancel.main)}>
-                <Translation
-                  capitalize
-                  i18nKey="stopTimer"
-                />
+                {t(($) => $.stopTimer)}
               </TriggerItem>
             ) : null}
           </List.Group>
@@ -213,15 +198,12 @@ export const OffTimer: FunctionComponent<{
             <List.Item>
               <List.Content>
                 <List.Title render={<List.CollapsibleTrigger />}>
-                  <Translation
-                    capitalize
-                    i18nKey="duration"
-                  />
+                  {t(($) => $.duration)}
                 </List.Title>
               </List.Content>
               <List.Trailing>
                 <List.Detail>
-                  {duration ? durationLabel : <Translation i18nKey="none" />}
+                  {duration ? durationLabel : t(($) => $.none)}
                 </List.Detail>
                 <List.Disclosure />
               </List.Trailing>
@@ -242,16 +224,11 @@ export const OffTimer: FunctionComponent<{
               detail={defaultLabel}
               trigger={serialized(time.reset.main)}
             >
-              <Translation
-                capitalize
-                i18nKey="resetToDefault"
-              />
+              {t(($) => $.resetToDefault)}
             </TriggerItem>
           ) : null}
         </List.Group>
-        <List.Footer>
-          <Translation i18nKey={getDescriptionKey(actuator)} />
-        </List.Footer>
+        <List.Footer>{getTimerDescription(actuator)}</List.Footer>
       </List.Section>
     </List.Root>
   );

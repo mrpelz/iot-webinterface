@@ -21,6 +21,7 @@
         "@visx/shape": "4.0.0",
         "comlink": "4.4.2",
         "hls.js": "1.7.4",
+        "i18next": "27.2.17",
         "idb-keyval": "6.3.0",
         "preact": "11.3.0",
         "proper-tags": "2.0.2",
@@ -11503,6 +11504,26 @@
       "license": "MIT",
       "engines": {
         "node": ">=10.18"
+      }
+    },
+    "node_modules/i18next": {
+      "version": "27.2.17",
+      "resolved": "https://registry.npmjs.org/i18next/-/i18next-27.2.17.tgz",
+      "integrity": "sha512-VZAEDI25uGsPVmOAeYk8a29XSGmTrJEP83ajqUNXWO301xSAV7/tWMcobE3nkPnI74dZtyo+f7qBLxHCQJYF1w==",
+      "license": "MIT",
+      "engines": {
+        "node": ">=22"
+      },
+      "funding": {
+        "url": "https://www.locize.com/i18next"
+      },
+      "peerDependencies": {
+        "typescript": "^5 || ^6 || ^7"
+      },
+      "peerDependenciesMeta": {
+        "typescript": {
+          "optional": true
+        }
       }
     },
     "node_modules/iconv-lite": {

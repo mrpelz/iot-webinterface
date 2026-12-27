@@ -13,7 +13,7 @@ import {
   TBrightnessActuator,
   TTrigger,
 } from '../../objects.js';
-import { i18n$ } from '../../state/translation.js';
+import { locale$ } from '../../state/translation.js';
 import { TimeLabel } from '../time-label.js';
 import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
@@ -57,7 +57,6 @@ export const BrightnessCard: FunctionComponent<{
   // @ts-ignore
   actuator: TBrightnessActuator;
 }> = ({ actuator }) => {
-  const { translationLanguage, translationLocale } = i18n$.value;
   const { flip, isOn, states } = useActuator(actuator);
 
   const { value } = useTypedEmitter(serialized(actuator.brightness));
@@ -79,7 +78,7 @@ export const BrightnessCard: FunctionComponent<{
         brightness
         checked={isOn}
         format={PERCENT}
-        locale={translationLocale ?? translationLanguage}
+        locale={locale$.value}
         max={1}
         states={states}
         tint={getTint(actuator)}

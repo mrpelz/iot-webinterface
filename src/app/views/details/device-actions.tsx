@@ -12,9 +12,8 @@ import { FunctionComponent } from 'preact';
 import { serialized } from '../../api.js';
 import { useMatch, useTypedCollector } from '../../hooks/use-api.js';
 import { getObjectName } from '../../state/title.js';
-import { getLabel } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 import { ButtonItem } from '../items.js';
-import { Translation } from '../translation.js';
 import { TDevice } from './connection.js';
 
 const identifyMatch = { $: 'identifyDevice' as const };
@@ -47,7 +46,7 @@ const RestartSheet: FunctionComponent<{
       <ActionSheet.Header>
         <ActionSheet.Title>{getObjectName(device)}</ActionSheet.Title>
         <ActionSheet.Description>
-          <Translation i18nKey="restartDeviceDescription" />
+          {t(($) => $.restartDeviceDescription)}
         </ActionSheet.Description>
       </ActionSheet.Header>
       <ActionSheet.Actions>
@@ -55,7 +54,7 @@ const RestartSheet: FunctionComponent<{
           variant="destructive"
           onClick={onRestart}
         >
-          {getLabel('restart')}
+          {t(($) => $.restart)}
         </ActionSheet.Action>
       </ActionSheet.Actions>
     </ActionSheet.Popup>
@@ -76,7 +75,7 @@ export const DeviceActionSection: FunctionComponent<{ device: TDevice }> = ({
       <List.Group>
         {identify ? (
           <ButtonItem onClick={identify}>
-            {getLabel('identifyDevice')}
+            {t(($) => $.identifyDevice)}
           </ButtonItem>
         ) : null}
         {restart ? (
@@ -86,7 +85,7 @@ export const DeviceActionSection: FunctionComponent<{ device: TDevice }> = ({
                 handle={handle}
                 render={<List.Button destructive />}
               >
-                {getLabel('restartDevice')}
+                {t(($) => $.restartDevice)}
               </ActionSheet.Trigger>
               <RestartSheet
                 device={device}
@@ -115,7 +114,7 @@ export const DeviceSwipeActions: FunctionComponent<{ device: TDevice }> = ({
       <List.SwipeActions>
         {identify ? (
           <List.SwipeAction
-            label={getLabel('identifyDevice')}
+            label={t(($) => $.identifyDevice)}
             tint="var(--color-ui-system-blue)"
             onClick={identify}
           >
@@ -127,7 +126,7 @@ export const DeviceSwipeActions: FunctionComponent<{ device: TDevice }> = ({
             handle={handle}
             render={
               <List.SwipeAction
-                label={getLabel('restartDevice')}
+                label={t(($) => $.restartDevice)}
                 tint="var(--color-ui-system-red)"
               />
             }

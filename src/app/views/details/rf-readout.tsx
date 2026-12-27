@@ -4,8 +4,8 @@ import { FunctionComponent } from 'preact';
 import { serialized } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { TRFReadout } from '../../objects.js';
+import { t } from '../../state/translation.js';
 import { DetailItem, TimeItem } from '../items.js';
-import { Translation } from '../translation.js';
 
 type Readout = Partial<Record<'espNow' | 'rf433', Record<string, unknown>>>;
 
@@ -39,9 +39,7 @@ export const RFReadout: FunctionComponent<{
         return (
           <List.Section key={key}>
             <List.Header prominence="nested">
-              <List.Title>
-                <Translation i18nKey={title} />
-              </List.Title>
+              <List.Title>{t(($) => $[title])}</List.Title>
             </List.Header>
             <List.Group>
               {Object.entries(received).map(([name, part]) => (

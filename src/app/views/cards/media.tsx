@@ -6,7 +6,7 @@ import { serialized } from '../../api.js';
 import { useActuator } from '../../hooks/use-actuator.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { TMediaDevice } from '../../objects.js';
-import { getLabel } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
 import { useCardProps } from './props.js';
@@ -42,13 +42,13 @@ export const MediaCard: FunctionComponent<{
 
   const states = ((): [string, string] => {
     if (isConnected === false) {
-      return [getLabel('offline'), getLabel('offline')];
+      return [t(($) => $.offline), t(($) => $.offline)];
     }
 
     const transition = getTransition(stateValue);
-    if (transition) return [getLabel(transition), getLabel(transition)];
+    if (transition) return [t(($) => $[transition]), t(($) => $[transition])];
 
-    return [isMasked ? getLabel('masked') : onLabel, offLabel];
+    return [isMasked ? t(($) => $.masked) : onLabel, offLabel];
   })();
 
   return (

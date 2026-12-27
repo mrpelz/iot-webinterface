@@ -5,10 +5,11 @@ import { FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
 import { RouteContext } from '../../hooks/use-route.js';
+import { isTextKey } from '../../i18n/main.js';
 import { api } from '../../main.js';
 import { getHierarchyPath, getLog, isPage } from '../../state/navigation.js';
 import { activeRoot$, popRoute, stacks$ } from '../../state/stacks.js';
-import { getTranslation } from '../../state/translation.js';
+import { getName, t } from '../../state/translation.js';
 import { getBackground, isLoaded } from '../../util/background.js';
 import { getPath } from '../../util/path.js';
 import { Details } from '../details/main.js';
@@ -22,7 +23,6 @@ import { Test } from '../pages/navigation-test.js';
 import { Quote } from '../pages/quote.js';
 import { Global, Room } from '../pages/room.js';
 import { Settings } from '../pages/settings.js';
-import { Translation } from '../translation.js';
 import { Screen } from './screen.js';
 
 const LOG_PATHS = {
@@ -65,14 +65,7 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
 
   if (log) {
     return (
-      <Screen
-        title={
-          <Translation
-            capitalize
-            i18nKey={log.page}
-          />
-        }
-      >
+      <Screen title={t(($) => $[log.page])}>
         <Log
           path={LOG_PATHS[log.page]}
           source={log.source}
@@ -83,14 +76,7 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
 
   if (hierarchyPath) {
     return (
-      <Screen
-        title={
-          <Translation
-            capitalize
-            i18nKey="hierarchy"
-          />
-        }
-      >
+      <Screen title={t(($) => $.hierarchy)}>
         <Hierarchy path={hierarchyPath} />
       </Screen>
     );
@@ -107,7 +93,7 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
   const isKnownPage = isPage(route);
 
   // rooms are only known once the hierarchy is loaded, but have a name before
-  if (!isKnownPage && !getTranslation(route).value) {
+  if (!isKnownPage && !isTextKey(route)) {
     return <Screen title={null} />;
   }
 
@@ -115,12 +101,7 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
     <Screen
       isOnPicture={isKnownPage && isLoaded(getBackground(route))}
       overscroll={route === 'global' ? <Quote /> : undefined}
-      title={
-        <Translation
-          capitalize
-          i18nKey={route}
-        />
-      }
+      title={getName(route)}
     >
       <Page page={route} />
     </Screen>

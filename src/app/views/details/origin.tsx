@@ -9,9 +9,9 @@ import { api } from '../../main.js';
 import { TButton } from '../../objects.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
+import { t } from '../../state/translation.js';
 import { Key, ObjectName } from '../key.js';
 import { TimeLabel } from '../time-label.js';
-import { Translation } from '../translation.js';
 import { TDevice } from './connection.js';
 
 /** The device which drives an output, and by which of its channels. */
@@ -40,10 +40,7 @@ export const DeviceItem: FunctionComponent<{ object: object }> = ({
             />
           }
         >
-          <Translation
-            capitalize
-            i18nKey="device"
-          />
+          {t(($) => $.device)}
         </List.Title>
       </List.Content>
       <List.Trailing>
@@ -102,12 +99,7 @@ export const ButtonsSection: FunctionComponent<{ actuator: object }> = ({
   return (
     <List.Section>
       <List.Header prominence="nested">
-        <List.Title>
-          <Translation
-            capitalize
-            i18nKey="switchedBy"
-          />
-        </List.Title>
+        <List.Title>{t(($) => $.switchedBy)}</List.Title>
       </List.Header>
       <List.Group>
         {buttons.map((button) => (

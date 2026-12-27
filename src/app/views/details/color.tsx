@@ -6,7 +6,7 @@ import { serialized } from '../../api.js';
 import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { useDraft } from '../../hooks/use-draft.js';
 import { TRGBLight } from '../../objects.js';
-import { getLabel } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 import { Layer } from '../layer.js';
 
 type Color = Record<'b' | 'g' | 'r', number>;
@@ -36,11 +36,11 @@ export const ColorItem: FunctionComponent<{ light: TRGBLight }> = ({
   return (
     <List.Item>
       <List.Content>
-        <List.Title id={id}>{getLabel('color')}</List.Title>
+        <List.Title id={id}>{t(($) => $.color)}</List.Title>
       </List.Content>
       <List.Trailing>
         <Layer
-          title={getLabel('color')}
+          title={t(($) => $.color)}
           trigger={
             <ColorPicker.Well
               aria-labelledby={id}
@@ -63,13 +63,13 @@ export const ColorItem: FunctionComponent<{ light: TRGBLight }> = ({
             <ColorPicker.Panel>
               <ColorPicker.Modes>
                 <ColorPicker.Mode value="grid">
-                  {getLabel('grid')}
+                  {t(($) => $.grid)}
                 </ColorPicker.Mode>
                 <ColorPicker.Mode value="spectrum">
-                  {getLabel('spectrum')}
+                  {t(($) => $.spectrum)}
                 </ColorPicker.Mode>
                 <ColorPicker.Mode value="sliders">
-                  {getLabel('sliders')}
+                  {t(($) => $.sliders)}
                 </ColorPicker.Mode>
               </ColorPicker.Modes>
               <ColorPicker.View value="grid">
@@ -80,9 +80,9 @@ export const ColorItem: FunctionComponent<{ light: TRGBLight }> = ({
               </ColorPicker.View>
               <ColorPicker.View value="sliders">
                 <ColorPicker.Sliders
-                  blueLabel={getLabel('blue')}
-                  greenLabel={getLabel('green')}
-                  redLabel={getLabel('red')}
+                  blueLabel={t(($) => $.blue)}
+                  greenLabel={t(($) => $.green)}
+                  redLabel={t(($) => $.red)}
                 />
               </ColorPicker.View>
             </ColorPicker.Panel>

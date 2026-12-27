@@ -2,7 +2,7 @@ import { List, Menu } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import type { Flags } from '../../../common/types.js';
-import { I18nKey, I18nLanguage, i18nLanguages } from '../../i18n/main.js';
+import { Language, languages, TextKey } from '../../i18n/main.js';
 import { api } from '../../main.js';
 import {
   building$,
@@ -34,7 +34,7 @@ type BooleanFlag = {
 
 const FlagItem: FunctionComponent<{
   flag: BooleanFlag;
-  i18nKey: I18nKey;
+  i18nKey: TextKey;
 }> = ({ flag, i18nKey }) => (
   <SwitchItem
     i18nKey={i18nKey}
@@ -133,12 +133,11 @@ const AppearanceSection: FunctionComponent = () => (
         i18nKey="language"
         value={flags$.language.value ?? AUTO}
         onChange={(value) => {
-          flags$.language.value =
-            value === AUTO ? null : (value as I18nLanguage);
+          flags$.language.value = value === AUTO ? null : (value as Language);
         }}
       >
         <Option value={AUTO} />
-        {i18nLanguages.map((language) => (
+        {languages.map((language) => (
           <Option
             key={language}
             value={language}

@@ -5,7 +5,7 @@ import { useContext } from 'preact/hooks';
 import { getId } from '../../api.js';
 import { CardLayoutContext } from '../../hooks/use-card-layout.js';
 import { useObjectName } from '../../hooks/use-object-name.js';
-import { getLabel } from '../../state/translation.js';
+import { t } from '../../state/translation.js';
 import { CardMenu } from './menu.js';
 import { getFittingSize } from './size.js';
 
@@ -57,10 +57,10 @@ export const CardItem: FunctionComponent<{
         children
       )}
       <Grid.RemoveButton
-        aria-label={getLabel('hide')}
+        aria-label={t(($) => $.hide)}
         onClick={() => layout?.hide(id)}
       />
-      <Grid.ResizeHandle aria-label={getLabel('resize')} />
+      <Grid.ResizeHandle aria-label={t(($) => $.resize)} />
     </Grid.Item>
   );
 };

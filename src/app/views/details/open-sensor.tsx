@@ -4,8 +4,8 @@ import { FunctionComponent } from 'preact';
 import { serialized } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { TOpenSensor } from '../../objects.js';
+import { t } from '../../state/translation.js';
 import { DetailItem, TimeItem } from '../items.js';
-import { Translation } from '../translation.js';
 
 export const OpenSensor: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -29,7 +29,7 @@ export const OpenSensor: FunctionComponent<{
       <List.Section>
         <List.Group>
           <DetailItem i18nKey="state">
-            <Translation i18nKey={isOpen === undefined ? 'unknown' : state} />
+            {t(($) => $[isOpen === undefined ? 'unknown' : state])}
           </DetailItem>
           <TimeItem
             i18nKey="lastChange"
@@ -40,7 +40,7 @@ export const OpenSensor: FunctionComponent<{
       <List.Section>
         <List.Group>
           <DetailItem i18nKey="tamperSwitch">
-            {isTampered ? <Translation i18nKey="triggered" /> : null}
+            {isTampered ? t(($) => $.triggered) : null}
           </DetailItem>
           <TimeItem
             i18nKey="lastChange"
@@ -51,7 +51,7 @@ export const OpenSensor: FunctionComponent<{
       <List.Section>
         <List.Group>
           <DetailItem i18nKey="restored">
-            <Translation i18nKey={isReceived ? 'no' : 'yes'} />
+            {t(($) => $[isReceived ? 'no' : 'yes'])}
           </DetailItem>
         </List.Group>
       </List.Section>

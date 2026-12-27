@@ -15,9 +15,9 @@ import {
   TBuzzer,
   TRGBLight,
 } from '../../objects.js';
+import { t } from '../../state/translation.js';
 import { Cards, CardSection } from '../cards/main.js';
 import { ButtonItem, StepperItem, TimeItem } from '../items.js';
-import { Translation } from '../translation.js';
 import { ColorItem } from './color.js';
 import { Members } from './members.js';
 import { ButtonsSection, DeviceItem } from './origin.js';
@@ -46,10 +46,7 @@ const RampTimeItem: FunctionComponent<{
       {typeof value === 'number' ? (
         // the backend takes `null`, though its type doesn't tell
         <ButtonItem onClick={() => setValue(null as unknown as number)}>
-          <Translation
-            capitalize
-            i18nKey="resetToDefault"
-          />
+          {t(($) => $.resetToDefault)}
         </ButtonItem>
       ) : null}
     </>

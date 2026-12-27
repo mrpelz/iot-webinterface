@@ -44,8 +44,7 @@ import {
 } from '../../state/navigation.js';
 import { activeRoot$, openStack, resetStack } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
-import { getLabel, getTranslationFallback } from '../../state/translation.js';
-import { Translation } from '../translation.js';
+import { getName, t } from '../../state/translation.js';
 
 const SETTINGS_PAGE = 'settings';
 
@@ -111,7 +110,7 @@ const ApplianceState: FunctionComponent<{ appliance: TAppliance }> = ({
       icon={getCardIcon(appliance).icon}
       aria-label={[
         getObjectName(appliance),
-        getLabel(isRunning ? 'running' : 'finished'),
+        t(($) => $[isRunning ? 'running' : 'finished']),
       ].join(', ')}
       style={{
         color: `var(--color-ui-system-${isRunning ? 'blue' : 'green'})`,
@@ -181,10 +180,7 @@ const PageItem: FunctionComponent<{
             />
           }
         >
-          <Translation
-            capitalize
-            i18nKey={page}
-          />
+          {getName(page)}
         </List.Title>
       </List.Content>
       {state ? <List.Trailing>{state}</List.Trailing> : null}
@@ -209,12 +205,7 @@ const Floor: FunctionComponent<{
   return (
     <List.Section>
       <List.Header prominence="nested">
-        <List.Title>
-          <Translation
-            capitalize
-            i18nKey={floor.$}
-          />
-        </List.Title>
+        <List.Title>{getName(floor.$)}</List.Title>
       </List.Header>
       <List.Group>
         {rooms.map((room) => (
@@ -244,13 +235,13 @@ export const Sidebar: FunctionComponent = () => {
   const isCompact = useSizeClass() === 'compact';
 
   return (
-    <SidebarComponent.Root aria-label={getTranslationFallback('menu').value}>
+    <SidebarComponent.Root aria-label={t(($) => $.menu)}>
       <Header.Root>
         {isCompact ? null : (
           <Viewport.BlockStart>
             <SidebarComponent.Toolbar>
               <Button.Root
-                aria-label={getTranslationFallback('menu').value}
+                aria-label={t(($) => $.menu)}
                 tint="var(--uikit-glass-content)"
                 onClick={() => setSidebarOpen(false)}
               >
@@ -301,7 +292,7 @@ export const Sidebar: FunctionComponent = () => {
       <Viewport.BlockEnd>
         <SidebarComponent.Toolbar>
           <Button.Root
-            aria-label={getTranslationFallback(SETTINGS_PAGE).value}
+            aria-label={t(($) => $[SETTINGS_PAGE])}
             shape="circle"
             tint={
               activeRoot$.value === SETTINGS_PAGE

@@ -1,6 +1,6 @@
 import { serialized } from '../api.js';
 import { TRoomTracking } from '../objects.js';
-import { getLabel, getTranslationFallback } from '../state/translation.js';
+import { t } from '../state/translation.js';
 import { useTypedEmitter } from './use-api.js';
 
 /** Someone the tracker sees, or saw entering or leaving. */
@@ -12,7 +12,7 @@ export type Person = {
 };
 
 export const getPersonName = ({ kind, name }: Person): string =>
-  name ?? getLabel(kind === 'unknown' ? 'unknownPerson' : kind);
+  name ?? t(($) => $[kind === 'unknown' ? 'unknownPerson' : kind]);
 
 /** Who there is, e.g. “Lennart +1” if there is someone else, or how many. */
 const getPeopleLabel = (people: Person[]): string | undefined => {
@@ -22,9 +22,7 @@ const getPeopleLabel = (people: Person[]): string | undefined => {
   const others = people.length - names.length;
 
   if (names.length === 0) {
-    const unit = others === 1 ? 'person' : 'people';
-
-    return `${others} ${getTranslationFallback(unit).value}`;
+    return t(($) => $.peopleCount, { count: others });
   }
 
   return [names.join(', '), others > 0 ? `+${others}` : []].flat().join(' ');
@@ -47,7 +45,7 @@ export const useOccupancy = (
     // it can't always be told
     if (occupied === undefined || occupied === null) return ['—', '—'];
 
-    return [getPeopleLabel(people) ?? getLabel('occupied'), getLabel('empty')];
+    return [getPeopleLabel(people) ?? t(($) => $.occupied), t(($) => $.empty)];
   })();
 
   return { isOccupied: occupied ?? undefined, people, states };

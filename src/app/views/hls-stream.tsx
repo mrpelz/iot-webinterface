@@ -17,9 +17,9 @@ import { useIsShown } from '../hooks/use-route.js';
 import { msToNextSecond, useTimeIncrement } from '../hooks/use-time-label.js';
 import { isFocused$ } from '../state/focus.js';
 import { isScreensaverActive$ } from '../state/screensaver.js';
+import { t } from '../state/translation.js';
 import { fetchFallback } from '../util/fetch.js';
 import { Readable } from './readable.js';
-import { Translation } from './translation.js';
 
 // const next10thSecondIncrement = (): number => msToNextSecond(10);
 const next2ndSecondIncrement = (): number => msToNextSecond(2);
@@ -178,11 +178,7 @@ export const HLSStream: FunctionComponent<{
         textStyle="headline"
       >
         <Readable>
-          <Translation
-            capitalize
-            i18nKey="surveillance"
-          />{' '}
-          <Translation i18nKey="is" />{' '}
+          {t(($) => $.surveillanceIs)}{' '}
           <Symbol icon={effectiveSrc ? sfPlayFill : sfPauseFill} />
         </Readable>
       </Typography>

@@ -32,20 +32,13 @@ import {
   useDateFromEpoch,
   useRelativeTimeLabel,
 } from '../hooks/use-time-label.js';
-import { getLabel, getTranslation } from '../state/translation.js';
+import { TextKey } from '../i18n/main.js';
+import { getDescription, getName, t } from '../state/translation.js';
 import { Key } from './key.js';
-import { Translation } from './translation.js';
-
-const Label: FunctionComponent<{ i18nKey?: string }> = ({ i18nKey }) => (
-  <Translation
-    capitalize
-    i18nKey={i18nKey}
-  />
-);
 
 /** What a setting is good for, if there is a text for it. */
-const Description: FunctionComponent<{ i18nKey: string }> = ({ i18nKey }) => {
-  const description = getTranslation(`${i18nKey}Description`).value;
+const Description: FunctionComponent<{ i18nKey: TextKey }> = ({ i18nKey }) => {
+  const description = getDescription(i18nKey);
 
   return description ? (
     <List.Subtitle className="item-description">{description}</List.Subtitle>
@@ -55,7 +48,7 @@ const Description: FunctionComponent<{ i18nKey: string }> = ({ i18nKey }) => {
 // a value with its label
 export const DetailItem: FunctionComponent<
   { subtitle?: ComponentChildren } & (
-    { i18nKey: string } | { technicalKey: string }
+    { i18nKey: TextKey } | { technicalKey: string }
   )
 > = ({ children, subtitle, ...label }) => (
   <List.Item>
@@ -64,7 +57,7 @@ export const DetailItem: FunctionComponent<
         {'technicalKey' in label ? (
           <Key>{label.technicalKey}</Key>
         ) : (
-          <Label i18nKey={label.i18nKey} />
+          t(($) => $[label.i18nKey])
         )}
       </List.Title>
       {subtitle ? <List.Subtitle>{subtitle}</List.Subtitle> : null}
@@ -78,7 +71,7 @@ export const DetailItem: FunctionComponent<
 
 // a point in time: absolute and, below its label, relative to now
 export const TimeItem: FunctionComponent<{
-  i18nKey: string;
+  i18nKey: TextKey;
   time?: {
     state: InteractionReference<string, InteractionType.EMIT>;
     valueType: ValueType.NUMBER;
@@ -104,7 +97,7 @@ type Trigger = {
 };
 
 export const SwitchItem: FunctionComponent<{
-  i18nKey: string;
+  i18nKey: TextKey;
   isOn?: boolean;
   onChange: (isOn: boolean) => void;
 }> = ({ i18nKey, isOn, onChange }) => {
@@ -113,9 +106,7 @@ export const SwitchItem: FunctionComponent<{
   return (
     <List.Item onClick={forwardClick('[role=switch]')}>
       <List.Content>
-        <List.Title id={id}>
-          <Label i18nKey={i18nKey} />
-        </List.Title>
+        <List.Title id={id}>{t(($) => $[i18nKey])}</List.Title>
         <Description i18nKey={i18nKey} />
       </List.Content>
       <List.Trailing>
@@ -135,7 +126,7 @@ export const SwitchItem: FunctionComponent<{
 // a switch for a state which the backend can only flip
 export const FlipItem: FunctionComponent<{
   flip: Trigger;
-  i18nKey: string;
+  i18nKey: TextKey;
   isOn?: boolean;
   onFlip?: (isOn: boolean) => void;
 }> = ({ flip, i18nKey, isOn, onFlip }) => {
@@ -159,16 +150,14 @@ export const Option: FunctionComponent<{ value: string }> = ({ value }) => (
     value={value}
   >
     <Menu.RadioItemIndicator />
-    <Menu.Label>
-      <Label i18nKey={value} />
-    </Menu.Label>
+    <Menu.Label>{getName(value)}</Menu.Label>
   </Menu.RadioItem>
 );
 
 // one of several values, `children` are the `Option`s
 export const SelectItem: FunctionComponent<{
   disabled?: boolean;
-  i18nKey: string;
+  i18nKey: TextKey;
   onChange: (value: string) => void;
   value?: string;
 }> = ({ children, disabled = false, i18nKey, onChange, value }) => {
@@ -178,9 +167,7 @@ export const SelectItem: FunctionComponent<{
   return (
     <List.Item onClick={forwardClick('[aria-haspopup=menu]')}>
       <List.Content>
-        <List.Title id={id}>
-          <Label i18nKey={i18nKey} />
-        </List.Title>
+        <List.Title id={id}>{t(($) => $[i18nKey])}</List.Title>
         <Description i18nKey={i18nKey} />
       </List.Content>
       <List.Trailing>
@@ -190,7 +177,7 @@ export const SelectItem: FunctionComponent<{
             disabled={disabled}
             render={<Button.Root variant="borderless" />}
           >
-            <Label i18nKey={value} />
+            {value ? getName(value) : null}
             <Button.Icon>
               <Symbol icon={sfChevronUpChevronDown} />
             </Button.Icon>
@@ -217,7 +204,7 @@ export const SelectItem: FunctionComponent<{
 // each character
 export const TextItem: FunctionComponent<
   Pick<InputHTMLAttributes, 'inputMode' | 'placeholder' | 'type'> & {
-    i18nKey: string;
+    i18nKey: TextKey;
     onChange: (value: string) => void;
     unit?: string;
     value: number | string | null;
@@ -225,9 +212,7 @@ export const TextItem: FunctionComponent<
 > = ({ i18nKey, onChange, unit, value, ...inputProps }) => (
   <TextField.Root render={<List.Item />}>
     <List.Content>
-      <TextField.Label>
-        <Label i18nKey={i18nKey} />
-      </TextField.Label>
+      <TextField.Label>{t(($) => $[i18nKey])}</TextField.Label>
       <Description i18nKey={i18nKey} />
     </List.Content>
     <List.Trailing>
@@ -244,7 +229,7 @@ export const TextItem: FunctionComponent<
 
 /** A number to be set step by step, held to go on. */
 export const StepperItem: FunctionComponent<{
-  i18nKey: string;
+  i18nKey: TextKey;
   onChange: (value: number) => void;
   step?: number;
   unit?: string;
@@ -258,9 +243,7 @@ export const StepperItem: FunctionComponent<{
   return (
     <List.Item>
       <List.Content>
-        <List.Title id={id}>
-          <Label i18nKey={i18nKey} />
-        </List.Title>
+        <List.Title id={id}>{t(($) => $[i18nKey])}</List.Title>
         <Description i18nKey={i18nKey} />
       </List.Content>
       <List.Trailing>
@@ -281,9 +264,9 @@ export const StepperItem: FunctionComponent<{
             }}
           >
             <Stepper.Group>
-              <Stepper.Decrement aria-label={getLabel('less')} />
+              <Stepper.Decrement aria-label={t(($) => $.less)} />
               <Stepper.Input aria-labelledby={id} />
-              <Stepper.Increment aria-label={getLabel('more')} />
+              <Stepper.Increment aria-label={t(($) => $.more)} />
             </Stepper.Group>
           </Stepper.Root>
         </Stack>

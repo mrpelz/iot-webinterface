@@ -11,11 +11,12 @@ import {
   useAbsoluteTimeLabel,
   useTimeIncrement,
 } from '../../hooks/use-time-label.js';
+import { TextKey } from '../../i18n/main.js';
 import { api } from '../../main.js';
 import { TAppliance } from '../../objects.js';
+import { t } from '../../state/translation.js';
 import { Cards, CardSection } from '../cards/main.js';
 import { DetailItem, TimeItem } from '../items.js';
-import { Translation } from '../translation.js';
 
 // as sent by the bus of the appliance, not everything for both of them
 type Selection = {
@@ -55,12 +56,7 @@ const SelectionSection: FunctionComponent<{
   return (
     <List.Section>
       <List.Header prominence="nested">
-        <List.Title>
-          <Translation
-            capitalize
-            i18nKey="program"
-          />
-        </List.Title>
+        <List.Title>{t(($) => $.program)}</List.Title>
       </List.Header>
       <List.Group>
         <DetailItem i18nKey="program">{program}</DetailItem>
@@ -108,13 +104,13 @@ const EndItem: FunctionComponent<{ remainingMinutes: number }> = ({
 
 /** Whether something is as it should be, only shown once it's known. */
 const CheckItem: FunctionComponent<{
-  i18nKey: string;
-  states: readonly [ifTrue: string, ifFalse: string];
+  i18nKey: TextKey;
+  states: readonly [ifTrue: TextKey, ifFalse: TextKey];
   value: boolean | null | undefined;
 }> = ({ i18nKey, states, value }) =>
   value === undefined || value === null ? null : (
     <DetailItem i18nKey={i18nKey}>
-      <Translation i18nKey={states[value ? 0 : 1]} />
+      {t(($) => $[states[value ? 0 : 1]])}
     </DetailItem>
   );
 
@@ -123,7 +119,7 @@ export const Appliance: FunctionComponent<{
   // @ts-ignore
   appliance: TAppliance;
 }> = ({ appliance }) => {
-  const { $, isDoorOpen, isFinished, isSocketConnected } = appliance;
+  const { isDoorOpen, isFinished, isSocketConnected } = appliance;
 
   const { isRunning, remainingMinutes, state } = useAppliance(appliance);
 
@@ -150,7 +146,7 @@ export const Appliance: FunctionComponent<{
   const { $path = [] } = serialized(appliance);
   const notification = api.getObject([
     ...$path.slice(0, -1),
-    `${$}NotificationEnable`,
+    `${appliance.$}NotificationEnable`,
   ]);
 
   return (
@@ -163,9 +159,7 @@ export const Appliance: FunctionComponent<{
       <List.Root>
         <List.Section>
           <List.Group>
-            <DetailItem i18nKey="state">
-              <Translation i18nKey={state} />
-            </DetailItem>
+            <DetailItem i18nKey="state">{t(($) => $[state])}</DetailItem>
             {isRunning && remainingMinutes ? (
               <EndItem remainingMinutes={remainingMinutes} />
             ) : null}
@@ -185,7 +179,7 @@ export const Appliance: FunctionComponent<{
             />
             {isPresent === false ? (
               <DetailItem i18nKey="filter">
-                <Translation i18nKey="isBottomFilterMissing" />
+                {t(($) => $.isBottomFilterMissing)}
               </DetailItem>
             ) : null}
           </List.Group>

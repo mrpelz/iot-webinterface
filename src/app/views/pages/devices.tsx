@@ -12,6 +12,7 @@ import { useMatch, useTypedEmitter } from '../../hooks/use-api.js';
 import { useDateFromEpoch, useTimeLabel } from '../../hooks/use-time-label.js';
 import { roomSorting } from '../../i18n/mapping.js';
 import { pushRoute } from '../../state/stacks.js';
+import { getName } from '../../state/translation.js';
 import {
   ConnectionSymbol,
   getConnections,
@@ -23,7 +24,6 @@ import {
 import { DeviceSwipeActions } from '../details/device-actions.js';
 import { ObjectName } from '../key.js';
 import { Readable } from '../readable.js';
-import { Translation } from '../translation.js';
 
 const mainDeviceMatch = {
   ...levelObjectMatch[Level.DEVICE],
@@ -122,12 +122,7 @@ const RoomSection: FunctionComponent<{
     <List.Section>
       <List.Header>
         <List.Title>
-          <Readable>
-            <Translation
-              capitalize
-              i18nKey={room.$}
-            />
-          </Readable>
+          <Readable>{getName(room.$)}</Readable>
         </List.Title>
       </List.Header>
       <List.Group>

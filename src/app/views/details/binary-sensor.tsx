@@ -6,9 +6,9 @@ import { serialized } from '../../api.js';
 import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { useBinarySensor } from '../../hooks/use-sensor.js';
 import { TBinarySensor, TGuardedMotion } from '../../objects.js';
+import { t } from '../../state/translation.js';
 import { Cards } from '../cards/main.js';
 import { DetailItem, StepperItem, TimeItem, TriggerItem } from '../items.js';
-import { Translation } from '../translation.js';
 import { Members } from './members.js';
 
 /** How often motion has to be told in a row until it counts, 0 for once. */
@@ -45,10 +45,7 @@ const Threshold: FunctionComponent<{
             detail={threshold.initialCount}
             trigger={serialized(threshold.reset.main)}
           >
-            <Translation
-              capitalize
-              i18nKey="resetToDefault"
-            />
+            {t(($) => $.resetToDefault)}
           </TriggerItem>
         ) : null}
       </List.Group>
