@@ -8,7 +8,7 @@ import { useAppliance } from '../../hooks/use-appliance.js';
 import { warningIcons } from '../../icons.js';
 import { TAppliance } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
-import { DetailsButton, WarningButton } from './details-button.js';
+import { DetailsButton, openDetails, WarningButton } from './details-button.js';
 import { CardItem } from './item.js';
 import { useCardProps } from './props.js';
 
@@ -55,6 +55,7 @@ export const ApplianceCard: FunctionComponent<{
         {...props}
         active={isRunning}
         label={isRunning ? `${props.label} · ${label}` : props.label}
+        onClick={openDetails}
       >
         {isRunning ? (
           <Card.StageList value={stage}>

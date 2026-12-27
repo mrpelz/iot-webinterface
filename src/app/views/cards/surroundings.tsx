@@ -7,7 +7,7 @@ import { useOccupancy } from '../../hooks/use-occupancy.js';
 import { sunIcons } from '../../icons.js';
 import { TRoomTracking, TSun } from '../../objects.js';
 import { getLabel } from '../../state/translation.js';
-import { DetailsButton } from './details-button.js';
+import { DetailsButton, openDetails } from './details-button.js';
 import { CardItem } from './item.js';
 import { useCardProps } from './props.js';
 
@@ -25,6 +25,7 @@ export const OccupancyCard: FunctionComponent<{ tracking: TRoomTracking }> = ({
         {...useCardProps(tracking)}
         active={isOccupied}
         states={states}
+        onClick={openDetails}
       >
         <DetailsButton
           atTop

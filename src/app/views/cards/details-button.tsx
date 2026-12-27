@@ -1,4 +1,10 @@
-import { Card, gridIcons, SymbolIcon, useGridItem } from '@mrpelz/uikit-ish';
+import {
+  Card,
+  forwardClick,
+  gridIcons,
+  SymbolIcon,
+  useGridItem,
+} from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useContext } from 'preact/hooks';
 
@@ -10,6 +16,9 @@ import { getDetailsKind } from '../details/kind.js';
 import { Details } from '../details/main.js';
 import { ObjectName } from '../key.js';
 import { Layer } from '../layer.js';
+
+/** For cards with nothing to be switched: a press on them opens the details. */
+export const openDetails = forwardClick('.card-details, .card-warning');
 
 /**
  * Opens the details of what a card shows, unless the card is on their page.
@@ -37,6 +46,7 @@ export const DetailsButton: FunctionComponent<{
         trigger={
           <Card.CornerButton
             aria-label={getLabel('details')}
+            className="card-details"
             corner={corner}
             icon={gridIcons.open}
           />
@@ -50,6 +60,7 @@ export const DetailsButton: FunctionComponent<{
   return (
     <Card.CornerButton
       aria-label={getLabel('details')}
+      className="card-details"
       corner={corner}
       icon={gridIcons.drillIn}
       onClick={() => pushRoute(id)}

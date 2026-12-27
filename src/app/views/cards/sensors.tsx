@@ -8,7 +8,7 @@ import {
 } from '../../hooks/use-sensor.js';
 import { warningIcons } from '../../icons.js';
 import { TBinarySensor, TNumericSensor, TOpenSensor } from '../../objects.js';
-import { DetailsButton, WarningButton } from './details-button.js';
+import { DetailsButton, openDetails, WarningButton } from './details-button.js';
 import { CardItem } from './item.js';
 import { useCardProps } from './props.js';
 
@@ -31,6 +31,7 @@ export const BinarySensorCard: FunctionComponent<{
         {...useCardProps(sensor)}
         active={isOn}
         states={states}
+        onClick={openDetails}
       >
         {isTampered ? (
           <WarningButton
@@ -68,6 +69,7 @@ export const NumericSensorCard: FunctionComponent<{
         data-outdated={isOutdated ? '' : undefined}
         trend={isOutdated ? undefined : angle}
         value={label}
+        onClick={openDetails}
       >
         {isOutdated ? (
           <WarningButton
