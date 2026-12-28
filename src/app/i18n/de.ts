@@ -227,6 +227,7 @@ export const de: Record<keyof typeof en, string> = {
   miscellaneous: 'Sonstiges',
   more: 'Mehr',
   moreEntries: 'Mehr Anzeigen',
+  moreValues: 'Weitere Werte',
   motion: 'Bewegung',
   motionEffects: 'Bewegungseffekte',
   mrpelzBathroom: 'mrpelz’ Bad',

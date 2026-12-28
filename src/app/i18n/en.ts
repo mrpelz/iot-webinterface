@@ -229,6 +229,7 @@ export const en = {
   miscellaneous: 'Miscellaneous',
   more: 'More',
   moreEntries: 'Show More',
+  moreValues: 'More Values',
   motion: 'Motion',
   motionEffects: 'Motion Effects',
   mrpelzBathroom: 'mrpelz’s Bathroom',

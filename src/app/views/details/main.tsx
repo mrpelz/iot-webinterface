@@ -19,6 +19,7 @@ import { BinarySensor } from './binary-sensor.js';
 import { TDevice } from './connection.js';
 import { Device } from './device.js';
 import { Media } from './media.js';
+import { MoreValues } from './more-values.js';
 import { NumericSensor } from './numeric-sensor.js';
 import { Occupancy } from './occupancy.js';
 import { OffTimer } from './off-timer.js';
@@ -127,6 +128,10 @@ export const Details: FunctionComponent<{ object: AnyObject }> = ({
   <PageObjectContext.Provider value={object}>
     <DetailsByKind object={object} />
     <List.Root>
+      {/* devices have technical details of their own */}
+      {'level' in object && object.level === Level.DEVICE ? null : (
+        <MoreValues object={object} />
+      )}
       <OriginSection object={object} />
     </List.Root>
   </PageObjectContext.Provider>
