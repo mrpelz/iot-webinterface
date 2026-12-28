@@ -41,6 +41,7 @@ export const Layer: FunctionComponent<{
 }> = ({ children, title, trigger }) => {
   const isCompact = useSizeClass() === 'compact';
   const [isOpen, setOpen] = useState(false);
+  const [card, setCard] = useState<Element | null>();
 
   const content = (
     <>
@@ -99,7 +100,10 @@ export const Layer: FunctionComponent<{
   return (
     <Popover.Root
       open={isOpen}
-      onOpenChange={(open) => setOpen(open)}
+      onOpenChange={(open, { trigger: opener }) => {
+        if (open) setCard(opener?.closest('.uikit-card-root'));
+        setOpen(open);
+      }}
     >
       <Popover.Trigger render={trigger} />
       <Settings.Provider
@@ -107,7 +111,12 @@ export const Layer: FunctionComponent<{
         render={<span hidden />}
       >
         <Popover.Portal>
-          <Popover.Positioner>
+          {/* it belongs to all of the card, not just to the button in its corner,
+              and stays next to it: what doesn't fit there is scrolled */}
+          <Popover.Positioner
+            anchor={card ?? undefined}
+            collisionAvoidance={{ fallbackAxisSide: 'none', side: 'flip' }}
+          >
             <Popover.Popup className="layer-popover">
               <Popover.Arrow />
               <Popover.Header>
