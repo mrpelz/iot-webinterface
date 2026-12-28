@@ -78,6 +78,7 @@ import { sfWandAndSparkles } from '@bradleyhodges/sfsymbols/sfWandAndSparkles';
 import { sfWandAndSparklesInverse } from '@bradleyhodges/sfsymbols/sfWandAndSparklesInverse';
 import { sfWasher } from '@bradleyhodges/sfsymbols/sfWasher';
 import { sfWasherFill } from '@bradleyhodges/sfsymbols/sfWasherFill';
+import { sfWebCamera } from '@bradleyhodges/sfsymbols/sfWebCamera';
 import { sfWifi } from '@bradleyhodges/sfsymbols/sfWifi';
 import { sfWindowVerticalClosed } from '@bradleyhodges/sfsymbols/sfWindowVerticalClosed';
 import { sfWindowVerticalOpen } from '@bradleyhodges/sfsymbols/sfWindowVerticalOpen';
@@ -124,6 +125,7 @@ export const pageIcons: Record<StaticPage, SymbolIcon> = {
   logicReasoning: sfBrain,
   map: sfMap,
   settings: sfGearshape,
+  surveillance: sfWebCamera,
   test: sfFlask,
 };
 

@@ -11,8 +11,8 @@ import {
 } from '../../state/navigation.js';
 import { roomProperties } from '../../state/room-properties.js';
 import { flags$ } from '../../util/flags.js';
+import { CameraCarousel } from '../camera-streams.js';
 import { Cards, CardSection } from '../cards/main.js';
-import { HallwayStream } from '../hallway-stream.js';
 import { LinkItem } from '../items.js';
 
 const Sections: FunctionComponent<{
@@ -65,7 +65,7 @@ const Sections: FunctionComponent<{
 
 export const Global: FunctionComponent = () => (
   <>
-    {flags$.hallwayStreamEnable.value ? <HallwayStream /> : null}
+    {flags$.hallwayStreamEnable.value ? <CameraCarousel /> : null}
     <Sections properties$={useMemo(globalProperties, [])} />
   </>
 );

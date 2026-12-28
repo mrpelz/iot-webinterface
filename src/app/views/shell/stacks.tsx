@@ -28,6 +28,7 @@ import { Test } from '../pages/navigation-test.js';
 import { Quote } from '../pages/quote.js';
 import { Global, Room } from '../pages/room.js';
 import { Settings } from '../pages/settings.js';
+import { Surveillance } from '../pages/surveillance.js';
 import { Screen } from './screen.js';
 
 const LOG_PATHS = {
@@ -51,6 +52,9 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
     }
     case 'settings': {
       return <Settings />;
+    }
+    case 'surveillance': {
+      return <Surveillance />;
     }
     case 'test': {
       return <Test />;

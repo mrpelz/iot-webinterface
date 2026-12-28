@@ -104,7 +104,7 @@ const NavigationSection: FunctionComponent = () => {
         </SelectItem>
         <FlagItem
           flag="hallwayStreamEnable"
-          i18nKey="enableHallwayStream"
+          i18nKey="enableCameras"
         />
       </List.Group>
     </List.Section>

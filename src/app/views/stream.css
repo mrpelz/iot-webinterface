@@ -1,0 +1,90 @@
+/* What's on the picture is white, whatever the color scheme is. */
+.stream {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  background-color: rgb(28 28 30 / 85%);
+  color: white;
+}
+
+.stream[data-portrait] {
+  aspect-ratio: 3 / 4;
+}
+
+.stream-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.stream-caption,
+.stream-lines {
+  position: absolute;
+  padding: 12px 16px;
+  margin: 0;
+  font-size: var(--font-ui-footnote-size);
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+.stream-caption {
+  display: grid;
+  background: linear-gradient(rgb(0 0 0 / 50%), transparent);
+  inset-block-start: 0;
+}
+
+.stream-title {
+  font-size: var(--font-ui-headline-size);
+  font-weight: 600;
+}
+
+.stream-lines {
+  background: linear-gradient(transparent, rgb(0 0 0 / 70%));
+  font-variant-numeric: tabular-nums;
+  inset-block-end: 0;
+  white-space: pre-line;
+}
+
+.stream-button {
+  position: absolute;
+  display: grid;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 40px;
+  inset: 0;
+  place-items: center;
+}
+
+.streams {
+  display: grid;
+  gap: 12px;
+  margin-block-end: 24px;
+  margin-inline: 16px;
+}
+
+.streams-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+}
+
+/* At least two, also on a phone. */
+.streams-grid[data-portrait] {
+  grid-template-columns: repeat(auto-fill, minmax(min(40%, 220px), 1fr));
+}
+
+.stream-carousel {
+  display: grid;
+  justify-items: center;
+}
+
+/* The space at the sides belongs to the pages, to be seen while swiping. */
+.stream-carousel .stream {
+  max-height: 640px;
+  margin-inline: 16px;
+}
