@@ -1,12 +1,12 @@
 {
   "name": "@iot/iot-webinterface",
-  "version": "2.43.5",
+  "version": "2.43.6-feat-uikit-ish.13",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "@iot/iot-webinterface",
-      "version": "2.43.5",
+      "version": "2.43.6-feat-uikit-ish.13",
       "license": "UNLICENSED",
       "dependencies": {
         "@bradleyhodges/sfsymbols": "8.1.3",
