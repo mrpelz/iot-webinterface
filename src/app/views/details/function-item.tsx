@@ -2,7 +2,7 @@ import './function-item.css';
 
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
 import { gridIcons, List, Stack, Switch, Symbol } from '@mrpelz/uikit-ish';
-import { FunctionComponent } from 'preact';
+import { ComponentProps, FunctionComponent } from 'preact';
 import { useState } from 'preact/hooks';
 
 import { AnyObject, getId, serialized } from '../../api.js';
@@ -10,7 +10,11 @@ import { useActuator } from '../../hooks/use-actuator.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { useOffTimer } from '../../hooks/use-off-timer.js';
 import { useOnChange } from '../../hooks/use-on-change.js';
-import { useBinarySensor, useMeasurement } from '../../hooks/use-sensor.js';
+import {
+  getValueLabel,
+  useBinarySensor,
+  useMeasurement,
+} from '../../hooks/use-sensor.js';
 import {
   TActuator,
   TBinarySensor,
@@ -132,6 +136,40 @@ const OffTimerState: FunctionComponent<{
   );
 };
 
+/**
+ * What there is nothing more special for: its value, or when it was seen if it
+ * has none, or at least what it is.
+ */
+const OtherState: FunctionComponent<{
+  object: {
+    $: string;
+    lastSeen?: TButton['lastSeen'];
+    main?: TNumericSensor['main'];
+  };
+}> = ({ object: { $: kind, lastSeen, main } }) => {
+  const { value: time } = useTypedEmitter(serialized(lastSeen?.main));
+  // what can only be triggered has no state
+  const value: unknown = useTypedEmitter(
+    main && 'state' in main ? serialized(main) : undefined,
+  ).value;
+
+  if (typeof value === 'number') {
+    return <List.Detail>{getValueLabel(kind, value, main?.unit)}</List.Detail>;
+  }
+
+  if (typeof value === 'boolean') {
+    return <List.Detail>{t(($) => $[value ? 'yes' : 'no'])}</List.Detail>;
+  }
+
+  if (typeof value === 'string') return <List.Detail>{value}</List.Detail>;
+
+  return (
+    <List.Detail>
+      {lastSeen ? <TimeLabel time={time} /> : <Key>{kind}</Key>}
+    </List.Detail>
+  );
+};
+
 const FunctionState: FunctionComponent<{
   name: string;
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -185,9 +223,9 @@ const FunctionState: FunctionComponent<{
 
     default: {
       return (
-        <List.Detail>
-          <Key>{object.$}</Key>
-        </List.Detail>
+        <OtherState
+          object={object as ComponentProps<typeof OtherState>['object']}
+        />
       );
     }
   }
