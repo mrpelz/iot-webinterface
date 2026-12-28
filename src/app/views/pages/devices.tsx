@@ -137,8 +137,13 @@ const RoomSection: FunctionComponent<{
   );
 };
 
-export const Devices: FunctionComponent = () => {
-  const rooms = useMatch(levelObjectMatch[Level.ROOM], excludePattern);
+/** The devices of all rooms, or of one. */
+export const Devices: FunctionComponent<{ room?: string }> = ({
+  room: only,
+}) => {
+  const rooms = useMatch(levelObjectMatch[Level.ROOM], excludePattern).filter(
+    ({ $ }) => !only || $ === only,
+  );
 
   return (
     <List.Root>

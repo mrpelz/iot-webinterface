@@ -237,6 +237,23 @@ export const getHierarchyPath = (route: string): string[] | undefined => {
 };
 
 /**
+ * DEVICES
+ */
+
+const DEVICES = 'devices';
+
+/** The route of the devices in one room, all of them have a page. */
+export const getDevicesRoute = (room: string): string =>
+  [DEVICES, room].join('.');
+
+/** Which room a route lists the devices of. */
+export const getDevicesRoom = (route: string): string | undefined => {
+  const [name, room] = route.split('.');
+
+  return name === DEVICES ? room : undefined;
+};
+
+/**
  * LOGS
  */
 

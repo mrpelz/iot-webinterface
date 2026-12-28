@@ -1,12 +1,19 @@
+import { List } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
+import { serialized } from '../../api.js';
 import { globalProperties } from '../../state/global-properties.js';
-import { rooms$ } from '../../state/navigation.js';
+import {
+  getDevicesRoute,
+  getHierarchyRoute,
+  rooms$,
+} from '../../state/navigation.js';
 import { roomProperties } from '../../state/room-properties.js';
 import { flags$ } from '../../util/flags.js';
 import { Cards, CardSection } from '../cards/main.js';
 import { HallwayStream } from '../hallway-stream.js';
+import { LinkItem } from '../items.js';
 
 const Sections: FunctionComponent<{
   properties$: ReturnType<typeof globalProperties | typeof roomProperties>;
@@ -71,5 +78,25 @@ export const Room: FunctionComponent<{ name: string }> = ({ name }) => {
     [room],
   );
 
-  return properties$ ? <Sections properties$={properties$} /> : null;
+  if (!room || !properties$) return null;
+
+  return (
+    <>
+      <Sections properties$={properties$} />
+      <List.Root>
+        <List.Section>
+          <List.Group>
+            <LinkItem
+              i18nKey="devices"
+              route={getDevicesRoute(name)}
+            />
+            <LinkItem
+              i18nKey="showInHierarchy"
+              route={getHierarchyRoute(serialized(room).$path)}
+            />
+          </List.Group>
+        </List.Section>
+      </List.Root>
+    </>
+  );
 };

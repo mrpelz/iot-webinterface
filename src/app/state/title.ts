@@ -5,6 +5,7 @@ import { getId } from '../api.js';
 import { api } from '../main.js';
 import { isPWA } from '../util/useragent.js';
 import {
+  getDevicesRoom,
   getHierarchyPath,
   getLog,
   isPage,
@@ -88,6 +89,8 @@ export const title$ = computed(() => {
 
   const log = getLog(route);
   if (log) return t(($) => $[log.page]);
+
+  if (getDevicesRoom(route)) return t(($) => $.devices);
 
   if (getHierarchyPath(route)) {
     return t(($) => $.hierarchy);

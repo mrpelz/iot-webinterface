@@ -7,7 +7,12 @@ import { useMemo } from 'preact/hooks';
 import { RouteContext } from '../../hooks/use-route.js';
 import { isTextKey } from '../../i18n/main.js';
 import { api } from '../../main.js';
-import { getHierarchyPath, getLog, isPage } from '../../state/navigation.js';
+import {
+  getDevicesRoom,
+  getHierarchyPath,
+  getLog,
+  isPage,
+} from '../../state/navigation.js';
 import { activeRoot$, popRoute, stacks$ } from '../../state/stacks.js';
 import { getName, t } from '../../state/translation.js';
 import { getBackground, isLoaded } from '../../util/background.js';
@@ -56,12 +61,13 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
   }
 };
 
-// a route is either a page, a place in the hierarchy, a log with a source or the
-// `$id` of an object
+// a route is either a page, a place in the hierarchy, a log with a source, the
+// devices of a room or the `$id` of an object
 const Route: FunctionComponent<{ route: string }> = ({ route }) => {
   const object = api.findObject(route);
   const hierarchyPath = getHierarchyPath(route);
   const log = getLog(route);
+  const devicesRoom = getDevicesRoom(route);
 
   if (log) {
     return (
@@ -70,6 +76,14 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
           path={LOG_PATHS[log.page]}
           source={log.source}
         />
+      </Screen>
+    );
+  }
+
+  if (devicesRoom) {
+    return (
+      <Screen title={t(($) => $.devices)}>
+        <Devices room={devicesRoom} />
       </Screen>
     );
   }
