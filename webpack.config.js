@@ -240,8 +240,6 @@ config.plugins = [
             stripIndents`
               // @ts-ignore
               __webpack_base_uri__ = new URL('/', location.href).href;
-
-              ${webpackServe ? 'if (module.hot) module.hot.accept();' : ''}
             `,
           ),
         ],

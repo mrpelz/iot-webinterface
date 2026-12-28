@@ -10,6 +10,8 @@ import { persist } from './util/storage.js';
 
 // <ModifySourcePlugin>
 
+if (module.hot) module.hot.accept();
+
 export const instanceId = crypto.randomUUID();
 export const installationId = persistedSignal(
   'installationId$',
