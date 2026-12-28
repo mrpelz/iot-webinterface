@@ -9,16 +9,20 @@
   flex: none;
 }
 
-.detail-item-value {
+.detail-item-value,
+.link-item-detail {
   min-width: 0;
   flex: 1;
   justify-content: end;
-  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-  pointer-events: auto;
   text-align: end;
-  user-select: text;
   white-space: normal;
+}
+
+.detail-item-value {
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+  user-select: text;
 }
 
 /* As digits come and go, the stepper stays where it is. */

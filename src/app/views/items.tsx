@@ -115,7 +115,7 @@ export const LinkItem: FunctionComponent<{
 
   return (
     <List.Item>
-      <List.Content>
+      <List.Content className="detail-item-label">
         <List.Title
           render={
             <button
@@ -130,8 +130,10 @@ export const LinkItem: FunctionComponent<{
           {t(($) => $[i18nKey])}
         </List.Title>
       </List.Content>
-      <List.Trailing>
-        {detail ? <List.Detail>{detail}</List.Detail> : null}
+      <List.Trailing className="link-item-detail">
+        {detail ? (
+          <List.Detail className="link-item-detail">{detail}</List.Detail>
+        ) : null}
         <List.DrillIn />
       </List.Trailing>
     </List.Item>
