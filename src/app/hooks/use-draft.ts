@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 
-// as often as a value is sent while it is dragged
-const INTERVAL = 50;
+// As often as a value is sent while it is dragged: each one is a request to all
+// devices concerned. An LED takes longer than that to get there.
+const INTERVAL = 250;
 
 // how long to wait for the backend to report the new value
 const SETTLE_TIME = 1000;
