@@ -63,11 +63,12 @@ export const globalProperties = () => {
     ),
   );
 
-  // who is at home, it isn't found by `properties$`
+  // who is at home, not found by `properties$`. The rest of the tracker has a
+  // page of its own.
   const people$ = computed(() => {
-    const { cameras, home, people } = building$.value?.floorplanTracker ?? {};
+    const { home, people } = building$.value?.floorplanTracker ?? {};
 
-    return [home, people?.mrpelz, people?.tsia, cameras].filter(
+    return [home, people?.mrpelz, people?.tsia].filter(
       (object) => object !== undefined,
     );
   });

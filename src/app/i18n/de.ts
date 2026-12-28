@@ -116,6 +116,7 @@ export const de: Record<keyof typeof en, string> = {
   flags: 'Flags',
   floodLight: 'Flutlicht',
   floodLightTimer: 'Flutlicht Timer',
+  floorPlan: 'Grundriss',
   fuckLight: 'Ficklicht',
   functions: 'Funktionen',
   g: 'Grün',

@@ -7,6 +7,7 @@ import {
   cameras,
   getCameraStill,
   getCameraStream,
+  getTrackerStream,
 } from '../cameras.js';
 import { getName, t } from '../state/translation.js';
 import { Key } from './key.js';
@@ -23,6 +24,17 @@ export const CameraStream: FunctionComponent<{ camera: Camera }> = ({
     src={getCameraStream(camera.name)}
     still={getCameraStill(camera.name)}
     subtitle={<Key>{camera.name}</Key>}
+    title={getRooms(camera)}
+  />
+);
+
+/** What the tracker sees in the picture of a camera. */
+export const TrackerStream: FunctionComponent<{ camera: Camera }> = ({
+  camera,
+}) => (
+  <Stream
+    src={getTrackerStream(camera.trackerName)}
+    subtitle={<Key>{camera.trackerName}</Key>}
     title={getRooms(camera)}
   />
 );

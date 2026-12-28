@@ -76,9 +76,9 @@ type TBuilding = TSystem['wurstHome']['sonninstraße16'];
 
 export type TSun = TBuilding['sunElevation'];
 
-type TTracker = TBuilding['floorplanTracker'];
-
 /** What the tracker knows about the whole home, none of it has a `$`. */
+export type TTracker = TBuilding['floorplanTracker'];
+
 export type TTrackedCameras = TTracker['cameras'];
 
 export type TTrackedHome = TTracker['home'];

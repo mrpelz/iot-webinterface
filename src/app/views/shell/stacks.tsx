@@ -21,6 +21,7 @@ import { Details } from '../details/main.js';
 import { ObjectName } from '../key.js';
 import { Devices } from '../pages/devices.js';
 import { Diagnostics } from '../pages/diagnostics.js';
+import { FloorPlan } from '../pages/floor-plan.js';
 import { Hierarchy } from '../pages/hierarchy.js';
 import { Log } from '../pages/log.js';
 import { HomeMap } from '../pages/map.js';
@@ -43,6 +44,9 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
     }
     case 'diagnostics': {
       return <Diagnostics />;
+    }
+    case 'floorPlan': {
+      return <FloorPlan />;
     }
     case 'global': {
       return <Global />;

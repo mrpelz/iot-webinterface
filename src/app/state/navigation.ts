@@ -196,7 +196,12 @@ export const rooms$ = computed(() => {
   ) as LevelObject[Level.ROOM][];
 });
 
-export const staticPagesTop = ['global', 'map', 'surveillance'] as const;
+export const staticPagesTop = [
+  'global',
+  'map',
+  'floorPlan',
+  'surveillance',
+] as const;
 export const staticPagesBottom = [
   'devices',
   'settings',

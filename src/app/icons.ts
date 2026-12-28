@@ -63,6 +63,7 @@ import { sfSofa } from '@bradleyhodges/sfsymbols/sfSofa';
 import { sfSpeakerWave2 } from '@bradleyhodges/sfsymbols/sfSpeakerWave2';
 import { sfSpeakerWave2Fill } from '@bradleyhodges/sfsymbols/sfSpeakerWave2Fill';
 import { sfSquare } from '@bradleyhodges/sfsymbols/sfSquare';
+import { sfSquareSplitBottomrightquarter } from '@bradleyhodges/sfsymbols/sfSquareSplitBottomrightquarter';
 import { sfStethoscope } from '@bradleyhodges/sfsymbols/sfStethoscope';
 import { sfSunHorizon } from '@bradleyhodges/sfsymbols/sfSunHorizon';
 import { sfSunMax } from '@bradleyhodges/sfsymbols/sfSunMax';
@@ -120,6 +121,7 @@ export const roomIcons: Record<RoomName, SymbolIcon> = {
 export const pageIcons: Record<StaticPage, SymbolIcon> = {
   devices: sfCpu,
   diagnostics: sfStethoscope,
+  floorPlan: sfSquareSplitBottomrightquarter,
   global: sfHouse,
   log: sfScroll,
   logicReasoning: sfBrain,

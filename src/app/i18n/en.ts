@@ -118,6 +118,7 @@ export const en = {
   flags: 'Flags',
   floodLight: 'Floodlight',
   floodLightTimer: 'Floodlight Timer',
+  floorPlan: 'Floor Plan',
   fuckLight: 'Fuck Light',
   functions: 'Functions',
   g: 'Green',
