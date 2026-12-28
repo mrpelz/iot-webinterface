@@ -10,6 +10,13 @@ body {
   }
 }
 
+/* Nothing scrolls sideways here. Without this, two fingers on a trackpad would
+   just pull the page to the side, instead of going back in the browser. */
+.uikit-viewport-content,
+.uikit-page-root {
+  overscroll-behavior-x: auto;
+}
+
 /* A bar updated each second to where it is one later (see `nextSecond`), which
    takes that long to get there. */
 .smooth-progress.uikit-progress-indicator {
