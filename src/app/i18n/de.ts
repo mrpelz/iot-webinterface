@@ -330,6 +330,7 @@ export const de: Record<keyof typeof en, string> = {
   stopTimer: 'Timer Stoppen',
   storageRoom: 'Abstellraum',
   sunElevation: 'Sonne',
+  sure: '{{share}} sicher',
   surveillance: 'Überwachung',
   switch: 'Umschalten',
   switchedBy: 'Geschaltet Durch',

@@ -4,8 +4,8 @@ import { useEffect, useState } from 'preact/hooks';
 // e.g. as a camera is restarted
 const RETRY_TIME = 3000;
 
-// Others may play it as well, but without the text track. All browsers on iOS
-// are Safari in this regard.
+// Others may play it as well, but there it's left to hls.js, to work the same
+// everywhere. All browsers on iOS are Safari in this regard.
 const isHLSNative = (video: HTMLVideoElement) =>
   navigator.vendor.startsWith('Apple') &&
   Boolean(video.canPlayType('application/vnd.apple.mpegurl'));
@@ -51,16 +51,11 @@ export const useLiveVideo = (
       const player = new HLS({
         ignorePlaylistParsingErrors: true,
         preferManagedMediaSource: true,
-        // any, there's only one
-        subtitlePreference: {},
         xhrSetup: (xhr) => {
           xhr.withCredentials = true;
         },
       });
       hls = player;
-
-      // the lines are shown by the app
-      player.subtitleDisplay = false;
 
       player.on(HLS.Events.ERROR, (_, { fatal }) => {
         if (fatal) retry();

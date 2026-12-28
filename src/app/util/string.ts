@@ -24,3 +24,7 @@ export const camelCaseToWords = (input: string): string[] => {
 
   return result.map((word) => word.toLocaleLowerCase());
 };
+
+// the space doesn't break
+export const getPercentage = (share: number): string =>
+  `${Math.round(share * 100)}\u00A0%`;

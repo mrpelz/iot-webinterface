@@ -5,7 +5,6 @@ import { ActivityIndicator, Symbol, Typography } from '@mrpelz/uikit-ish';
 import { ComponentChildren, FunctionComponent } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 
-import { useCues } from '../hooks/use-cues.js';
 import { useInView } from '../hooks/use-in-view.js';
 import { useLiveVideo } from '../hooks/use-live-video.js';
 import { useIsShown } from '../hooks/use-route.js';
@@ -19,6 +18,7 @@ import { Readable } from './readable.js';
 /**
  * What a camera sees right now. It runs as long as it can be seen, a press
  * pauses it. Until there is a picture, a still is shown if there are any.
+ * `children` is what there is to tell about the picture, below it.
  */
 export const Stream: FunctionComponent<{
   isPortrait?: boolean;
@@ -27,7 +27,7 @@ export const Stream: FunctionComponent<{
   still?: string;
   subtitle?: ComponentChildren;
   title: ComponentChildren;
-}> = ({ isPortrait = false, src, still, subtitle, title }) => {
+}> = ({ children, isPortrait = false, src, still, subtitle, title }) => {
   const [isPaused, setPaused] = useState(false);
 
   const frameRef = useRef<HTMLElement>(null);
@@ -38,7 +38,6 @@ export const Stream: FunctionComponent<{
   const isRunning = isSeen && isFocused$.value && !isPaused;
 
   const isPlaying = useLiveVideo(videoRef, isRunning ? src : undefined);
-  const lines = useCues(videoRef);
   const poster = useStill(still, isSeen && !isPlaying);
 
   return (
@@ -58,9 +57,7 @@ export const Stream: FunctionComponent<{
         <span className="stream-title">{title}</span>
         {subtitle}
       </figcaption>
-      {isPlaying && lines.length > 0 ? (
-        <p className="stream-lines">{lines.join('\n')}</p>
-      ) : null}
+      {children ? <div className="stream-info">{children}</div> : null}
       {src ? (
         <button
           aria-label={t(($) => $[isPaused ? 'play' : 'pause'])}

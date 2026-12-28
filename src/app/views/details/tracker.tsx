@@ -17,12 +17,11 @@ import {
 } from '../../objects.js';
 import { building$ } from '../../state/navigation.js';
 import { getName, t } from '../../state/translation.js';
+import { getPercentage } from '../../util/string.js';
 import { DetailItem, TimeItem } from '../items.js';
 import { PersonStream } from '../person-streams.js';
 import { Streams } from '../stream.js';
 import { PassingItem } from './occupancy.js';
-
-const getPercentage = (share: number) => `${Math.round(share * 100)} %`;
 
 /** Who is at home, where they are seen, and who came and left last. */
 export const TrackedHome: FunctionComponent<{ home: TTrackedHome }> = ({

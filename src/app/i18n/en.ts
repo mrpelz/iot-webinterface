@@ -331,6 +331,7 @@ export const en = {
   stopTimer: 'Stop Timer',
   storageRoom: 'Storage Room',
   sunElevation: 'Sun',
+  sure: '{{share}} sure',
   surveillance: 'Surveillance',
   switch: 'Switch',
   switchedBy: 'Switched By',

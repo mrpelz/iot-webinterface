@@ -1,41 +1,107 @@
-import { FunctionComponent } from 'preact';
+import { ComponentChildren, FunctionComponent } from 'preact';
 
 import { serialized } from '../api.js';
 import { getPersonStream } from '../cameras.js';
 import { useTypedEmitter } from '../hooks/use-api.js';
 import { useHeld } from '../hooks/use-held.js';
 import { getPersonName, Person } from '../hooks/use-occupancy.js';
-import { useTrackedPerson } from '../hooks/use-tracker.js';
+import { useDateFromEpoch, useElapsedLabel } from '../hooks/use-time-label.js';
 import { TTrackedPerson } from '../objects.js';
 import { building$ } from '../state/navigation.js';
-import { getName } from '../state/translation.js';
-import { ObjectName } from './key.js';
+import { getName, locale$, t } from '../state/translation.js';
+import { getPercentage } from '../util/string.js';
+import { Key, ObjectName } from './key.js';
 import { Stream } from './stream.js';
 
 // not to end and start again as someone walks past a corner
 const HOLD_TIME = 10_000;
 
-/** A member of the household. While no camera sees them, it tells where they are. */
-export const PersonStream: FunctionComponent<{ person: TTrackedPerson }> = ({
-  person,
-}) => {
-  const { isHome, states } = useTrackedPerson(person);
+/** What the tracker knows about someone, `null` if it can't be told. */
+type Sighting = {
+  activity: string | null;
+  /** Those which see them right now. */
+  cameras: string[];
+  confidence: number | null;
+  heightM: number | null;
+  room: string | null;
+  /** Since when they are in there. */
+  since: number | null;
+};
 
-  const { value: name } = useTypedEmitter(serialized(person.name));
-  const { value: isSeen = false } = useTypedEmitter(serialized(person.seen));
-  const isRunning = useHeld(isSeen, HOLD_TIME);
+/** Someone followed through all cameras, and what is known about them. */
+const PersonPicture: FunctionComponent<{
+  isAway?: boolean;
+  sighting: Sighting;
+  src?: string;
+  title: ComponentChildren;
+}> = ({ isAway = false, sighting, src, title }) => {
+  const { activity, cameras, confidence, heightM, room, since } = sighting;
+
+  const elapsed = useElapsedLabel(useDateFromEpoch(since ?? undefined));
+  const place = isAway ? 'away' : (room ?? 'unknown');
+
+  const facts = [
+    // that is told by the place already
+    activity && !isAway
+      ? getName(activity === 'out of sight' ? 'outOfSight' : activity)
+      : [],
+    typeof heightM === 'number'
+      ? `${heightM.toLocaleString(locale$.value, { maximumFractionDigits: 2 })}\u00A0m`
+      : [],
+    typeof confidence === 'number'
+      ? t(($) => $.sure, { share: getPercentage(confidence) })
+      : [],
+  ].flat();
 
   return (
     <Stream
       isPortrait
+      src={src}
+      subtitle={[getName(place), elapsed ?? []].flat().join(' · ')}
+      title={title}
+    >
+      {facts.join(' · ')}
+      {cameras.length > 0 ? <Key>{cameras.join(', ')}</Key> : null}
+    </Stream>
+  );
+};
+
+/** A member of the household. Only running while a camera sees them. */
+export const PersonStream: FunctionComponent<{ person: TTrackedPerson }> = ({
+  person,
+}) => {
+  const { value: activity } = useTypedEmitter(serialized(person.activity));
+  const { value: awaySince } = useTypedEmitter(serialized(person.awaySince));
+  const { value: cameras } = useTypedEmitter(serialized(person.cameras));
+  const { value: confidence } = useTypedEmitter(serialized(person.confidence));
+  const { value: heightM } = useTypedEmitter(serialized(person.heightM));
+  const { value: isHome } = useTypedEmitter(serialized(person.home));
+  const { value: isSeen = false } = useTypedEmitter(serialized(person.seen));
+  const { value: name } = useTypedEmitter(serialized(person.name));
+  const { value: room } = useTypedEmitter(serialized(person.room));
+  const { value: since } = useTypedEmitter(serialized(person.since));
+
+  const isAway = isHome === false;
+  const isRunning = useHeld(isSeen, HOLD_TIME);
+
+  return (
+    <PersonPicture
+      isAway={isAway}
       src={isRunning && name ? getPersonStream(name) : undefined}
-      subtitle={states[isHome ? 0 : 1]}
       title={<ObjectName object={person} />}
+      sighting={{
+        activity: activity ?? null,
+        cameras: (cameras ?? []) as string[],
+        confidence: confidence ?? null,
+        heightM: heightM ?? null,
+        room: room ?? null,
+        since: (isAway ? awaySince : since) ?? null,
+      }}
     />
   );
 };
 
-type SeenPerson = Person & { key: string; room: string | null };
+type SeenPerson = Person & Sighting & { key: string };
 
 /** Everyone else, as long as a camera sees them. */
 export const OtherPersonStreams: FunctionComponent = () => {
@@ -48,11 +114,10 @@ export const OtherPersonStreams: FunctionComponent = () => {
       {((value ?? []) as SeenPerson[])
         .filter(({ kind }) => kind !== 'member')
         .map((person) => (
-          <Stream
+          <PersonPicture
             key={person.key}
-            isPortrait
+            sighting={person}
             src={getPersonStream(person.name ?? person.key)}
-            subtitle={person.room ? getName(person.room) : null}
             title={getPersonName(person)}
           />
         ))}
