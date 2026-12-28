@@ -10,8 +10,8 @@ import { useRef, useState } from 'preact/hooks';
 import {
   enterFullscreen,
   enterPictureInPicture,
-  isPictureInPictureSupported,
   useIsDetached,
+  useIsPictureInPictureSupported,
 } from '../hooks/use-detached-video.js';
 import { useInView } from '../hooks/use-in-view.js';
 import { useLiveVideo } from '../hooks/use-live-video.js';
@@ -23,35 +23,39 @@ import { isScreensaverActive$ } from '../state/screensaver.js';
 import { t } from '../state/translation.js';
 import { Readable } from './readable.js';
 
-/** Shows a video elsewhere than on the page. */
+/** Shows a video elsewhere than on the page, once it has a picture. */
 const Actions: FunctionComponent<{
   videoRef: RefObject<HTMLVideoElement | null>;
-}> = ({ videoRef }) => (
-  <div className="stream-actions">
-    <button
-      aria-label={t(($) => $.fullscreen)}
-      className="stream-action"
-      type="button"
-      onClick={() => {
-        if (videoRef.current) enterFullscreen(videoRef.current);
-      }}
-    >
-      <Symbol icon={sfArrowUpLeftAndArrowDownRight} />
-    </button>
-    {isPictureInPictureSupported ? (
+}> = ({ videoRef }) => {
+  const isPictureInPictureSupported = useIsPictureInPictureSupported(videoRef);
+
+  return (
+    <div className="stream-actions">
       <button
-        aria-label={t(($) => $.pictureInPicture)}
+        aria-label={t(($) => $.fullscreen)}
         className="stream-action"
         type="button"
         onClick={() => {
-          if (videoRef.current) enterPictureInPicture(videoRef.current);
+          if (videoRef.current) enterFullscreen(videoRef.current);
         }}
       >
-        <Symbol icon={sfInsetFilledBottomrightRectangle} />
+        <Symbol icon={sfArrowUpLeftAndArrowDownRight} />
       </button>
-    ) : null}
-  </div>
-);
+      {isPictureInPictureSupported ? (
+        <button
+          aria-label={t(($) => $.pictureInPicture)}
+          className="stream-action"
+          type="button"
+          onClick={() => {
+            if (videoRef.current) enterPictureInPicture(videoRef.current);
+          }}
+        >
+          <Symbol icon={sfInsetFilledBottomrightRectangle} />
+        </button>
+      ) : null}
+    </div>
+  );
+};
 
 /**
  * What a camera sees right now. It runs as long as it can be seen, a press

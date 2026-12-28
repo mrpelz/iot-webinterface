@@ -5,6 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 type SafariVideo = HTMLVideoElement & {
   webkitEnterFullscreen?: () => void;
   webkitPresentationMode?: 'fullscreen' | 'inline' | 'picture-in-picture';
+  webkitSupportsPresentationMode?: (mode: 'picture-in-picture') => boolean;
 };
 
 const events = [
@@ -14,7 +15,27 @@ const events = [
   'webkitpresentationmodechanged',
 ];
 
-export const isPictureInPictureSupported = document.pictureInPictureEnabled;
+/**
+ * Whether a video can be in a window of its own, to be used once it has a
+ * picture. In apps on the home screen, iOS wrongly claims that it's possible:
+ * only the function of Safari tells the truth there (WebKit bug 303885).
+ */
+export const useIsPictureInPictureSupported = (
+  ref: RefObject<HTMLVideoElement | null>,
+): boolean => {
+  const [isSupported, setSupported] = useState(false);
+
+  useEffect(() => {
+    const video = ref.current as SafariVideo | null;
+
+    setSupported(
+      video?.webkitSupportsPresentationMode?.('picture-in-picture') ??
+        document.pictureInPictureEnabled,
+    );
+  }, [ref]);
+
+  return isSupported;
+};
 
 export const enterFullscreen = (video: SafariVideo): void => {
   if ('requestFullscreen' in video) {
