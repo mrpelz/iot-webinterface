@@ -1,4 +1,7 @@
 import type {
+  BufferGeometry,
+  Group,
+  MeshLambertNodeMaterial,
   MeshLambertNodeMaterialParameters,
   Node,
   Object3D,
@@ -9,6 +12,7 @@ import closedFloorPlanSTL from '../../../common/assets/floor-plan/floor-plan_wit
 import { Person } from '../../hooks/use-occupancy.js';
 import { RoomName } from '../../state/navigation.js';
 import { createSun, loadDaylight, SunOnMap } from './map-light.js';
+import { Opening, openings } from './map-openings.js';
 import { getCenter, MapRoom, mapRooms, Point } from './map-rooms.js';
 
 /**
@@ -73,7 +77,9 @@ export type RoomOnMap = {
   occupiedAreas: string[];
 };
 
+/** What's on the map: the state of `openings` is in the same order as they are. */
 export type ShownOnMap = {
+  areOpen: boolean[];
   people: PersonOnMap[];
   rooms: RoomOnMap[];
   sun: SunOnMap;
@@ -82,8 +88,14 @@ export type ShownOnMap = {
 const colors = {
   cut: '#8e8e93',
   floor: '#e3cfb4',
+  frame: '#ffffff',
+  glass: '#a8d4ff',
   wall: '#ffffff',
 };
+
+// of what turns, in m
+const LEAF_THICKNESS = 0.04;
+const FRAME_WIDTH = 0.07;
 
 const loadThree = () =>
   Promise.all([
@@ -134,7 +146,7 @@ export const showMap = async (
    * LIGHT
    */
 
-  const { setSun } = createSun(three, plan, center);
+  const { setSun, updateShadows } = createSun(three, plan, center);
 
   // also for what isn't placed directly in the plan
   const toPlan = tsl.uniform(plan.matrixWorld.clone().invert());
@@ -450,6 +462,120 @@ export const showMap = async (
   };
 
   /**
+   * DOORS AND WINDOWS
+   */
+
+  const isInWall = (
+    [x_, y_]: Point,
+    { max, min }: (typeof outerWalls)[number],
+  ) => x_ > min[0] && x_ < max[0] && y_ > min[1] && y_ < max[1];
+
+  // drawn as if it was closed, along `x` from its hinge on
+  const createLeaf = ({ bottom, end, hinge, kind, top }: Opening): Group => {
+    const width = Math.hypot(end[0] - hinge[0], end[1] - hinge[1]);
+    const height = top - bottom;
+
+    const shape = new three.Shape()
+      .lineTo(width, 0)
+      .lineTo(width, height)
+      .lineTo(0, height);
+
+    const leaf = new three.Group();
+    const addPart = (
+      partGeometry: BufferGeometry,
+      partMaterial: MeshLambertNodeMaterial,
+    ) => {
+      // the shape is flat on the ground at first
+      const part = new three.Mesh(
+        partGeometry.rotateX(Math.PI / 2).translate(0, 0, bottom),
+        partMaterial,
+      );
+      leaf.add(part);
+
+      // only as much of it as of the wall it's in
+      const wall = walls.find((outerWall) => isInWall(hinge, outerWall));
+      if (wall) {
+        partMaterial.maskNode = tsl.positionGeometry.z.lessThan(wall.height);
+      }
+
+      return part;
+    };
+
+    if (kind === 'window') {
+      const pane = new three.PlaneGeometry(width, height).translate(
+        width / 2,
+        height / 2,
+        0,
+      );
+      addPart(
+        pane,
+        createMaterial(tsl.color(colors.glass), {
+          depthWrite: false,
+          opacity: 0.25,
+          side: three.DoubleSide,
+          transparent: true,
+        }),
+      );
+
+      shape.holes.push(
+        new three.Path()
+          .moveTo(FRAME_WIDTH, FRAME_WIDTH)
+          .lineTo(FRAME_WIDTH, height - FRAME_WIDTH)
+          .lineTo(width - FRAME_WIDTH, height - FRAME_WIDTH)
+          .lineTo(width - FRAME_WIDTH, FRAME_WIDTH),
+      );
+    }
+
+    const frame = addPart(
+      new three.ExtrudeGeometry(shape, {
+        bevelEnabled: false,
+        depth: LEAF_THICKNESS,
+      }).translate(0, 0, -LEAF_THICKNESS / 2),
+      createMaterial(tsl.color(colors.frame)),
+    );
+    frame.castShadow = true;
+    frame.receiveShadow = true;
+
+    return leaf;
+  };
+
+  const leaves = openings.map((opening) => {
+    const { end, hinge } = opening;
+    const closedAngle = Math.atan2(end[1] - hinge[1], end[0] - hinge[0]);
+
+    const leaf = createLeaf(opening);
+    leaf.position.set(...hinge, 0);
+    leaf.rotation.z = closedAngle;
+    plan.add(leaf);
+
+    return { closedAngle, leaf, opening, targetAngle: closedAngle };
+  });
+
+  const setOpen = (areOpen: boolean[]) => {
+    for (const [index, leaf] of leaves.entries()) {
+      leaf.targetAngle =
+        leaf.closedAngle +
+        (areOpen[index] ? three.MathUtils.degToRad(leaf.opening.angle) : 0);
+    }
+  };
+
+  const moveLeaves = () => {
+    let isMoving = false;
+
+    for (const { leaf, targetAngle } of leaves) {
+      const angle = targetAngle - leaf.rotation.z;
+      if (Math.abs(angle) < 0.01) continue;
+
+      leaf.rotation.z += angle * 0.15;
+      isMoving = true;
+    }
+
+    if (isMoving) updateShadows();
+
+    return isMoving;
+  };
+
+  /**
    * RENDERING, only as something has changed
    */
 
@@ -478,7 +604,7 @@ export const showMap = async (
   let lastTime: number | undefined;
 
   const animate = (time: number) => {
-    const isMoving = movePeople();
+    const isMoving = [movePeople(), moveLeaves()].some(Boolean);
     if (isRotating) controls.update((time - (lastTime ?? time)) / 1000);
     lastTime = time;
 
@@ -489,7 +615,8 @@ export const showMap = async (
   if (isRotating) frame = requestAnimationFrame(animate);
 
   let lastSun: SunOnMap | undefined;
-  const update = ({ people, rooms: shownRooms, sun }: ShownOnMap) => {
+  const update = ({ areOpen, people, rooms: shownRooms, sun }: ShownOnMap) => {
+    setOpen(areOpen);
     setPeople(people);
     setRooms(shownRooms);
     if (

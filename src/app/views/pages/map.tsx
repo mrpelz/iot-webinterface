@@ -7,11 +7,12 @@ import { serialized } from '../../api.js';
 import { useTypedEmitter, useTypedEmitters } from '../../hooks/use-api.js';
 import { getPersonName, Person } from '../../hooks/use-occupancy.js';
 import { useIsShown } from '../../hooks/use-route.js';
-import { TRoomTracking, TTrackedPerson } from '../../objects.js';
+import { TOpenSensor, TRoomTracking, TTrackedPerson } from '../../objects.js';
 import { building$, RoomName, rooms$ } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getName } from '../../state/translation.js';
 import { SunOnMap } from './map-light.js';
+import { openings } from './map-openings.js';
 import { getCenter, getPlace, MapRoom, mapRooms, Point } from './map-rooms.js';
 import { PersonOnMap, RoomOnMap, showMap } from './map-scene.js';
 
@@ -99,6 +100,22 @@ const useRoomsOnMap = (): RoomOnMap[] => {
   }));
 };
 
+/** Which of the `openings` are open, as far as there is a sensor. */
+const useAreOpen = (): boolean[] => {
+  const sensors = openings.map(({ sensor }) => {
+    if (!sensor) return undefined;
+
+    const [roomName, name] = sensor;
+    const room = rooms$.value?.find(({ $ }) => $ === roomName);
+
+    return (room as Record<string, TOpenSensor> | undefined)?.[name];
+  });
+
+  return useTypedEmitters(
+    sensors.map((sensor) => serialized(sensor?.open.main)),
+  ).map(Boolean);
+};
+
 // as long as it isn't known: on a day in spring, in the afternoon
 const DEFAULT_SUN = { azimuth: 225, elevation: 40 };
 
@@ -138,11 +155,12 @@ export const HomeMap: FunctionComponent<{ isRotating?: boolean }> = ({
 
   const people = usePeopleOnMap();
   const rooms = useRoomsOnMap();
+  const areOpen = useAreOpen();
   const sun = useSunOnMap();
   const isShown = useIsShown();
 
   useEffect(() => {
-    if (isShown) scene?.update({ people, rooms, sun });
+    if (isShown) scene?.update({ areOpen, people, rooms, sun });
   });
 
   return (

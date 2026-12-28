@@ -105,7 +105,7 @@ export const useTypedEmitters = <
   S extends InteractionReference<R, InteractionType.EMIT>,
   T extends ValueType,
 >(
-  objects: { state: S; valueType: T }[],
+  objects: ({ state: S; valueType: T } | undefined)[],
 ): (TValueType[T] | undefined)[] =>
   objects.map((object) => api.typedEmitter$(object).value);
 
