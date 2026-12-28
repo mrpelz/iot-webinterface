@@ -18,9 +18,9 @@ export type Camera = {
 /** The cameras, in the order they are shown. */
 export const cameras: readonly Camera[] = [
   { name: 'flur', rooms: ['hallway'], trackerName: 'hallway' },
-  { name: 'camera3', rooms: ['kitchen'], trackerName: 'camera3' },
+  { name: 'camera3', rooms: ['hallway'], trackerName: 'camera3' },
   { name: 'camera4', rooms: ['livingRoom', 'office'], trackerName: 'camera4' },
-  { name: 'camera2', rooms: ['hallway'], trackerName: 'camera2' },
+  { name: 'camera2', rooms: ['kitchen'], trackerName: 'camera2' },
 ];
 
 const getStream = (...path: string[]) =>
