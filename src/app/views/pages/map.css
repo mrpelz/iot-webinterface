@@ -1,13 +1,13 @@
 /* Fills the page next to the sidebar. Its title is below, but visible: only the
    plan is opaque. */
-.floor-plan {
+.map {
   position: absolute;
   inset: 0;
   inset-inline-start: var(--uikit-layout-inset-start, 0);
 }
 
 /* The name of someone on the map, above its place there. */
-.floor-plan-person {
+.map-person {
   position: absolute;
   padding: 2px 8px;
   border-radius: 100px;

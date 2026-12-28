@@ -21,9 +21,9 @@ import { Details } from '../details/main.js';
 import { ObjectName } from '../key.js';
 import { Devices } from '../pages/devices.js';
 import { Diagnostics } from '../pages/diagnostics.js';
-import { FloorPlan } from '../pages/floor-plan.js';
 import { Hierarchy } from '../pages/hierarchy.js';
 import { Log } from '../pages/log.js';
+import { HomeMap } from '../pages/map.js';
 import { Test } from '../pages/navigation-test.js';
 import { Quote } from '../pages/quote.js';
 import { Global, Room } from '../pages/room.js';
@@ -47,7 +47,7 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
       return <Global />;
     }
     case 'map': {
-      return <FloorPlan />;
+      return <HomeMap />;
     }
     case 'settings': {
       return <Settings />;

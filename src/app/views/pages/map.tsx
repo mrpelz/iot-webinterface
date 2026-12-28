@@ -1,4 +1,4 @@
-import './floor-plan.css';
+import './map.css';
 
 import { FunctionComponent } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -8,7 +8,7 @@ import { useTypedEmitter } from '../../hooks/use-api.js';
 import { getPersonName, Person } from '../../hooks/use-occupancy.js';
 import { useIsShown } from '../../hooks/use-route.js';
 import { building$ } from '../../state/navigation.js';
-import { showFloorPlan } from './floor-plan-scene.js';
+import { showMap } from './map-scene.js';
 
 type SeenPerson = Person & {
   key: string;
@@ -38,18 +38,17 @@ const usePeopleOnMap = () => {
   );
 };
 
-export const FloorPlan: FunctionComponent<{ isRotating?: boolean }> = ({
+export const HomeMap: FunctionComponent<{ isRotating?: boolean }> = ({
   isRotating = false,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const [scene, setScene] =
-    useState<Awaited<ReturnType<typeof showFloorPlan>>>();
+  const [scene, setScene] = useState<Awaited<ReturnType<typeof showMap>>>();
 
   useEffect(() => {
     const { current: element } = ref;
     if (!element) return undefined;
 
-    const showing = showFloorPlan(element, isRotating);
+    const showing = showMap(element, isRotating);
     showing.then(setScene);
 
     return () => {
@@ -67,7 +66,7 @@ export const FloorPlan: FunctionComponent<{ isRotating?: boolean }> = ({
   return (
     <div
       ref={ref}
-      className="floor-plan"
+      className="map"
     />
   );
 };

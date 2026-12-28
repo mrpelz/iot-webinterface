@@ -70,10 +70,10 @@ const loadThree = () =>
   ]);
 
 /**
- * Shows the floor plan in an element, and the people in there. It's turned by
+ * Shows the map in an element, and the people in there. It's turned by
  * hand, or by itself.
  */
-export const showFloorPlan = async (
+export const showMap = async (
   element: HTMLElement,
   isRotating: boolean,
 ): Promise<{
@@ -202,7 +202,7 @@ export const showFloorPlan = async (
     plan.add(mesh);
 
     const name = document.createElement('span');
-    name.className = 'floor-plan-person';
+    name.className = 'map-person';
     name.textContent = label;
     element.append(name);
 
