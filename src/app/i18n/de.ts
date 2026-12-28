@@ -257,6 +257,8 @@ export const de: Record<keyof typeof en, string> = {
   refresh: 'Aktualisieren',
   relativeHumidity: 'Relative Luftfeuchtigkeit',
   remainingTime: 'Verbleibende Zeit',
+  repeated_one: '{{count}} Mal wiederholt',
+  repeated_other: '{{count}} Mal wiederholt',
   reset: 'Zurücksetzen',
   resetCards: 'Karten Zurücksetzen',
   resetCardsDescription:
@@ -292,6 +294,7 @@ export const de: Record<keyof typeof en, string> = {
   showLog: 'Protokoll Anzeigen',
   showMembers: 'Mitglieder Zeigen',
   since: 'Seit',
+  sinceTime: 'seit {{time}}',
   sliders: 'Regler',
   sonninstraße16: 'Sonninstraße 16',
   source: 'Quelle',

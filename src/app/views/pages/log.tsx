@@ -1,7 +1,7 @@
 import './log.css';
 
 import { List, Menu, useScrollDirection } from '@mrpelz/uikit-ish';
-import { FunctionComponent } from 'preact';
+import { Fragment, FunctionComponent } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 
 import { useLocalStorage } from '../../hooks/use-local-storage.js';
@@ -110,14 +110,60 @@ const EntryItem: FunctionComponent<{ entry: LogEntry }> = ({ entry }) => {
   );
 };
 
+// how often an entry was repeated, and all those entries once it's opened
+const RepeatedItems: FunctionComponent<{ entries: LogEntry[] }> = ({
+  entries,
+}) => {
+  const [isOpen, setOpen] = useState(false);
+  const first = useAbsoluteTimeLabel(
+    useDateFromEpoch(entries.at(-1)?.date.epoch),
+  );
+
+  return (
+    <List.CollapsibleRoot
+      open={isOpen}
+      onOpenChange={setOpen}
+    >
+      <List.Item>
+        <List.Content>
+          <List.Title render={<List.CollapsibleTrigger />}>
+            {t(($) => $.repeated, { count: entries.length })}
+          </List.Title>
+        </List.Content>
+        <List.Trailing>
+          {first ? (
+            <List.Detail>{t(($) => $.sinceTime, { time: first })}</List.Detail>
+          ) : null}
+          <List.Disclosure />
+        </List.Trailing>
+      </List.Item>
+      <List.CollapsiblePanel>
+        {/* there can be thousands */}
+        {isOpen
+          ? entries.map((entry) => (
+              <EntryItem
+                key={entry.id}
+                entry={entry}
+              />
+            ))
+          : null}
+      </List.CollapsiblePanel>
+    </List.CollapsibleRoot>
+  );
+};
+
+const isRepeated = (a: LogEntry, b: LogEntry) =>
+  a.body === b.body && a.head === b.head && a.level === b.level;
+
 type Section = {
-  entries: LogEntry[];
+  /** Entries in a row which are the same, usually it's just one. */
+  repetitions: LogEntry[][];
   /** When a separator was inserted above it. */
   until?: number;
 };
 
 const EntriesSection: FunctionComponent<{ section: Section }> = ({
-  section: { entries, until },
+  section: { repetitions, until },
 }) => {
   const time = useAbsoluteTimeLabel(useDateFromEpoch(until));
 
@@ -128,14 +174,17 @@ const EntriesSection: FunctionComponent<{ section: Section }> = ({
           <List.Title>{t(($) => $.entriesUntil, { time })}</List.Title>
         </List.Header>
       ) : null}
-      {entries.length > 0 ? (
+      {repetitions.length > 0 ? (
         <List.Group>
-          {entries.map((entry) => (
-            <EntryItem
-              key={entry.id}
-              entry={entry}
-            />
-          ))}
+          {repetitions.map(([latest, ...others]) =>
+            latest ? (
+              // new ones are added in front, so the last one stays the same
+              <Fragment key={(others.at(-1) ?? latest).id}>
+                <EntryItem entry={latest} />
+                {others.length > 0 ? <RepeatedItems entries={others} /> : null}
+              </Fragment>
+            ) : null,
+          )}
         </List.Group>
       ) : null}
     </List.Section>
@@ -172,17 +221,26 @@ export const Log: FunctionComponent<{ path: string; source?: string }> = ({
   const [limit, setLimit] = useState(PAGE_SIZE);
 
   const [sections, hasMore] = useMemo(() => {
-    const result: Section[] = [{ entries: [] }];
+    const result: Section[] = [{ repetitions: [] }];
     let count = 0;
 
     for (const entry of entries) {
       const until = separators[entry.id];
-      if (until) result.push({ entries: [], until });
+      if (until) result.push({ repetitions: [], until });
 
       if (source !== ALL_SOURCES && getSource(entry) !== source) continue;
+
+      const repetitions = result.at(-1)?.repetitions;
+      const repetition = repetitions?.at(-1);
+
+      if (repetition?.[0] && isRepeated(repetition[0], entry)) {
+        repetition.push(entry);
+        continue;
+      }
+
       if (count === limit) return [result, true];
 
-      result.at(-1)?.entries.push(entry);
+      repetitions?.push([entry]);
       count += 1;
     }
 

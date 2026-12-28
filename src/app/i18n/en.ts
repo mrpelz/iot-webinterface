@@ -259,6 +259,8 @@ export const en = {
   refresh: 'Refresh',
   relativeHumidity: 'Relative Humidity',
   remainingTime: 'Remaining Time',
+  repeated_one: 'Repeated {{count}} time',
+  repeated_other: 'Repeated {{count}} times',
   reset: 'Reset',
   resetCards: 'Reset Cards',
   resetCardsDescription:
@@ -293,6 +295,7 @@ export const en = {
   showLog: 'Show Log',
   showMembers: 'Show Members',
   since: 'Since',
+  sinceTime: 'since {{time}}',
   sliders: 'Sliders',
   sonninstraße16: 'Sonninstraße 16',
   source: 'Source',
