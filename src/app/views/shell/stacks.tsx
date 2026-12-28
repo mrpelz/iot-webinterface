@@ -83,6 +83,7 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
       <Screen title={t(($) => $[log.page])}>
         <Log
           path={LOG_PATHS[log.page]}
+          rawSource={log.page === 'log'}
           source={log.source}
         />
       </Screen>

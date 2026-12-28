@@ -183,16 +183,17 @@ export const FlipItem: FunctionComponent<{
   );
 };
 
-export const Option: FunctionComponent<{ value: string }> = ({
+export const Option: FunctionComponent<{ raw?: boolean; value: string }> = ({
   children,
   value,
+  raw = false,
 }) => (
   <Menu.RadioItem
     closeOnClick
     value={value}
   >
     <Menu.RadioItemIndicator />
-    <Menu.Label>{children ?? getName(value)}</Menu.Label>
+    <Menu.Label>{children ?? (raw ? value : getName(value))}</Menu.Label>
   </Menu.RadioItem>
 );
 
@@ -203,13 +204,15 @@ export const SelectItem: FunctionComponent<{
   i18nKey: TextKey;
   label?: string;
   onChange: (value: string) => void;
+  raw?: boolean;
   value?: string;
 }> = ({
   children,
   disabled = false,
   i18nKey,
+  raw = false,
   value,
-  label = value && getName(value),
+  label = value && (raw ? value : getName(value)),
   onChange,
 }) => {
   const id = useId();

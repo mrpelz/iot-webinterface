@@ -39,7 +39,12 @@ const LEVEL_WARNING = LEVELS.indexOf('WARNING');
 const PATH = /(?<path>(?:[a-zß][\da-zß]*\.)+[a-zß][\da-zß]*)/iu;
 
 // `head` is the place in the hierarchy an entry is about, or any other name
-const getSource = ({ head }: LogEntry) => head?.split('.').at(-1);
+const getSource = ({ head }: LogEntry, raw: boolean) => {
+  if (!head) return '<empty>';
+  if (raw) return head;
+
+  return head?.split('.').at(-1);
+};
 
 // leads to a place in the hierarchy, its path relative to that of the entry
 const Path: FunctionComponent<{ head?: string; path: string }> = ({
@@ -62,10 +67,13 @@ const Path: FunctionComponent<{ head?: string; path: string }> = ({
   );
 };
 
-const EntryItem: FunctionComponent<{ entry: LogEntry }> = ({ entry }) => {
+const EntryItem: FunctionComponent<{
+  entry: LogEntry;
+  rawSource: boolean;
+}> = ({ entry, rawSource }) => {
   const { body, date, head, level } = entry;
 
-  const source = getSource(entry);
+  const source = getSource(entry, rawSource);
   const time = useAbsoluteTimeLabel(useDateFromEpoch(date.epoch));
 
   return (
@@ -76,7 +84,7 @@ const EntryItem: FunctionComponent<{ entry: LogEntry }> = ({ entry }) => {
           {source ? (
             <>
               {' · '}
-              {getName(source)}
+              {rawSource ? source : getName(source)}
             </>
           ) : null}
           {level <= LEVEL_WARNING ? (
@@ -111,9 +119,10 @@ const EntryItem: FunctionComponent<{ entry: LogEntry }> = ({ entry }) => {
 };
 
 // how often an entry was repeated, and all those entries once it's opened
-const RepeatedItems: FunctionComponent<{ entries: LogEntry[] }> = ({
-  entries,
-}) => {
+const RepeatedItems: FunctionComponent<{
+  entries: LogEntry[];
+  rawSource: boolean;
+}> = ({ entries, rawSource }) => {
   const [isOpen, setOpen] = useState(false);
   const first = useAbsoluteTimeLabel(
     useDateFromEpoch(entries.at(-1)?.date.epoch),
@@ -144,6 +153,7 @@ const RepeatedItems: FunctionComponent<{ entries: LogEntry[] }> = ({
               <EntryItem
                 key={entry.id}
                 entry={entry}
+                rawSource={rawSource}
               />
             ))
           : null}
@@ -162,9 +172,10 @@ type Section = {
   until?: number;
 };
 
-const EntriesSection: FunctionComponent<{ section: Section }> = ({
-  section: { repetitions, until },
-}) => {
+const EntriesSection: FunctionComponent<{
+  rawSource: boolean;
+  section: Section;
+}> = ({ section: { repetitions, until }, rawSource }) => {
   const time = useAbsoluteTimeLabel(useDateFromEpoch(until));
 
   return (
@@ -180,8 +191,16 @@ const EntriesSection: FunctionComponent<{ section: Section }> = ({
             latest ? (
               // new ones are added in front, so the last one stays the same
               <Fragment key={(others.at(-1) ?? latest).id}>
-                <EntryItem entry={latest} />
-                {others.length > 0 ? <RepeatedItems entries={others} /> : null}
+                <EntryItem
+                  entry={latest}
+                  rawSource={rawSource}
+                />
+                {others.length > 0 ? (
+                  <RepeatedItems
+                    entries={others}
+                    rawSource={rawSource}
+                  />
+                ) : null}
               </Fragment>
             ) : null,
           )}
@@ -192,10 +211,11 @@ const EntriesSection: FunctionComponent<{ section: Section }> = ({
 };
 
 /** A log of the backend, the latest entries first. */
-export const Log: FunctionComponent<{ path: string; source?: string }> = ({
-  path,
-  source: givenSource,
-}) => {
+export const Log: FunctionComponent<{
+  path: string;
+  rawSource?: boolean;
+  source?: string;
+}> = ({ path, source: givenSource, rawSource = false }) => {
   // while reading older entries, no new ones are added: they'd move the page
   const { atTop } = useScrollDirection();
   const entries = useLog(path, !useIsShown() || !atTop);
@@ -207,10 +227,10 @@ export const Log: FunctionComponent<{ path: string; source?: string }> = ({
   const setSource = givenSource ? chooseSource : storeSource;
   const sources = useMemo(
     () =>
-      Array.from(new Set(entries.map((entry) => getSource(entry))))
+      Array.from(new Set(entries.map((entry) => getSource(entry, rawSource))))
         .filter((name) => name !== undefined)
         .toSorted(),
-    [entries],
+    [entries, rawSource],
   );
 
   // when a separator was inserted, by the latest entry at that time
@@ -228,7 +248,9 @@ export const Log: FunctionComponent<{ path: string; source?: string }> = ({
       const until = separators[entry.id];
       if (until) result.push({ repetitions: [], until });
 
-      if (source !== ALL_SOURCES && getSource(entry) !== source) continue;
+      if (source !== ALL_SOURCES && getSource(entry, rawSource) !== source) {
+        continue;
+      }
 
       const repetitions = result.at(-1)?.repetitions;
       const repetition = repetitions?.at(-1);
@@ -245,7 +267,7 @@ export const Log: FunctionComponent<{ path: string; source?: string }> = ({
     }
 
     return [result, false];
-  }, [entries, limit, separators, source]);
+  }, [entries, limit, rawSource, separators, source]);
 
   return (
     <List.Root>
@@ -253,6 +275,7 @@ export const Log: FunctionComponent<{ path: string; source?: string }> = ({
         <List.Group>
           <SelectItem
             i18nKey="source"
+            raw={rawSource}
             value={source}
             onChange={setSource}
           >
@@ -261,6 +284,7 @@ export const Log: FunctionComponent<{ path: string; source?: string }> = ({
             {sources.map((name) => (
               <Option
                 key={name}
+                raw={rawSource}
                 value={name}
               />
             ))}
@@ -279,6 +303,7 @@ export const Log: FunctionComponent<{ path: string; source?: string }> = ({
       {sections.map((section) => (
         <EntriesSection
           key={section.until}
+          rawSource={rawSource}
           section={section}
         />
       ))}
