@@ -198,14 +198,11 @@ class Api implements API_WORKER_API {
     });
   }
 
-  async init(): Promise<void> {
+  /** Once the hierarchy is stored, tells whether the backend is connected. */
+  async init(): Promise<boolean> {
     await this._init;
 
-    this._notifier.postMessage('hierarchy');
-  }
-
-  async onConnection(): Promise<void> {
-    this._notifier.postMessage(this._websocketStatus.value);
+    return this._websocketOnline.value;
   }
 
   async triggerCollector<T>(reference: string, value: T) {
@@ -227,7 +224,6 @@ self.addEventListener('connect', async ({ ports: [port] }) => {
   if (debug) console.debug('new connection');
 
   expose(api, port);
-  api.onConnection();
 });
 
 if (!('SharedWorkerGlobalScope' in self)) expose(api);

@@ -47,7 +47,6 @@ export type API_VALUES = [reference: string, value: unknown][];
 
 export abstract class API_WORKER_API {
   clearStores: () => Promise<void>;
-  init: () => Promise<void>;
-  onConnection: () => Promise<void>;
+  init: () => Promise<boolean>;
   triggerCollector: <T>(reference: string, value: T) => Promise<void>;
 };

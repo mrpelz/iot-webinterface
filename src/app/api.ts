@@ -81,9 +81,6 @@ export class Api {
 
     this._notifier = new BroadcastChannel(`${OBSERVE_NOTIFIER}_${workerName}`);
 
-    const { promise, resolve } = Promise.withResolvers<void>();
-    this.isInit = promise;
-
     const isWebsocketOnline$ = signal(false);
     this.isWebsocketOnline$ = readOnly(isWebsocketOnline$);
 
@@ -92,26 +89,27 @@ export class Api {
 
     this._notifier.addEventListener(
       'message',
-      async ({ data }: MessageEvent<API_VALUES | string>) => {
+      ({ data }: MessageEvent<API_VALUES | string>) => {
         if (Array.isArray(data)) {
           batch(() => {
             for (const [reference, value] of data) {
               this._getValue(reference).value = value;
             }
           });
-        } else if (data === 'hierarchy') {
-          this._hierarchy = await get('hierarchy', this._stateStore);
-          this._paths = undefined;
-
-          await storedValues;
-          resolve();
         } else if (data === 'online' || data === 'offline') {
           isWebsocketOnline$.value = data === 'online';
         }
       },
     );
 
-    this._api.init();
+    // waits for its answer, as a message can be missed right at the start
+    const init = async () => {
+      isWebsocketOnline$.value = await this._api.init();
+      this._hierarchy = await get('hierarchy', this._stateStore);
+
+      await storedValues;
+    };
+    this.isInit = init();
   }
 
   // All places an object is found at, by its `$id`. Lists are left out, they
