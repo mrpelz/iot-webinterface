@@ -5,9 +5,9 @@ import './state/menu.js';
 import './state/navigation.js';
 import './state/screensaver.js';
 import './state/stacks.js';
-import './state/visibility.js';
 
 import {
+  refreshSettings,
   Settings,
   Styles,
   useFocusShiftPrevention,
@@ -15,9 +15,11 @@ import {
   Viewport,
 } from '@mrpelz/uikit-ish';
 import { FunctionComponent, render as preactRender } from 'preact';
+import { useEffect } from 'preact/hooks';
 
 import { theme$ } from './state/theme.js';
 import { language$, locale$ } from './state/translation.js';
+import { isVisible$ } from './state/visibility.js';
 import { Screensaver } from './views/screensaver.js';
 import { App } from './views/shell/app.js';
 
@@ -26,6 +28,12 @@ export const Root: FunctionComponent = () => {
   useFocusShiftPrevention();
 
   const theme = theme$.value;
+  const isVisible = isVisible$.value;
+
+  // the text size may have been changed meanwhile, the system doesn't tell
+  useEffect(() => {
+    if (isVisible) refreshSettings();
+  }, [isVisible]);
 
   return (
     <>

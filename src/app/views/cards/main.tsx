@@ -2,7 +2,7 @@ import './main.css';
 
 import { Grid, Typography, useTextActionsPrevention } from '@mrpelz/uikit-ish';
 import { FunctionComponent, VNode } from 'preact';
-import { useContext, useRef } from 'preact/hooks';
+import { useContext, useId, useRef } from 'preact/hooks';
 
 import { AnyObject, getId } from '../../api.js';
 import {
@@ -237,6 +237,7 @@ export const CardSection: FunctionComponent<{
   objects: object[];
 }> = ({ i18nKey, objects }) => {
   const { isEditing } = useContext(EditingContext);
+  const titleId = useId();
 
   const cards = new Map(
     objects.map((object) => [getId(object), getCard(object as AnyObject)]),
@@ -255,6 +256,7 @@ export const CardSection: FunctionComponent<{
 
   return (
     <Grid.Section
+      aria-labelledby={i18nKey ? titleId : undefined}
       // once it was edited, it stays as it looked then
       dense={!isChanged}
       reorderHandle={handle}
@@ -263,6 +265,7 @@ export const CardSection: FunctionComponent<{
         <Grid.Header className="cards-header">
           {i18nKey ? (
             <Typography
+              id={titleId}
               render={<h2 />}
               textStyle="headline"
             >

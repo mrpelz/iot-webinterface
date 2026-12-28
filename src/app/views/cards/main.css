@@ -33,9 +33,10 @@
   line-clamp: 1;
 }
 
-/* An old value is still shown, but not as if it was measured just now. */
+/* An old value is still shown, but not as if it was measured just now. (By its
+   color: iOS can't scroll what has an `opacity` as smoothly.) */
 .cards [data-outdated] .uikit-card-value {
-  opacity: 0.5;
+  color: color-mix(in srgb, var(--uikit-glass-content-secondary) 60%, transparent);
 }
 
 .cards .card-warning {
