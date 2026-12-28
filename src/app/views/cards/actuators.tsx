@@ -1,4 +1,10 @@
-import { CardActions, cardSizes, ControlCards } from '@mrpelz/uikit-ish';
+import {
+  Card,
+  CardActions,
+  cardSizes,
+  ControlCards,
+  Symbol,
+} from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useRef } from 'preact/hooks';
 
@@ -8,6 +14,7 @@ import { useActuator } from '../../hooks/use-actuator.js';
 import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
 import { useDraft } from '../../hooks/use-draft.js';
 import { useOnChange } from '../../hooks/use-on-change.js';
+import { useSettable } from '../../hooks/use-settable.js';
 import {
   TBinaryActuator,
   TBrightnessActuator,
@@ -18,6 +25,7 @@ import { TimeLabel } from '../time-label.js';
 import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
 import { useCardProps } from './props.js';
+import { CardSwitch, SwitchedCard } from './switched.js';
 
 const NARROW = { style: 'narrow' } as const;
 const PERCENT = { style: 'percent' } as const;
@@ -31,40 +39,39 @@ export const SwitchCard: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   actuator: TBinaryActuator;
-}> = ({ actuator }) => {
-  const { flip, isOn, states } = useActuator(actuator);
-
-  return (
-    <CardItem
-      object={actuator}
-      supportedSizes={cardSizes.binaryControl}
+}> = ({ actuator }) => (
+  <CardItem
+    object={actuator}
+    supportedSizes={cardSizes.binaryControl}
+  >
+    <SwitchedCard
+      {...useActuator(actuator)}
+      {...useCardProps(actuator)}
+      tint={getTint(actuator)}
     >
-      <ControlCards.Switch
-        {...useCardProps(actuator)}
-        checked={isOn}
-        states={states}
-        tint={getTint(actuator)}
-        onCheckedChange={flip}
-      >
-        <DetailsButton object={actuator} />
-      </ControlCards.Switch>
-    </CardItem>
-  );
-};
+      <DetailsButton object={actuator} />
+    </SwitchedCard>
+  </CardItem>
+);
 
 export const BrightnessCard: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   actuator: TBrightnessActuator;
 }> = ({ actuator }) => {
-  const { flip, isOn, states } = useActuator(actuator);
+  const { isOn, states, ...switchProps } = useActuator(actuator);
+  const { className, emphasizedIcon, icon, label } = useCardProps(actuator);
+  const tint = getTint(actuator);
 
-  const { value } = useTypedEmitter(serialized(actuator.brightness));
+  // what it's set to, not to jump back until the lamp is there
+  const { setValue = 0 } = useSettable(serialized(actuator.brightness));
   const [brightness, setBrightness] = useDraft(
-    // `null` until the lamp has reported it
-    typeof value === 'number' ? value : 0,
+    setValue,
     useTypedCollector(serialized(actuator.brightness)),
   );
+
+  const getText = (percentage: string) =>
+    [states[isOn ? 0 : 1], percentage].join(' · ');
 
   return (
     <CardItem
@@ -73,21 +80,39 @@ export const BrightnessCard: FunctionComponent<{
       object={actuator}
       supportedSizes={cardSizes.numericalControl}
     >
-      <ControlCards.Slider
-        {...useCardProps(actuator)}
-        brightness
-        checked={isOn}
-        format={PERCENT}
-        locale={locale$.value}
-        max={1}
-        states={states}
-        tint={getTint(actuator)}
-        value={brightness}
-        onCheckedChange={flip}
-        onValueChange={setBrightness}
+      {/* `ControlCards.Slider`, but for the switch: see `SwitchedCard` */}
+      <Card.Root
+        active={false}
+        className={className}
       >
+        <Card.Symbol active={isOn && brightness > 0}>
+          <Symbol
+            box="square"
+            emphasizedIcon={emphasizedIcon}
+            icon={icon}
+          />
+        </Card.Symbol>
+        <Card.Slider
+          format={PERCENT}
+          getAriaValueText={getText}
+          label={label}
+          locale={locale$.value}
+          max={1}
+          min={0}
+          tint={tint}
+          value={brightness}
+          onPress={switchProps.flip}
+          onValueChange={setBrightness}
+        >
+          {getText}
+        </Card.Slider>
+        <CardSwitch
+          {...switchProps}
+          label={label}
+          tint={tint}
+        />
         <DetailsButton object={actuator} />
-      </ControlCards.Slider>
+      </Card.Root>
     </CardItem>
   );
 };

@@ -12,6 +12,7 @@ import {
   useTypedEmitters,
 } from './use-api.js';
 import { useOffTimer } from './use-off-timer.js';
+import { useSettable } from './use-settable.js';
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -20,7 +21,7 @@ type TDevice = LevelObject[Level.DEVICE];
 /**
  * What can be switched on and off: its state, as reported, and in words. While
  * it's on, they tell the time left if it goes off by itself, or how many of a
- * group are on.
+ * group are on. What it `isSet` to differs from that while it `isPending`.
  */
 export const useActuator = (
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -29,19 +30,21 @@ export const useActuator = (
 ): {
   flip: () => void;
   isOn: boolean;
+  isPending: boolean;
+  isSet: boolean;
   states: readonly [on: string, off: string];
 } => {
-  const { value } = useTypedEmitter(serialized(actuator.main));
+  const {
+    isPending,
+    setValue: isSet = false,
+    value,
+  } = useSettable(serialized(actuator.main));
   const setFlip = useTypedCollector(serialized(actuator.flip));
 
-  // `stale`: the device is offline or didn't answer when it was set last,
-  // `loading`: it hasn't confirmed yet what was set
+  // the device is offline or didn't answer when it was set last
   const { actuatorStaleness } = ensureKeys(actuator, 'actuatorStaleness');
   const { value: isStale } = useTypedEmitter(
     serialized(actuatorStaleness?.stale),
-  );
-  const { value: isLoading } = useTypedEmitter(
-    serialized(actuatorStaleness?.loading),
   );
 
   const device = useMemo(() => api.findDevice(getId(actuator)), [actuator]);
@@ -62,7 +65,6 @@ export const useActuator = (
       return [label, label];
     }
 
-    if (isLoading) return ['…', '…'];
     if (value === undefined || value === null) return ['—', '—'];
 
     const on = t(($) => $.on);
@@ -80,6 +82,8 @@ export const useActuator = (
   return {
     flip: useCallback(() => setFlip(null), [setFlip]),
     isOn: value ?? false,
+    isPending,
+    isSet,
     states,
   };
 };

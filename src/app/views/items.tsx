@@ -134,8 +134,10 @@ type Trigger = {
 export const SwitchItem: FunctionComponent<{
   i18nKey: TextKey;
   isOn?: boolean;
+  /** It isn't yet what it is set to. */
+  isPending?: boolean;
   onChange: (isOn: boolean) => void;
-}> = ({ i18nKey, isOn, onChange }) => {
+}> = ({ i18nKey, isOn, isPending = false, onChange }) => {
   const id = useId();
 
   return (
@@ -148,7 +150,7 @@ export const SwitchItem: FunctionComponent<{
         <Switch.Root
           aria-labelledby={id}
           checked={isOn ?? false}
-          indeterminate={isOn === undefined}
+          indeterminate={isPending || isOn === undefined}
           onCheckedChange={onChange}
         >
           <Switch.Thumb />
@@ -163,14 +165,16 @@ export const FlipItem: FunctionComponent<{
   flip: Trigger;
   i18nKey: TextKey;
   isOn?: boolean;
+  isPending?: boolean;
   onFlip?: (isOn: boolean) => void;
-}> = ({ flip, i18nKey, isOn, onFlip }) => {
+}> = ({ flip, i18nKey, isOn, isPending, onFlip }) => {
   const setFlip = useTypedCollector(flip);
 
   return (
     <SwitchItem
       i18nKey={i18nKey}
       isOn={isOn}
+      isPending={isPending}
       onChange={(isOn_) => {
         setFlip(null);
         onFlip?.(isOn_);

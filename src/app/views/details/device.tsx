@@ -5,10 +5,8 @@ import { Fragment, FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
 import { AnyObject, serialized } from '../../api.js';
-import {
-  useTypedCollectorEmitter,
-  useTypedEmitter,
-} from '../../hooks/use-api.js';
+import { useTypedEmitter } from '../../hooks/use-api.js';
+import { useSettable } from '../../hooks/use-settable.js';
 import {
   useAbsoluteTimeLabel,
   useDateFromEpoch,
@@ -59,10 +57,11 @@ const ConnectionItems: FunctionComponent<{
   const ownLink = useLink(connection);
   const link = isForUpdates ? 'wifi' : ownLink;
 
-  const { value: isOnline = false } = useTypedEmitter(serialized(online?.main));
-  const { value: isSetOnline } = useTypedCollectorEmitter(
-    serialized(online?.main),
-  );
+  const {
+    isPending,
+    setValue: isSetOnline,
+    value: isOnline = false,
+  } = useSettable(serialized(online?.main));
   const onlineChange = useAbsoluteTimeLabel(
     useDateFromEpoch(
       useTypedEmitter(serialized(online?.lastChange.main)).value,
@@ -110,6 +109,7 @@ const ConnectionItems: FunctionComponent<{
           flip={serialized(online.flip)}
           i18nKey="connect"
           isOn={isSetOnline}
+          isPending={isPending}
         />
       ) : null}
     </>

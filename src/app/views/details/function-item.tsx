@@ -41,7 +41,7 @@ const ActuatorState: FunctionComponent<{
   actuator: TActuator;
   name: string;
 }> = ({ actuator, name }) => {
-  const { flip, isOn } = useActuator(actuator);
+  const { flip, isOn, isPending, isSet } = useActuator(actuator);
   const { brightness } = ensureKeys(actuator, 'brightness');
   const { value } = useTypedEmitter(serialized(brightness));
 
@@ -52,7 +52,8 @@ const ActuatorState: FunctionComponent<{
       ) : null}
       <Switch.Root
         aria-label={name}
-        checked={isOn}
+        checked={isSet}
+        indeterminate={isPending}
         onCheckedChange={flip}
       >
         <Switch.Thumb />

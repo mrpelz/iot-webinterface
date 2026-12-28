@@ -34,7 +34,7 @@ const ActuatorItem: FunctionComponent<{
   name: string;
 }> = ({ actuator, name }) => {
   const id = useId();
-  const { flip, isOn, states } = useActuator(actuator);
+  const { flip, isOn, isPending, isSet, states } = useActuator(actuator);
   const { emphasizedIcon, icon } = getCardIcon(actuator);
 
   return (
@@ -56,7 +56,8 @@ const ActuatorItem: FunctionComponent<{
           <List.Detail>{states[isOn ? 0 : 1]}</List.Detail>
           <Switch.Root
             aria-labelledby={id}
-            checked={isOn}
+            checked={isSet}
+            indeterminate={isPending}
             onCheckedChange={flip}
           >
             <Switch.Thumb />

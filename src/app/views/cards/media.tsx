@@ -1,5 +1,5 @@
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
-import { cardSizes, ControlCards } from '@mrpelz/uikit-ish';
+import { cardSizes } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { serialized } from '../../api.js';
@@ -10,6 +10,7 @@ import { t } from '../../state/translation.js';
 import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
 import { useCardProps } from './props.js';
+import { SwitchedCard } from './switched.js';
 
 // what else a projector tells than being on or off
 const getTransition = (state?: string | null) => {
@@ -34,11 +35,8 @@ export const MediaCard: FunctionComponent<{
   const { value: stateValue } = useTypedEmitter(serialized(state?.main));
 
   const power = 'on' in device ? device.on : device.power;
-  const {
-    flip,
-    isOn,
-    states: [onLabel, offLabel],
-  } = useActuator(power);
+  const actuator = useActuator(power);
+  const [onLabel, offLabel] = actuator.states;
 
   const states = ((): [string, string] => {
     if (isConnected === false) {
@@ -56,14 +54,13 @@ export const MediaCard: FunctionComponent<{
       object={device}
       supportedSizes={cardSizes.binaryControl}
     >
-      <ControlCards.Switch
+      <SwitchedCard
+        {...actuator}
         {...useCardProps(device)}
-        checked={isOn}
         states={states}
-        onCheckedChange={flip}
       >
         <DetailsButton object={power} />
-      </ControlCards.Switch>
+      </SwitchedCard>
     </CardItem>
   );
 };
