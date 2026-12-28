@@ -13,7 +13,11 @@ import { ObjectName } from '../key.js';
 import { Layer } from '../layer.js';
 import { GroupList, useMembers } from './group.js';
 
-/** For cards with nothing to be switched: a press on them opens the details. */
+/**
+ * For cards with nothing to be switched: a press on them opens the details. With
+ * `data-opens-details`, the button in their corner is stretched over all of the
+ * card (see main.css): iOS answers a tap on a button at once, on others not.
+ */
 export const openDetails = forwardClick('.card-details, .card-warning');
 
 /**

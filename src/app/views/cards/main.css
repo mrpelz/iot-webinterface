@@ -39,6 +39,25 @@
   color: var(--color-ui-system-orange);
 }
 
+/* The first button in the corners takes the presses on all of the card, below
+   any other one (see `openDetails`). */
+.cards [data-opens-details] :nth-child(1 of .uikit-card-corner-button)::before {
+  position: absolute;
+  z-index: -1;
+  width: 100cqw;
+  height: 100cqh;
+  content: '';
+  inset-inline-end: 0;
+}
+
+.cards [data-opens-details] [data-grid-corner^='top']::before {
+  inset-block-start: 0;
+}
+
+.cards [data-opens-details] [data-grid-corner^='bottom']::before {
+  inset-block-end: 0;
+}
+
 /* The trigger of a menu is all of the card. */
 .cards :is(.uikit-contextual-menu-trigger, .card-menu-trigger) {
   display: grid;

@@ -53,6 +53,7 @@ export const ApplianceCard: FunctionComponent<{
     >
       <ControlCards.Stages
         {...props}
+        data-opens-details
         active={isRunning}
         label={isRunning ? `${props.label} · ${label}` : props.label}
         onClick={openDetails}

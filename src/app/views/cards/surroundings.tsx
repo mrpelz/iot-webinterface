@@ -25,6 +25,7 @@ export const OccupancyCard: FunctionComponent<{ tracking: TRoomTracking }> = ({
     >
       <ControlCards.State
         {...useCardProps(tracking)}
+        data-opens-details
         active={isOccupied}
         states={states}
         onClick={openDetails}

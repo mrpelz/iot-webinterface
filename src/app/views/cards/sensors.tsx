@@ -29,6 +29,7 @@ export const BinarySensorCard: FunctionComponent<{
     >
       <ControlCards.State
         {...useCardProps(sensor)}
+        data-opens-details
         active={isOn}
         states={states}
         onClick={openDetails}
@@ -66,6 +67,7 @@ export const NumericSensorCard: FunctionComponent<{
     >
       <ControlCards.Value
         {...useCardProps(sensor)}
+        data-opens-details
         data-outdated={isOutdated ? '' : undefined}
         trend={isOutdated ? undefined : angle}
         value={label}
