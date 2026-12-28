@@ -255,6 +255,18 @@ export class Api {
     return this.emitter$(object?.setState.reference);
   }
 
+  typedCollectorNullable$<
+    T extends {
+      $isNullable: true;
+      setState: InteractionReference<string, InteractionType.COLLECT>;
+      valueType: ValueType;
+    },
+  >(
+    object?: T | undefined,
+  ): (value: TValueType[T['valueType']] | null) => void {
+    return this.collector$(object?.setState.reference);
+  }
+
   typedEmitter$<
     T extends {
       state: InteractionReference<string, InteractionType.EMIT>;

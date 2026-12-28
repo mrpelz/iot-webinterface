@@ -61,6 +61,17 @@ export const useTypedCollector = <
 }): ((value: TValueType[T]) => void) =>
   useMemo(() => api.typedCollector$(object), [object]);
 
+export const useTypedCollectorNullable = <
+  R extends string,
+  S extends InteractionReference<R, InteractionType.COLLECT>,
+  T extends ValueType,
+>(object?: {
+  $isNullable: true;
+  setState: S;
+  valueType: T;
+}): ((value: TValueType[T] | null) => void) =>
+  useMemo(() => api.typedCollectorNullable$(object), [object]);
+
 export const useTypedCollectorEmitter = <
   R extends string,
   S extends InteractionReference<R, InteractionType.COLLECT>,

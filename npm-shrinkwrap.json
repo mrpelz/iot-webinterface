@@ -2925,9 +2925,9 @@
       }
     },
     "node_modules/@iot/iot-monolith": {
-      "version": "9.0.0",
-      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/70/packages/npm/@iot/iot-monolith/-/@iot/iot-monolith-9.0.0.tgz",
-      "integrity": "sha1-po/96O/1xSWg/j1/vZ1KZVncuRI=",
+      "version": "9.0.3",
+      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/70/packages/npm/@iot/iot-monolith/-/@iot/iot-monolith-9.0.3.tgz",
+      "integrity": "sha1-Z7EhSGGoTPfv2hVn72ohb/QiKr0=",
       "dependencies": {
         "@mrpelz/misc-utils": "7.32.0",
         "@mrpelz/modifiable-date": "7.32.0",
@@ -18353,7 +18353,7 @@
       "version": "6.0.3",
       "resolved": "https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz",
       "integrity": "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==",
-      "dev": true,
+      "devOptional": true,
       "license": "Apache-2.0",
       "bin": {
         "tsc": "bin/tsc",

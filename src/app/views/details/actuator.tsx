@@ -6,7 +6,7 @@ import { FunctionComponent } from 'preact';
 import { getId, serialized } from '../../api.js';
 import {
   useMatch,
-  useTypedCollector,
+  useTypedCollectorNullable,
   useTypedEmitter,
 } from '../../hooks/use-api.js';
 import {
@@ -32,7 +32,7 @@ const RampTimeItem: FunctionComponent<{
   >['customRampTime'];
 }> = ({ rampTime }) => {
   const { value } = useTypedEmitter(serialized(rampTime));
-  const setValue = useTypedCollector(serialized(rampTime));
+  const setValue = useTypedCollectorNullable(serialized(rampTime));
 
   return (
     <>
@@ -44,8 +44,7 @@ const RampTimeItem: FunctionComponent<{
         onChange={setValue}
       />
       {typeof value === 'number' ? (
-        // the backend takes `null`, though its type doesn't tell
-        <ButtonItem onClick={() => setValue(null as unknown as number)}>
+        <ButtonItem onClick={() => setValue(null)}>
           {t(($) => $.resetToDefault)}
         </ButtonItem>
       ) : null}
