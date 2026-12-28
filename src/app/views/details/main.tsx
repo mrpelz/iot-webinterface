@@ -1,4 +1,5 @@
 import { Level } from '@iot/iot-monolith/tree';
+import { List } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { AnyObject } from '../../api.js';
@@ -21,6 +22,7 @@ import { NumericSensor } from './numeric-sensor.js';
 import { Occupancy } from './occupancy.js';
 import { OffTimer } from './off-timer.js';
 import { OpenSensor } from './open-sensor.js';
+import { OriginSection } from './origin.js';
 import { RFReadout } from './rf-readout.js';
 import { TrackedCameras, TrackedHome, TrackedPerson } from './tracker.js';
 
@@ -99,7 +101,7 @@ const DetailsByKind: FunctionComponent<{
   }
 };
 
-/** The page of an object. */
+/** The page of an object, or what is shown of it in a `Layer`. */
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 export const Details: FunctionComponent<{ object: AnyObject }> = ({
@@ -107,5 +109,8 @@ export const Details: FunctionComponent<{ object: AnyObject }> = ({
 }) => (
   <PageObjectContext.Provider value={object}>
     <DetailsByKind object={object} />
+    <List.Root>
+      <OriginSection object={object} />
+    </List.Root>
   </PageObjectContext.Provider>
 );

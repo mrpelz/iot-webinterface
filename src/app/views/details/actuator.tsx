@@ -20,7 +20,7 @@ import { Cards, CardSection } from '../cards/main.js';
 import { ButtonItem, StepperItem, TimeItem } from '../items.js';
 import { ColorItem } from './color.js';
 import { Members } from './members.js';
-import { ButtonsSection, DeviceItem } from './origin.js';
+import { ButtonsSection } from './origin.js';
 
 const automatedMatch = { $: 'automatedInputLogic' as const };
 
@@ -90,7 +90,6 @@ export const Actuator: FunctionComponent<{
         <List.Section>
           <List.Group>
             {isRGBLight(actuator) ? <ColorItem light={actuator} /> : null}
-            <DeviceItem object={actuator} />
             {lastChange && lastSeen ? (
               <>
                 <TimeItem

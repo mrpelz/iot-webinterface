@@ -8,9 +8,9 @@ import { useActuator } from '../../hooks/use-actuator.js';
 import { RouteContext } from '../../hooks/use-route.js';
 import { getCardIcon } from '../../icons.js';
 import { TActuator } from '../../objects.js';
-import { pushRoute } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
 import { t } from '../../state/translation.js';
+import { LinkItem } from '../items.js';
 
 // more than that are easier to be found on a page, where they are by room
 const MAX_MEMBERS = 8;
@@ -71,8 +71,7 @@ const ActuatorItem: FunctionComponent<{
 export const GroupList: FunctionComponent<{
   group: object;
   members: TActuator[];
-  onLeave: () => void;
-}> = ({ group, members, onLeave }) => (
+}> = ({ group, members }) => (
   <List.Root>
     <List.Section>
       <List.Group>
@@ -95,26 +94,10 @@ export const GroupList: FunctionComponent<{
     </List.Section>
     <List.Section>
       <List.Group>
-        <List.Item>
-          <List.Content>
-            <List.Title
-              render={
-                <button
-                  type="button"
-                  onClick={() => {
-                    onLeave();
-                    pushRoute(getId(group));
-                  }}
-                />
-              }
-            >
-              {t(($) => $.details)}
-            </List.Title>
-          </List.Content>
-          <List.Trailing>
-            <List.DrillIn />
-          </List.Trailing>
-        </List.Item>
+        <LinkItem
+          i18nKey="details"
+          route={getId(group)}
+        />
       </List.Group>
     </List.Section>
   </List.Root>

@@ -26,6 +26,7 @@ import {
 import { useId } from 'preact/hooks';
 
 import { useTypedCollector, useTypedEmitter } from '../hooks/use-api.js';
+import { useCloseLayer } from '../hooks/use-close-layer.js';
 import { useDraft } from '../hooks/use-draft.js';
 import {
   useAbsoluteTimeLabel,
@@ -33,6 +34,7 @@ import {
   useRelativeTimeLabel,
 } from '../hooks/use-time-label.js';
 import { TextKey } from '../i18n/main.js';
+import { pushRoute } from '../state/stacks.js';
 import { getDescription, getName, t } from '../state/translation.js';
 import { Key } from './key.js';
 
@@ -88,6 +90,39 @@ export const TimeItem: FunctionComponent<{
     >
       {absoluteLabel}
     </DetailItem>
+  );
+};
+
+/** Leads to another page, on top of the one it's on. */
+export const LinkItem: FunctionComponent<{
+  detail?: ComponentChildren;
+  i18nKey: TextKey;
+  route: string;
+}> = ({ detail, i18nKey, route }) => {
+  const close = useCloseLayer();
+
+  return (
+    <List.Item>
+      <List.Content>
+        <List.Title
+          render={
+            <button
+              type="button"
+              onClick={() => {
+                close();
+                pushRoute(route);
+              }}
+            />
+          }
+        >
+          {t(($) => $[i18nKey])}
+        </List.Title>
+      </List.Content>
+      <List.Trailing>
+        {detail ? <List.Detail>{detail}</List.Detail> : null}
+        <List.DrillIn />
+      </List.Trailing>
+    </List.Item>
   );
 };
 

@@ -1,3 +1,8 @@
+/* One list after another is as far away as the sections in a list are. */
+.uikit-list-root + .uikit-list-root {
+  margin-block-start: 35px;
+}
+
 /* Values can be long (e.g. a git revision) and worth copying: they take the
    room their label leaves, wrap in it, and can be selected. */
 .detail-item-label {

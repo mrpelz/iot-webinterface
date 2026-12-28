@@ -12,8 +12,9 @@ import {
   Viewport,
 } from '@mrpelz/uikit-ish';
 import { ComponentChildren, FunctionComponent, VNode } from 'preact';
-import { useState } from 'preact/hooks';
+import { useCallback, useState } from 'preact/hooks';
 
+import { CloseLayerContext } from '../hooks/use-close-layer.js';
 import { theme$ } from '../state/theme.js';
 import { t } from '../state/translation.js';
 
@@ -35,7 +36,6 @@ const Bar: FunctionComponent<{ close?: VNode; title: ComponentChildren }> = ({
  * light which is on), so it's given the one of the app.
  */
 export const Layer: FunctionComponent<{
-  children?: ComponentChildren | ((close: () => void) => ComponentChildren);
   title: ComponentChildren;
   trigger: VNode;
 }> = ({ children, title, trigger }) => {
@@ -43,13 +43,13 @@ export const Layer: FunctionComponent<{
   const [isOpen, setOpen] = useState(false);
   const [card, setCard] = useState<Element | null>();
 
+  const close = useCallback(() => setOpen(false), []);
+
   const content = (
-    <>
+    <CloseLayerContext.Provider value={close}>
       <Viewport.Padding edge="block-start" />
-      {typeof children === 'function'
-        ? children(() => setOpen(false))
-        : children}
-    </>
+      {children}
+    </CloseLayerContext.Provider>
   );
 
   if (isCompact) {

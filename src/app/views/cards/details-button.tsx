@@ -53,17 +53,14 @@ export const DetailsButton: FunctionComponent<{
           />
         }
       >
-        {(close) =>
-          members.length > 0 ? (
-            <GroupList
-              group={object}
-              members={members}
-              onLeave={close}
-            />
-          ) : (
-            <Details object={object as AnyObject} />
-          )
-        }
+        {members.length > 0 ? (
+          <GroupList
+            group={object}
+            members={members}
+          />
+        ) : (
+          <Details object={object as AnyObject} />
+        )}
       </Layer>
     );
   }
