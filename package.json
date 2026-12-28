@@ -30,6 +30,7 @@
     "stylelint": "18.1.0",
     "stylelint-order": "8.1.2",
     "uuid": "13.0.1",
+    "webpack": "5.113.0",
     "webpack-dev-server": "6.4.1"
   },
   "dependencies": {
