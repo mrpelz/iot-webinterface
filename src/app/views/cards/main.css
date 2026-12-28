@@ -3,13 +3,6 @@
   margin-inline: 16px;
 }
 
-.cards-actions {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin-block-end: 24px;
-}
-
 /* Among the cards, but not one of them: the picture shines through. */
 .cards .cards-hidden {
   display: flex;

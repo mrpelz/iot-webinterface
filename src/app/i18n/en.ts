@@ -93,7 +93,6 @@ export const en = {
   drying: 'Drying',
   dryness: 'Dryness',
   duration: 'Duration',
-  edit: 'Edit',
   editCards: 'Edit Cards',
   empty: 'Empty',
   en: 'English',

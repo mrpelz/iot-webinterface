@@ -1,6 +1,13 @@
 import { Grid, GridReorderHandle, GridSize } from '@mrpelz/uikit-ish';
 import { createContext } from 'preact';
-import { Dispatch, StateUpdater, useContext } from 'preact/hooks';
+import {
+  Dispatch,
+  StateUpdater,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'preact/hooks';
 
 import { useLocalStorage } from './use-local-storage.js';
 import { RouteContext } from './use-route.js';
@@ -19,10 +26,13 @@ type PageLayoutState = readonly [
   setLayout: Dispatch<StateUpdater<PageLayout | undefined>>,
 ];
 
-type EditingState = readonly [
-  isEditing: boolean,
-  setEditing: (isEditing: boolean) => void,
-];
+type Editing = {
+  /** Whether there is anything to be edited on the page. */
+  hasCards: boolean;
+  isEditing: boolean;
+  setEditing: (isEditing: boolean) => void;
+  setHasCards: (hasCards: boolean) => void;
+};
 
 /** Without what is not set, `undefined` if that leaves nothing. */
 const omitEmpty = <T extends object>(input: T): T | undefined => {
@@ -35,10 +45,34 @@ const omitEmpty = <T extends object>(input: T): T | undefined => {
 };
 
 /** Whether the cards of a page are being edited. */
-export const EditingContext = createContext<EditingState>([
-  false,
-  () => undefined,
-]);
+export const EditingContext = createContext<Editing>({
+  hasCards: false,
+  isEditing: false,
+  setEditing: () => undefined,
+  setHasCards: () => undefined,
+});
+
+/** Kept by the screen: what starts and ends it is in the toolbar. */
+export const useEditing = (): Editing => {
+  const [hasCards, setHasCards] = useState(false);
+  const [isEditing, setEditing] = useState(false);
+
+  return useMemo(
+    () => ({ hasCards, isEditing, setEditing, setHasCards }),
+    [hasCards, isEditing],
+  );
+};
+
+/** For a grid of cards, to have the button for editing it in the toolbar. */
+export const useCardsPresence = (): void => {
+  const { setHasCards } = useContext(EditingContext);
+
+  useEffect(() => {
+    setHasCards(true);
+
+    return () => setHasCards(false);
+  }, [setHasCards]);
+};
 
 export const PageLayoutContext = createContext<PageLayoutState>([
   undefined,

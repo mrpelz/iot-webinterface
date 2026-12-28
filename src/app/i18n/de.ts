@@ -91,7 +91,6 @@ export const de: Record<keyof typeof en, string> = {
   drying: 'Trocknen',
   dryness: 'Trockengrad',
   duration: 'Dauer',
-  edit: 'Bearbeiten',
   editCards: 'Karten Bearbeiten',
   empty: 'Leer',
   en: 'Englisch',

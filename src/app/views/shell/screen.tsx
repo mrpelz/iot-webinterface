@@ -1,7 +1,6 @@
 import './screen.css';
 
 import { sfArrowUturnBackward } from '@bradleyhodges/sfsymbols/sfArrowUturnBackward';
-import { sfCheckmark } from '@bradleyhodges/sfsymbols/sfCheckmark';
 import { sfChevronBackward } from '@bradleyhodges/sfsymbols/sfChevronBackward';
 import { sfInsetFilledLeadingthirdRectangle } from '@bradleyhodges/sfsymbols/sfInsetFilledLeadingthirdRectangle';
 import { sfListBullet } from '@bradleyhodges/sfsymbols/sfListBullet';
@@ -18,9 +17,14 @@ import {
   Viewport,
 } from '@mrpelz/uikit-ish';
 import { ComponentChildren, FunctionComponent } from 'preact';
-import { useContext, useState } from 'preact/hooks';
+import { useContext } from 'preact/hooks';
 
-import { EditingContext } from '../../hooks/use-card-layout.js';
+import {
+  EditingContext,
+  PageLayoutContext,
+  useEditing,
+  usePageLayout,
+} from '../../hooks/use-card-layout.js';
 import { RouteContext } from '../../hooks/use-route.js';
 import { api } from '../../main.js';
 import {
@@ -31,6 +35,7 @@ import {
 import { openStack, previousRoot$ } from '../../state/stacks.js';
 import { t } from '../../state/translation.js';
 import { Readable } from '../readable.js';
+import { EditButton, EditingButtons } from './edit-buttons.js';
 
 const MAP_PAGE = 'map';
 
@@ -87,19 +92,6 @@ const MapButton: FunctionComponent = () => {
   );
 };
 
-const DoneButton: FunctionComponent<{ onDone: () => void }> = ({ onDone }) => (
-  <Toolbar.Button
-    prominent
-    aria-label={t(($) => $.done)}
-    shape="circle"
-    onClick={onDone}
-  >
-    <Button.Icon>
-      <Symbol icon={sfCheckmark} />
-    </Button.Icon>
-  </Toolbar.Button>
-);
-
 export const Screen: FunctionComponent<{
   isOnPicture?: boolean;
   overscroll?: ComponentChildren;
@@ -108,56 +100,59 @@ export const Screen: FunctionComponent<{
   const isRoot = useContext(RouteContext).index === 0;
   const isOnline = api.isWebsocketOnline$.value;
 
-  // starts below the cards of a page, but has to be at hand to be ended
-  const editing = useState(false);
-  const [isEditing, setEditing] = editing;
+  // the buttons for editing the cards of the page are in the toolbar
+  const editing = useEditing();
+  const pageLayout = usePageLayout();
 
   return (
-    <Header.Root>
-      <Viewport.BlockStart
-        edgeTint={isOnline ? undefined : 'var(--color-ui-system-red)'}
-      >
-        <Toolbar.Root
-          context="adaptive"
-          placement="block-start"
-        >
-          <Toolbar.Leading>
-            {isRoot ? <MenuButton /> : <BackButton />}
-          </Toolbar.Leading>
-          <Toolbar.Title>
-            <Readable>{title}</Readable>
-          </Toolbar.Title>
-          <Toolbar.Trailing>
-            <ActivityIndicator
-              aria-label={t(($) => $.offline)}
-              color="var(--color-ui-label)"
-              display={isOnline ? 'finish-and-hide' : 'animate'}
-              size="small"
-            />
-            {(() => {
-              if (isEditing) {
-                return <DoneButton onDone={() => setEditing(false)} />;
-              }
-
-              return isRoot ? <MapButton /> : <MenuButton />;
-            })()}
-          </Toolbar.Trailing>
-        </Toolbar.Root>
-      </Viewport.BlockStart>
-      {overscroll}
-      <Page.Root
-        className="screen-page"
-        data-on-picture={isOnPicture ? '' : undefined}
-      >
-        <Viewport.Padding edge="block-start" />
-        <Header.LargeTitle>
-          <Readable>{title}</Readable>
-        </Header.LargeTitle>
-        <EditingContext.Provider value={editing}>
-          {children}
-        </EditingContext.Provider>
-        <Viewport.Padding edge="block-end" />
-      </Page.Root>
-    </Header.Root>
+    <EditingContext.Provider value={editing}>
+      <PageLayoutContext.Provider value={pageLayout}>
+        <Header.Root>
+          <Viewport.BlockStart
+            edgeTint={isOnline ? undefined : 'var(--color-ui-system-red)'}
+          >
+            <Toolbar.Root
+              context="adaptive"
+              placement="block-start"
+            >
+              <Toolbar.Leading>
+                {isRoot ? <MenuButton /> : <BackButton />}
+              </Toolbar.Leading>
+              <Toolbar.Title>
+                <Readable>{title}</Readable>
+              </Toolbar.Title>
+              <Toolbar.Trailing>
+                <ActivityIndicator
+                  aria-label={t(($) => $.offline)}
+                  color="var(--color-ui-label)"
+                  display={isOnline ? 'finish-and-hide' : 'animate'}
+                  size="small"
+                />
+                {editing.isEditing ? (
+                  <EditingButtons />
+                ) : (
+                  <>
+                    <EditButton />
+                    {isRoot ? <MapButton /> : <MenuButton />}
+                  </>
+                )}
+              </Toolbar.Trailing>
+            </Toolbar.Root>
+          </Viewport.BlockStart>
+          {overscroll}
+          <Page.Root
+            className="screen-page"
+            data-on-picture={isOnPicture ? '' : undefined}
+          >
+            <Viewport.Padding edge="block-start" />
+            <Header.LargeTitle>
+              <Readable>{title}</Readable>
+            </Header.LargeTitle>
+            {children}
+            <Viewport.Padding edge="block-end" />
+          </Page.Root>
+        </Header.Root>
+      </PageLayoutContext.Provider>
+    </EditingContext.Provider>
   );
 };

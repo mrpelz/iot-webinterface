@@ -2,8 +2,6 @@ import './main.css';
 
 import { sfEye } from '@bradleyhodges/sfsymbols/sfEye';
 import {
-  ActionSheet,
-  Button,
   Grid,
   Menu,
   Symbol,
@@ -18,8 +16,7 @@ import { AnyObject, getId } from '../../api.js';
 import {
   CardLayoutContext,
   EditingContext,
-  PageLayoutContext,
-  usePageLayout,
+  useCardsPresence,
   useSectionLayout,
 } from '../../hooks/use-card-layout.js';
 import { PageObjectContext } from '../../hooks/use-object-name.js';
@@ -219,76 +216,27 @@ const getCard = (object: AnyObject): VNode | null => {
   }
 };
 
-/** Asks before the order, sizes and hidden cards of a page are given up. */
-const ResetButton: FunctionComponent<{ onReset: () => void }> = ({
-  onReset,
-}) => (
-  <ActionSheet.Root>
-    <ActionSheet.Trigger
-      render={
-        <Button.Root
-          context="adaptive"
-          variant="glass"
-        />
-      }
-    >
-      {t(($) => $.reset)}
-    </ActionSheet.Trigger>
-    <ActionSheet.Popup>
-      <ActionSheet.Header>
-        <ActionSheet.Title>{t(($) => $.resetCards)}</ActionSheet.Title>
-        <ActionSheet.Description>
-          {t(($) => $.resetCardsDescription)}
-        </ActionSheet.Description>
-      </ActionSheet.Header>
-      <ActionSheet.Actions>
-        <ActionSheet.Action
-          variant="destructive"
-          onClick={onReset}
-        >
-          {t(($) => $.reset)}
-        </ActionSheet.Action>
-      </ActionSheet.Actions>
-    </ActionSheet.Popup>
-  </ActionSheet.Root>
-);
-
 /**
  * A grid of cards, which can be put in order, resized and hidden. Gaps left by
  * wide ones are filled by those after them.
  */
 export const Cards: FunctionComponent = ({ children }) => {
-  const [isEditing, setEditing] = useContext(EditingContext);
-  const pageLayout = usePageLayout();
-  const [layout, setLayout] = pageLayout;
+  const { isEditing } = useContext(EditingContext);
+  useCardsPresence();
 
   // a long press opens a menu or moves a card, it doesn't select text
   const ref = useRef<HTMLDivElement>(null);
   useTextActionsPrevention(ref);
 
   return (
-    <PageLayoutContext.Provider value={pageLayout}>
-      <Grid.Root
-        ref={ref}
-        dense
-        className="cards"
-        editing={isEditing}
-      >
-        {children}
-      </Grid.Root>
-      <div className="cards-actions">
-        {isEditing ? null : (
-          <Button.Root
-            context="adaptive"
-            variant="glass"
-            onClick={() => setEditing(true)}
-          >
-            {t(($) => $.edit)}
-          </Button.Root>
-        )}
-        {layout ? <ResetButton onReset={() => setLayout(undefined)} /> : null}
-      </div>
-    </PageLayoutContext.Provider>
+    <Grid.Root
+      ref={ref}
+      dense
+      className="cards"
+      editing={isEditing}
+    >
+      {children}
+    </Grid.Root>
   );
 };
 
@@ -337,7 +285,7 @@ export const CardSection: FunctionComponent<{
   i18nKey?: string;
   objects: object[];
 }> = ({ i18nKey, objects }) => {
-  const [isEditing] = useContext(EditingContext);
+  const { isEditing } = useContext(EditingContext);
 
   const cards = new Map(
     objects.map((object) => [getId(object), getCard(object as AnyObject)]),

@@ -41,7 +41,7 @@ export const CardMenu: FunctionComponent<{
   items?: ComponentChildren;
   object: object;
 }> = ({ children, items, object }) => {
-  const [isEditing, setEditing] = useContext(EditingContext);
+  const { isEditing, setEditing } = useContext(EditingContext);
   const { route } = useContext(RouteContext);
 
   const id = getId(object);
