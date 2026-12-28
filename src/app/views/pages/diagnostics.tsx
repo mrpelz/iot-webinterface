@@ -1,7 +1,6 @@
 import { List, useSizeClass } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
-import { serialized } from '../../api.js';
 import {
   isLocal,
   isPrerelease,
@@ -13,20 +12,14 @@ import {
 } from '../../env.js';
 import {
   useIsWebSocketOnline,
-  useTypedEmitter,
   useWebSocketCount,
 } from '../../hooks/use-api.js';
 import { useFetchText } from '../../hooks/use-fetch.js';
-import {
-  useAbsoluteTimeLabel,
-  useDateFromEpoch,
-} from '../../hooks/use-time-label.js';
 import { TextKey } from '../../i18n/main.js';
 import { installationId, instanceId } from '../../main.js';
-import { TTracker } from '../../objects.js';
 import { RECONNECT_NOTIFIER } from '../../reload.js';
 import { isFocused$ } from '../../state/focus.js';
-import { building$, getHierarchyRoute } from '../../state/navigation.js';
+import { getHierarchyRoute } from '../../state/navigation.js';
 import { isScreensaverActive$ } from '../../state/screensaver.js';
 import { activeRoot$, pushRoute, stacks$ } from '../../state/stacks.js';
 import { theme$ } from '../../state/theme.js';
@@ -109,68 +102,6 @@ const ApiSection: FunctionComponent = () => {
   );
 };
 
-const cameraNames = ['hallway', 'camera2', 'camera3', 'camera4'] as const;
-
-// the cameras which tell who is in which room
-const CameraItem: FunctionComponent<{
-  camera: TTracker['cameras']['hallway'];
-  name: string;
-}> = ({ camera, name }) => {
-  const { value: isConnected } = useTypedEmitter(serialized(camera.connected));
-  const { value: fps } = useTypedEmitter(serialized(camera.fps));
-  const { value: lag } = useTypedEmitter(serialized(camera.lagS));
-  const { value: drift } = useTypedEmitter(serialized(camera.drift));
-  const { value: isPrivate } = useTypedEmitter(serialized(camera.privacy));
-  const { value: privateUntil } = useTypedEmitter(
-    serialized(camera.privacyUntil),
-  );
-  const until = useAbsoluteTimeLabel(useDateFromEpoch(privateUntil));
-
-  const states = (() => {
-    if (!isConnected) return [t(($) => $.offline)];
-    if (isPrivate) {
-      return [
-        t(($) => $.notWatching),
-        until ? t(($) => $.untilTime, { time: until }) : undefined,
-      ];
-    }
-
-    return [
-      typeof fps === 'number' ? `${Math.round(fps)} fps` : undefined,
-      typeof lag === 'number' ? `${lag.toFixed(1)} s` : undefined,
-      drift ?? undefined,
-    ];
-  })();
-
-  return (
-    <DetailItem technicalKey={name}>
-      {states.filter(Boolean).join(' · ')}
-    </DetailItem>
-  );
-};
-
-const CamerasSection: FunctionComponent = () => {
-  const cameras = building$.value?.floorplanTracker?.cameras;
-  if (!cameras) return null;
-
-  return (
-    <List.Section>
-      <List.Header prominence="nested">
-        <List.Title>{t(($) => $.cameras)}</List.Title>
-      </List.Header>
-      <List.Group>
-        {cameraNames.map((name) => (
-          <CameraItem
-            key={name}
-            camera={cameras[name]}
-            name={name}
-          />
-        ))}
-      </List.Group>
-    </List.Section>
-  );
-};
-
 const PushSection: FunctionComponent = () => {
   const { applicationServerKey, pushSubscription, success, topics } =
     pushSubscribeResult$.value ?? {};
@@ -216,7 +147,6 @@ export const Diagnostics: FunctionComponent = () => (
       }}
     />
     <ApiSection />
-    <CamerasSection />
     <PushSection />
     <ValuesSection
       title="build"

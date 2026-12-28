@@ -63,6 +63,15 @@ export const globalProperties = () => {
     ),
   );
 
+  // who is at home, it isn't found by `properties$`
+  const people$ = computed(() => {
+    const { cameras, home, people } = building$.value?.floorplanTracker ?? {};
+
+    return [home, people?.mrpelz, people?.tsia, cameras].filter(
+      (object) => object !== undefined,
+    );
+  });
+
   const lights$ = computed(() =>
     unique(
       [
@@ -142,6 +151,7 @@ export const globalProperties = () => {
 
   return computed(() => ({
     lights: lights$.value,
+    people: people$.value,
     properties: properties$.value,
     rest: rest$.value,
     scenes: scenes$.value,

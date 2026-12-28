@@ -11,10 +11,17 @@ import { HallwayStream } from '../hallway-stream.js';
 const Sections: FunctionComponent<{
   properties$: ReturnType<typeof globalProperties | typeof roomProperties>;
 }> = ({ properties$ }) => {
-  const { lights, rest, scenes, security, sensors, timers } = properties$.value;
+  const properties = properties$.value;
+  const { lights, rest, scenes, security, sensors, timers } = properties;
 
   return (
     <Cards>
+      {'people' in properties ? (
+        <CardSection
+          i18nKey="people"
+          objects={properties.people}
+        />
+      ) : null}
       <CardSection
         i18nKey="security"
         objects={security}

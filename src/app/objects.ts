@@ -76,7 +76,23 @@ type TBuilding = TSystem['wurstHome']['sonninstraße16'];
 
 export type TSun = TBuilding['sunElevation'];
 
-export type TTracker = TBuilding['floorplanTracker'];
+type TTracker = TBuilding['floorplanTracker'];
+
+/** What the tracker knows about the whole home, none of it has a `$`. */
+export type TTrackedCameras = TTracker['cameras'];
+
+export type TTrackedHome = TTracker['home'];
+
+export type TTrackedPerson = TTracker['people']['mrpelz'];
+
+export const isTrackedCameras = (object: object): object is TTrackedCameras =>
+  'hallway' in object && 'camera2' in object;
+
+export const isTrackedHome = (object: object): object is TTrackedHome =>
+  'lastArrival' in object;
+
+export const isTrackedPerson = (object: object): object is TTrackedPerson =>
+  'awaySince' in object;
 
 /** Who is in a room, it has no `$`. */
 export type TRoomTracking = TBuilding['firstFloor']['livingRoom']['tracking'];

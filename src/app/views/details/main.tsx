@@ -3,7 +3,14 @@ import { FunctionComponent } from 'preact';
 
 import { AnyObject } from '../../api.js';
 import { PageObjectContext } from '../../hooks/use-object-name.js';
-import { isRoomTracking, TBuzzer, TRGBLight } from '../../objects.js';
+import {
+  isRoomTracking,
+  isTrackedCameras,
+  isTrackedHome,
+  isTrackedPerson,
+  TBuzzer,
+  TRGBLight,
+} from '../../objects.js';
 import { Actuator } from './actuator.js';
 import { Appliance } from './appliance.js';
 import { Automation } from './automation.js';
@@ -15,6 +22,7 @@ import { Occupancy } from './occupancy.js';
 import { OffTimer } from './off-timer.js';
 import { OpenSensor } from './open-sensor.js';
 import { RFReadout } from './rf-readout.js';
+import { TrackedCameras, TrackedHome, TrackedPerson } from './tracker.js';
 
 const DetailsByKind: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -27,6 +35,9 @@ const DetailsByKind: FunctionComponent<{
   }
 
   if (isRoomTracking(object)) return <Occupancy tracking={object} />;
+  if (isTrackedCameras(object)) return <TrackedCameras cameras={object} />;
+  if (isTrackedHome(object)) return <TrackedHome home={object} />;
+  if (isTrackedPerson(object)) return <TrackedPerson person={object} />;
 
   if (!('$' in object)) return null;
 

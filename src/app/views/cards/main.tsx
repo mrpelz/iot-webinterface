@@ -24,7 +24,14 @@ import {
 } from '../../hooks/use-card-layout.js';
 import { PageObjectContext } from '../../hooks/use-object-name.js';
 import { getCardIcon } from '../../icons.js';
-import { isRoomTracking, TBuzzer, TRGBLight } from '../../objects.js';
+import {
+  isRoomTracking,
+  isTrackedCameras,
+  isTrackedHome,
+  isTrackedPerson,
+  TBuzzer,
+  TRGBLight,
+} from '../../objects.js';
 import { getObjectName } from '../../state/title.js';
 import { getName, t } from '../../state/translation.js';
 import { Readable } from '../readable.js';
@@ -35,6 +42,7 @@ import { MediaCard } from './media.js';
 import { BinarySensorCard, NumericSensorCard } from './sensors.js';
 import { OccupancyCard, SunCard } from './surroundings.js';
 import { AutomationCard, OffTimerCard } from './timers.js';
+import { CamerasCard, HomeCard, PersonCard } from './tracker.js';
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -47,6 +55,33 @@ const getCard = (object: AnyObject): VNode | null => {
       <OccupancyCard
         key={key}
         tracking={object}
+      />
+    );
+  }
+
+  if (isTrackedCameras(object)) {
+    return (
+      <CamerasCard
+        key={key}
+        cameras={object}
+      />
+    );
+  }
+
+  if (isTrackedHome(object)) {
+    return (
+      <HomeCard
+        key={key}
+        home={object}
+      />
+    );
+  }
+
+  if (isTrackedPerson(object)) {
+    return (
+      <PersonCard
+        key={key}
+        person={object}
       />
     );
   }

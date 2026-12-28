@@ -19,10 +19,10 @@ import { t } from '../../state/translation.js';
 import { DetailItem, TimeItem } from '../items.js';
 
 /** Who entered or left last, and when. */
-const PassingItem: FunctionComponent<{ i18nKey: TextKey; who?: Person }> = ({
-  i18nKey,
-  who,
-}) => {
+export const PassingItem: FunctionComponent<{
+  i18nKey: TextKey;
+  who?: Person;
+}> = ({ i18nKey, who }) => {
   const date = useDateFromEpoch(who?.time);
   const time = useAbsoluteTimeLabel(date);
 

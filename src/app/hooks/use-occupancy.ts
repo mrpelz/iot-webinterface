@@ -15,7 +15,7 @@ export const getPersonName = ({ kind, name }: Person): string =>
   name ?? t(($) => $[kind === 'unknown' ? 'unknownPerson' : kind]);
 
 /** Who there is, e.g. “Lennart +1” if there is someone else, or how many. */
-const getPeopleLabel = (people: Person[]): string | undefined => {
+export const getPeopleLabel = (people: Person[]): string | undefined => {
   if (people.length === 0) return undefined;
 
   const names = people.flatMap(({ name }) => name ?? []);

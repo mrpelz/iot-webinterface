@@ -29,6 +29,7 @@ import { sfGearshapeArrowTrianglehead2ClockwiseRotate90 } from '@bradleyhodges/s
 import { sfHifireceiver } from '@bradleyhodges/sfsymbols/sfHifireceiver';
 import { sfHifireceiverFill } from '@bradleyhodges/sfsymbols/sfHifireceiverFill';
 import { sfHouse } from '@bradleyhodges/sfsymbols/sfHouse';
+import { sfHouseFill } from '@bradleyhodges/sfsymbols/sfHouseFill';
 import { sfHumidity } from '@bradleyhodges/sfsymbols/sfHumidity';
 import { sfLampCeiling } from '@bradleyhodges/sfsymbols/sfLampCeiling';
 import { sfLampCeilingFill } from '@bradleyhodges/sfsymbols/sfLampCeilingFill';
@@ -50,9 +51,11 @@ import { sfMoonStars } from '@bradleyhodges/sfsymbols/sfMoonStars';
 import { sfNetwork } from '@bradleyhodges/sfsymbols/sfNetwork';
 import { sfPaintpalette } from '@bradleyhodges/sfsymbols/sfPaintpalette';
 import { sfPaintpaletteFill } from '@bradleyhodges/sfsymbols/sfPaintpaletteFill';
+import { sfPerson } from '@bradleyhodges/sfsymbols/sfPerson';
 import { sfPerson2 } from '@bradleyhodges/sfsymbols/sfPerson2';
 import { sfPerson2Fill } from '@bradleyhodges/sfsymbols/sfPerson2Fill';
 import { sfPersonalhotspot } from '@bradleyhodges/sfsymbols/sfPersonalhotspot';
+import { sfPersonFill } from '@bradleyhodges/sfsymbols/sfPersonFill';
 import { sfPower } from '@bradleyhodges/sfsymbols/sfPower';
 import { sfScroll } from '@bradleyhodges/sfsymbols/sfScroll';
 import { sfShower } from '@bradleyhodges/sfsymbols/sfShower';
@@ -67,6 +70,8 @@ import { sfThermometerMedium } from '@bradleyhodges/sfsymbols/sfThermometerMediu
 import { sfTimer } from '@bradleyhodges/sfsymbols/sfTimer';
 import { sfTv } from '@bradleyhodges/sfsymbols/sfTv';
 import { sfTvFill } from '@bradleyhodges/sfsymbols/sfTvFill';
+import { sfVideo } from '@bradleyhodges/sfsymbols/sfVideo';
+import { sfVideoFill } from '@bradleyhodges/sfsymbols/sfVideoFill';
 import { sfVideoprojector } from '@bradleyhodges/sfsymbols/sfVideoprojector';
 import { sfVideoprojectorFill } from '@bradleyhodges/sfsymbols/sfVideoprojectorFill';
 import { sfWandAndSparkles } from '@bradleyhodges/sfsymbols/sfWandAndSparkles';
@@ -211,15 +216,21 @@ export const topicIcons: Record<string, CardIcon> = {
 /** Single objects with an icon of their own, by their name. Any can be added. */
 export const objectIcons: Record<string, CardIcon> = {
   allLights: { emphasizedIcon: sfLightbulb2Fill, icon: sfLightbulb2 },
+  /** Those of the tracker. */
+  cameras: { emphasizedIcon: sfVideoFill, icon: sfVideo },
   ceilingLight: { emphasizedIcon: sfLampCeilingFill, icon: sfLampCeiling },
   fan: { emphasizedIcon: sfFanFill, icon: sfFan },
   heatLamp: { emphasizedIcon: sfFlameFill, icon: sfFlame },
+  /** Who is at home. */
+  home: { emphasizedIcon: sfHouseFill, icon: sfHouse },
   mirrorHeating: { icon: sfMirrorSideRightAndHeatWaves },
   mirrorLight: { icon: sfMirrorSideRight },
+  mrpelz: { emphasizedIcon: sfPersonFill, icon: sfPerson },
   nightLight: { emphasizedIcon: sfMoonFill, icon: sfMoon },
   standingLamp: { emphasizedIcon: sfLampFloorFill, icon: sfLampFloor },
   /** Who is in a room. */
   tracking: { emphasizedIcon: sfPerson2Fill, icon: sfPerson2 },
+  tsia: { emphasizedIcon: sfPersonFill, icon: sfPerson },
 };
 
 /** The sun, by how far it is above or below the horizon. */

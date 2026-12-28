@@ -1,4 +1,9 @@
-import { isRoomTracking } from '../../objects.js';
+import {
+  isRoomTracking,
+  isTrackedCameras,
+  isTrackedHome,
+  isTrackedPerson,
+} from '../../objects.js';
 
 // they have settings, or lead to something else
 const PAGES = [
@@ -38,7 +43,15 @@ const LAYERS = [
 export const getDetailsKind = (
   object: object,
 ): 'layer' | 'page' | undefined => {
-  if (isRoomTracking(object)) return 'layer';
+  if (
+    isRoomTracking(object) ||
+    isTrackedCameras(object) ||
+    isTrackedHome(object) ||
+    isTrackedPerson(object)
+  ) {
+    return 'layer';
+  }
+
   if (!('$' in object)) return undefined;
 
   const { $ } = object as { $: string };

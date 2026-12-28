@@ -26,6 +26,9 @@ const getObjectPath = (object: { $path?: PropertyKey[] }): PropertyKey[] =>
 // where the devices of a room are, by their name
 const DEVICES = 'devices';
 
+// what it knows is called as people would, not by where it comes from
+const TRACKER = 'floorplanTracker';
+
 /**
  * Whether an object only has a technical name: devices, and what they can do as
  * long as no room uses it.
@@ -40,6 +43,9 @@ const getFullName = (object: object): string => {
   if ('level' in object && object.level === Level.DEVICE) {
     return String(path.at(-2));
   }
+
+  // e.g. `[…, 'floorplanTracker', 'people', person]`
+  if (path.includes(TRACKER)) return getName(String(path.at(-1)));
 
   // e.g. `deskLeds.ledR`, nothing to be translated
   if (path.includes(DEVICES)) {
