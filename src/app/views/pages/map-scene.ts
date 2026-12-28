@@ -1,7 +1,9 @@
-import type { Node } from 'three/webgpu';
+import type { Node, Object3D } from 'three/webgpu';
 
 import floorPlanSTL from '../../../common/assets/floor-plan/floor-plan_no_ceilings.stl';
 import { Person } from '../../hooks/use-occupancy.js';
+import { RoomName } from '../../state/navigation.js';
+import { getCenter, MapRoom, mapRooms, Point } from './map-rooms.js';
 
 /**
  * The outer walls in the model (in m, `x` to the right, `y` to the back), each
@@ -41,21 +43,29 @@ const personColors: Record<Person['kind'], string> = {
   unknown: '#8e8e93',
 };
 
-/** Someone on the map, `x` and `y` as told by the tracker. */
+// of the ground where someone is
+const OCCUPIED_COLOR = '#34c759';
+
+// one above the other and above the floor, not to be mixed up with it
+const groundHeights = { area: 0.04, room: 0.02 };
+
+// a finger moving further than that (in px) turns the map, it's no press
+const PRESS_TOLERANCE = 5;
+
+/** Someone on the map, a bit transparent if no camera sees them. */
 export type PersonOnMap = Pick<Person, 'kind'> & {
+  isSeen: boolean;
   key: string;
   label: string;
-  x: number;
-  y: number;
+  place: Point;
 };
 
-/**
- * The tracker measures from the top left corner of the drawing of the floor
- * plan, `y` to the front. The model starts at the outer corner of the building
- * in there. (Found by comparing the walls of both, which are the same within
- * 4 cm.)
- */
-const getPlace = ({ x, y }: PersonOnMap) => [x - 2.42, 13.6 - y, 0] as const;
+export type RoomOnMap = {
+  isOccupied: boolean;
+  label: string;
+  name: RoomName;
+  occupiedAreas: string[];
+};
 
 const loadThree = () =>
   Promise.all([
@@ -70,15 +80,18 @@ const loadThree = () =>
   ]);
 
 /**
- * Shows the map in an element, and the people in there. It's turned by
- * hand, or by itself.
+ * Shows the map in an element, with its rooms and the people in there. It's
+ * turned by hand, or by itself.
  */
 export const showMap = async (
   element: HTMLElement,
-  isRotating: boolean,
+  {
+    isRotating = false,
+    onRoomClick,
+  }: { isRotating?: boolean; onRoomClick?: (name: RoomName) => void },
 ): Promise<{
   remove: () => void;
-  setPeople: (people: PersonOnMap[]) => void;
+  update: (shown: { people: PersonOnMap[]; rooms: RoomOnMap[] }) => void;
 }> => {
   const [three, tsl, { OrbitControls }, { STLLoader }] = await loadThree();
 
@@ -140,7 +153,7 @@ export const showMap = async (
   plan.updateWorldMatrix(true, false);
 
   const camera = new three.PerspectiveCamera(35, 1, 0.1, 200);
-  camera.position.set(0, 2, 3);
+  camera.position.set(0, 3, 2);
 
   // transparent: the background is the page's
   const renderer = new three.WebGPURenderer({ alpha: true, antialias: true });
@@ -183,6 +196,140 @@ export const showMap = async (
   };
 
   /**
+   * LABELS, which belong to a place on the map
+   */
+
+  const labels = new Map<HTMLElement, Object3D>();
+
+  const addLabel = (label: HTMLElement, parent: Object3D, height: number) => {
+    const place = new three.Object3D();
+    place.position.z = height;
+    parent.add(place);
+
+    labels.set(label, place);
+    element.append(label);
+  };
+
+  const removeLabel = (label: HTMLElement) => {
+    label.remove();
+    labels.delete(label);
+  };
+
+  const placeLabels = () => {
+    const { clientHeight, clientWidth } = element;
+
+    for (const [label, object] of labels) {
+      const place = object
+        .getWorldPosition(new three.Vector3())
+        .project(camera);
+
+      label.style.left = `${((place.x + 1) / 2) * clientWidth}px`;
+      label.style.top = `${((1 - place.y) / 2) * clientHeight}px`;
+    }
+  };
+
+  /**
+   * ROOMS
+   */
+
+  // the ground of a room or a part of it, only to be seen if someone is there
+  const createGround = (
+    kind: keyof typeof groundHeights,
+    outline: readonly Point[],
+  ) => {
+    const shape = new three.Shape(
+      outline.map(([x_, y_]) => new three.Vector2(x_, y_)),
+    );
+    const ground = new three.Mesh(
+      new three.ShapeGeometry(shape),
+      new three.MeshBasicNodeMaterial({
+        color: OCCUPIED_COLOR,
+        opacity: 0.7,
+        transparent: true,
+      }),
+    );
+    ground.position.z = groundHeights[kind];
+    ground.visible = false;
+    plan.add(ground);
+
+    return ground;
+  };
+
+  const createRoom = (name: RoomName, room: MapRoom) => {
+    const label = document.createElement('button');
+    label.className = 'map-room';
+    label.type = 'button';
+    label.disabled = !onRoomClick;
+    label.addEventListener('click', () => onRoomClick?.(name));
+
+    const middle = new three.Object3D();
+    middle.position.set(...getCenter(room), 0);
+    plan.add(middle);
+    addLabel(label, middle, 0);
+
+    return {
+      areas: Object.entries(room.areas ?? {}).map(
+        ([area, outline]) => [area, createGround('area', outline)] as const,
+      ),
+      ground: createGround('room', room.outline),
+      label,
+      name,
+    };
+  };
+
+  const rooms = (Object.entries(mapRooms) as [RoomName, MapRoom][]).map(
+    ([name, room]) => createRoom(name, room),
+  );
+
+  const setRooms = (shown: RoomOnMap[]) => {
+    for (const { areas, ground, label, name } of rooms) {
+      const room = shown.find((other) => other.name === name);
+
+      label.textContent = room?.label ?? '';
+      ground.visible = room?.isOccupied ?? false;
+      for (const [area, areaGround] of areas) {
+        areaGround.visible = room?.occupiedAreas.includes(area) ?? false;
+      }
+    }
+  };
+
+  // Also through walls: they are in the way more often than meant.
+  const getRoomAt = ({ offsetX, offsetY }: MouseEvent) => {
+    const { clientHeight, clientWidth } = renderer.domElement;
+
+    const raycaster = new three.Raycaster();
+    raycaster.setFromCamera(
+      new three.Vector2(
+        (offsetX / clientWidth) * 2 - 1,
+        1 - (offsetY / clientHeight) * 2,
+      ),
+      camera,
+    );
+
+    return rooms.find(
+      ({ ground }) => raycaster.intersectObject(ground).length > 0,
+    )?.name;
+  };
+
+  if (onRoomClick) {
+    let pressed = { x: 0, y: 0 };
+    const { domElement } = renderer;
+
+    domElement.addEventListener('pointerdown', (event) => {
+      pressed = { x: event.clientX, y: event.clientY };
+    });
+    domElement.addEventListener('click', (event) => {
+      const distance = Math.hypot(
+        event.clientX - pressed.x,
+        event.clientY - pressed.y,
+      );
+      const room = getRoomAt(event);
+
+      if (room && distance < PRESS_TOLERANCE) onRoomClick(room);
+    });
+  }
+
+  /**
    * PEOPLE
    */
 
@@ -194,34 +341,47 @@ export const showMap = async (
     .rotateX(Math.PI / 2)
     .translate(0, 0, PERSON_HEIGHT / 2);
 
-  const createMarker = ({ kind, label }: PersonOnMap) => {
+  const createMarker = ({ place }: PersonOnMap) => {
     const mesh = new three.Mesh(
       figure,
-      new three.MeshStandardNodeMaterial({ color: personColors[kind] }),
+      new three.MeshStandardNodeMaterial({
+        transparent: true,
+      }),
     );
+    const target = new three.Vector3(...place, 0);
+    mesh.position.copy(target);
     plan.add(mesh);
 
     const name = document.createElement('span');
     name.className = 'map-person';
-    name.textContent = label;
-    element.append(name);
+    // above their head
+    addLabel(name, mesh, PERSON_HEIGHT + 0.15);
 
-    return { mesh, name, target: new three.Vector3() };
+    return { mesh, name, target };
   };
 
   const markers = new Map<string, ReturnType<typeof createMarker>>();
 
-  // names are above their heads
-  const placeNames = () => {
-    const { clientHeight, clientWidth } = element;
+  const setPeople = (people: PersonOnMap[]) => {
+    for (const [key, { mesh, name }] of markers) {
+      if (people.some((person) => person.key === key)) continue;
 
-    for (const { mesh, name } of markers.values()) {
-      const place = mesh
-        .localToWorld(new three.Vector3(0, 0, PERSON_HEIGHT + 0.15))
-        .project(camera);
+      mesh.removeFromParent();
+      mesh.material.dispose();
+      removeLabel(name);
+      markers.delete(key);
+    }
 
-      name.style.left = `${((place.x + 1) / 2) * clientWidth}px`;
-      name.style.top = `${((1 - place.y) / 2) * clientHeight}px`;
+    for (const person of people) {
+      const marker = markers.get(person.key) ?? createMarker(person);
+      markers.set(person.key, marker);
+
+      // it may only turn out later who someone is
+      marker.mesh.material.color.set(personColors[person.kind]);
+      marker.mesh.material.opacity = person.isSeen ? 1 : 0.4;
+      marker.target.set(...person.place, 0);
+      marker.name.textContent = person.label;
+      marker.name.toggleAttribute('data-out-of-sight', !person.isSeen);
     }
   };
 
@@ -232,7 +392,7 @@ export const showMap = async (
   const render = () => {
     cutWalls();
     renderer.render(scene, camera);
-    placeNames();
+    placeLabels();
   };
   if (!isRotating) controls.addEventListener('change', render);
 
@@ -264,35 +424,9 @@ export const showMap = async (
 
   if (isRotating) frame = requestAnimationFrame(animate);
 
-  const removePerson = (key: string) => {
-    const marker = markers.get(key);
-    if (!marker) return;
-
-    marker.mesh.removeFromParent();
-    marker.mesh.material.dispose();
-    marker.name.remove();
-    markers.delete(key);
-  };
-
-  const setPeople = (people: PersonOnMap[]) => {
-    for (const key of markers.keys()) {
-      if (people.every((person) => person.key !== key)) removePerson(key);
-    }
-
-    for (const person of people) {
-      const place = getPlace(person);
-      const known = markers.get(person.key);
-
-      if (known) {
-        known.target.set(...place);
-        continue;
-      }
-
-      const marker = createMarker(person);
-      marker.target.set(...place);
-      marker.mesh.position.set(...place);
-      markers.set(person.key, marker);
-    }
+  const update = (shown: { people: PersonOnMap[]; rooms: RoomOnMap[] }) => {
+    setPeople(shown.people);
+    setRooms(shown.rooms);
 
     frame ??= requestAnimationFrame(animate);
   };
@@ -322,13 +456,17 @@ export const showMap = async (
     if (frame) cancelAnimationFrame(frame);
     resizeObserver.disconnect();
     controls.dispose();
-    for (const key of markers.keys()) removePerson(key);
+    for (const label of labels.keys()) removeLabel(label);
     renderer.domElement.remove();
     renderer.dispose();
-    geometry.dispose();
-    figure.dispose();
-    material.dispose();
+
+    plan.traverse((object) => {
+      if (!(object instanceof three.Mesh)) return;
+
+      object.geometry.dispose();
+      object.material.dispose();
+    });
   };
 
-  return { remove, setPeople };
+  return { remove, update };
 };

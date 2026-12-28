@@ -1,41 +1,101 @@
 import './map.css';
 
 import { FunctionComponent } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
-import { useTypedEmitter } from '../../hooks/use-api.js';
+import { useTypedEmitter, useTypedEmitters } from '../../hooks/use-api.js';
 import { getPersonName, Person } from '../../hooks/use-occupancy.js';
 import { useIsShown } from '../../hooks/use-route.js';
-import { building$ } from '../../state/navigation.js';
-import { showMap } from './map-scene.js';
+import { TRoomTracking, TTrackedPerson } from '../../objects.js';
+import { building$, RoomName, rooms$ } from '../../state/navigation.js';
+import { pushRoute } from '../../state/stacks.js';
+import { getName } from '../../state/translation.js';
+import { getCenter, getPlace, MapRoom, mapRooms, Point } from './map-rooms.js';
+import { PersonOnMap, RoomOnMap, showMap } from './map-scene.js';
 
-type SeenPerson = Person & {
+type LocatedPerson = Person & {
   key: string;
+  /** Only while a camera sees them. */
   position: { x: number; y: number } | null;
+  room: RoomName | null;
 };
 
-/** Everyone a camera sees right now: of others, only the room is known. */
-const usePeopleOnMap = () => {
-  const { value } = useTypedEmitter(
-    serialized(building$.value?.floorplanTracker.people.main),
+// not all at the same place, if there are several
+const getFreePlace = (room: MapRoom, index: number): Point => {
+  const [x, y] = getCenter(room);
+
+  return [x + (index % 2) * 0.7, y];
+};
+
+/** A member of the household who is at home, and the room they should be in. */
+const useMember = (person?: TTrackedPerson): LocatedPerson | undefined => {
+  const { value: isHome } = useTypedEmitter(serialized(person?.home));
+  const { value: key } = useTypedEmitter(serialized(person?.key));
+  const { value: name } = useTypedEmitter(serialized(person?.name));
+  const { value: room } = useTypedEmitter(serialized(person?.room));
+
+  if (!isHome || !key) return undefined;
+
+  return {
+    key,
+    kind: 'member',
+    name: name ?? null,
+    position: null,
+    room: (room ?? null) as RoomName | null,
+  };
+};
+
+/** Everyone in a known room: those who are seen, and members out of sight. */
+const usePeopleOnMap = (): PersonOnMap[] => {
+  const { people } = building$.value?.floorplanTracker ?? {};
+
+  const { value } = useTypedEmitter(serialized(people?.main));
+  const seen = (value ?? []) as LocatedPerson[];
+
+  const outOfSight = [useMember(people?.mrpelz), useMember(people?.tsia)]
+    .filter((person) => person !== undefined)
+    .filter(({ key }) => seen.every((person) => person.key !== key));
+
+  return [...seen, ...outOfSight].flatMap((person, index) => {
+    const { key, kind, position } = person;
+    const room = person.room && mapRooms[person.room];
+    if (!room) return [];
+
+    return {
+      isSeen: Boolean(position),
+      key,
+      kind,
+      label: getPersonName(person),
+      place: position ? getPlace(room, position) : getFreePlace(room, index),
+    };
+  });
+};
+
+/** The rooms and whether someone is there, as far as the tracker knows them. */
+const useRoomsOnMap = (): RoomOnMap[] => {
+  const rooms = (rooms$.value ?? []).flatMap((room) => {
+    const { $: name, tracking } = room as {
+      $: RoomName;
+      tracking?: TRoomTracking;
+    };
+
+    return tracking ? { name, tracking } : [];
+  });
+
+  const areOccupied = useTypedEmitters(
+    rooms.map(({ tracking }) => serialized(tracking.occupied)),
+  );
+  const areas = useTypedEmitters(
+    rooms.map(({ tracking }) => serialized(tracking.areas)),
   );
 
-  return useMemo(
-    () =>
-      ((value ?? []) as SeenPerson[]).flatMap((person: SeenPerson) =>
-        person.position
-          ? {
-              key: person.key,
-              kind: person.kind,
-              label: getPersonName(person),
-              x: person.position.x,
-              y: person.position.y,
-            }
-          : [],
-      ),
-    [value],
-  );
+  return rooms.map(({ name }, index) => ({
+    isOccupied: areOccupied[index] ?? false,
+    label: getName(name),
+    name,
+    occupiedAreas: (areas[index] ?? []) as string[],
+  }));
 };
 
 export const HomeMap: FunctionComponent<{ isRotating?: boolean }> = ({
@@ -48,7 +108,10 @@ export const HomeMap: FunctionComponent<{ isRotating?: boolean }> = ({
     const { current: element } = ref;
     if (!element) return undefined;
 
-    const showing = showMap(element, isRotating);
+    const showing = showMap(
+      element,
+      isRotating ? { isRotating } : { onRoomClick: pushRoute },
+    );
     showing.then(setScene);
 
     return () => {
@@ -57,11 +120,12 @@ export const HomeMap: FunctionComponent<{ isRotating?: boolean }> = ({
   }, [isRotating]);
 
   const people = usePeopleOnMap();
+  const rooms = useRoomsOnMap();
   const isShown = useIsShown();
 
   useEffect(() => {
-    if (isShown) scene?.setPeople(people);
-  }, [isShown, people, scene]);
+    if (isShown) scene?.update({ people, rooms });
+  });
 
   return (
     <div
