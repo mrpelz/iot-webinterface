@@ -23,7 +23,7 @@ const usePeopleOnMap = () => {
 
   return useMemo(
     () =>
-      ((value ?? []) as SeenPerson[]).flatMap((person) =>
+      ((value ?? []) as SeenPerson[]).flatMap((person: SeenPerson) =>
         person.position
           ? {
               key: person.key,
