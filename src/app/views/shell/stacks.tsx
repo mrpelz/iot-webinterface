@@ -2,6 +2,7 @@ import './stacks.css';
 
 import { Navigation, NavigationBackEventDetails } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
+import { createPortal } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
 
 import { RouteContext } from '../../hooks/use-route.js';
@@ -149,7 +150,14 @@ const goBack = ({ reason }: NavigationBackEventDetails) => {
   else requestAnimationFrame(popRoute);
 };
 
-export const Stacks: FunctionComponent = () => (
+/**
+ * All stacks, only the active one is shown. Where a swipe goes back: at the
+ * edge of the page, and at that of the screen if there is something above the
+ * page, like the sidebar. Then `container` is what both are in.
+ */
+export const Stacks: FunctionComponent<{ container?: HTMLElement | null }> = ({
+  container,
+}) => (
   <>
     {stacks$.value.map((stack) => {
       const [root] = stack;
@@ -173,7 +181,13 @@ export const Stacks: FunctionComponent = () => (
               </RouteProvider>
             ))}
           </Navigation.Stack>
-          <Navigation.SwipeArea />
+          <Navigation.SwipeArea className="swipe-area" />
+          {container && root === activeRoot$.value
+            ? createPortal(
+                <Navigation.SwipeArea className="swipe-area-screen" />,
+                container,
+              )
+            : null}
         </Navigation.Root>
       );
     })}
