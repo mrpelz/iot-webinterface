@@ -28,6 +28,9 @@ type Sighting = {
   since: number | null;
 };
 
+export const getHeightLabel = (heightM: number): string =>
+  `${heightM.toLocaleString(locale$.value, { maximumFractionDigits: 2 })}\u00A0m`;
+
 /** Someone followed through all cameras, and what is known about them. */
 const PersonPicture: FunctionComponent<{
   isAway?: boolean;
@@ -45,9 +48,7 @@ const PersonPicture: FunctionComponent<{
     activity && !isAway
       ? getName(activity === 'out of sight' ? 'outOfSight' : activity)
       : [],
-    typeof heightM === 'number'
-      ? `${heightM.toLocaleString(locale$.value, { maximumFractionDigits: 2 })}\u00A0m`
-      : [],
+    typeof heightM === 'number' ? getHeightLabel(heightM) : [],
     typeof confidence === 'number'
       ? t(($) => $.sure, { share: getPercentage(confidence) })
       : [],
@@ -66,7 +67,17 @@ const PersonPicture: FunctionComponent<{
   );
 };
 
-/** A member of the household. Only running while a camera sees them. */
+/** The stream of a member of the household, while a camera sees them. */
+export const usePersonStream = (person: TTrackedPerson): string | undefined => {
+  const { value: isSeen = false } = useTypedEmitter(serialized(person.seen));
+  const { value: name } = useTypedEmitter(serialized(person.name));
+
+  const isRunning = useHeld(isSeen, HOLD_TIME);
+
+  return isRunning && name ? getPersonStream(name) : undefined;
+};
+
+/** A member of the household, and what is known about them. */
 export const PersonStream: FunctionComponent<{ person: TTrackedPerson }> = ({
   person,
 }) => {
@@ -76,18 +87,15 @@ export const PersonStream: FunctionComponent<{ person: TTrackedPerson }> = ({
   const { value: confidence } = useTypedEmitter(serialized(person.confidence));
   const { value: heightM } = useTypedEmitter(serialized(person.heightM));
   const { value: isHome } = useTypedEmitter(serialized(person.home));
-  const { value: isSeen = false } = useTypedEmitter(serialized(person.seen));
-  const { value: name } = useTypedEmitter(serialized(person.name));
   const { value: room } = useTypedEmitter(serialized(person.room));
   const { value: since } = useTypedEmitter(serialized(person.since));
 
   const isAway = isHome === false;
-  const isRunning = useHeld(isSeen, HOLD_TIME);
 
   return (
     <PersonPicture
       isAway={isAway}
-      src={isRunning && name ? getPersonStream(name) : undefined}
+      src={usePersonStream(person)}
       title={<ObjectName object={person} />}
       sighting={{
         activity: activity ?? null,

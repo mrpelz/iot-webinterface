@@ -68,7 +68,8 @@ export const Stream: FunctionComponent<{
   src?: string;
   still?: string;
   subtitle?: ComponentChildren;
-  title: ComponentChildren;
+  /** Without it, there is just the picture, nothing is shown above it. */
+  title?: ComponentChildren;
 }> = ({ children, isPortrait = false, src, still, subtitle, title }) => {
   const [isPaused, setPaused] = useState(false);
 
@@ -96,10 +97,12 @@ export const Stream: FunctionComponent<{
         className="stream-video"
         poster={poster}
       />
-      <figcaption className="stream-caption">
-        <span className="stream-title">{title}</span>
-        {subtitle}
-      </figcaption>
+      {title ? (
+        <figcaption className="stream-caption">
+          <span className="stream-title">{title}</span>
+          {subtitle}
+        </figcaption>
+      ) : null}
       {children ? <div className="stream-info">{children}</div> : null}
       {src ? (
         <button
@@ -117,7 +120,7 @@ export const Stream: FunctionComponent<{
           ) : null}
         </button>
       ) : null}
-      {isPlaying ? <Actions videoRef={videoRef} /> : null}
+      {title && isPlaying ? <Actions videoRef={videoRef} /> : null}
     </figure>
   );
 };

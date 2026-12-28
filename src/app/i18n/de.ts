@@ -142,6 +142,7 @@ export const de: Record<keyof typeof en, string> = {
   hardware: 'Hardware',
   hardwareName: 'Hardware-Name',
   headingTo: 'Auf dem Weg nach',
+  height: 'Größe',
   hiddenCards: 'Ausgeblendete Karten',
   hide: 'Ausblenden',
   hierarchy: 'Hierarchie',

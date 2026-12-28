@@ -19,8 +19,9 @@ import { building$ } from '../../state/navigation.js';
 import { getName, t } from '../../state/translation.js';
 import { getPercentage } from '../../util/string.js';
 import { DetailItem, TimeItem } from '../items.js';
-import { PersonStream } from '../person-streams.js';
-import { Streams } from '../stream.js';
+import { Key } from '../key.js';
+import { getHeightLabel, usePersonStream } from '../person-streams.js';
+import { Stream, Streams } from '../stream.js';
 import { PassingItem } from './occupancy.js';
 
 /** Who is at home, where they are seen, and who came and left last. */
@@ -96,15 +97,19 @@ export const TrackedPerson: FunctionComponent<{ person: TTrackedPerson }> = ({
   person,
 }) => {
   const { isHome } = useTrackedPerson(person);
+  const stream = usePersonStream(person);
 
   const { value: activity } = useTypedEmitter(serialized(person.activity));
   const { value: confidence } = useTypedEmitter(serialized(person.confidence));
+  const { value: cameras } = useTypedEmitter(serialized(person.cameras));
+  const { value: heightM } = useTypedEmitter(serialized(person.heightM));
   const { value: headingRoom } = useTypedEmitter(
     serialized(person.headingRoom),
   );
   const { value: others } = useTypedEmitter(serialized(person.others));
   const { value: room } = useTypedEmitter(serialized(person.room));
 
+  const seenBy = (cameras ?? []) as string[];
   const otherRooms = (others ?? []) as { confidence: number; room: string }[];
 
   // from then on, not to have everything below it jump back up
@@ -116,7 +121,13 @@ export const TrackedPerson: FunctionComponent<{ person: TTrackedPerson }> = ({
     <>
       {wasSeen ? (
         <Streams>
-          <PersonStream person={person} />
+          {/* on iOS, whatever is above a running video in a sheet flickers, so
+              there is nothing: all that is known is in the list */}
+          <Stream
+            isPortrait
+            src={stream}
+            title={stream ? undefined : t(($) => $.outOfSight)}
+          />
         </Streams>
       ) : null}
       <List.Root>
@@ -160,6 +171,14 @@ export const TrackedPerson: FunctionComponent<{ person: TTrackedPerson }> = ({
                   {getName(headingRoom)}
                 </DetailItem>
               ) : null}
+              {typeof heightM === 'number' ? (
+                <DetailItem i18nKey="height">
+                  {getHeightLabel(heightM)}
+                </DetailItem>
+              ) : null}
+              <DetailItem i18nKey="cameras">
+                {seenBy.length > 0 ? <Key>{seenBy.join(', ')}</Key> : null}
+              </DetailItem>
               <TimeItem
                 i18nKey="lastSeen"
                 time={serialized(person.lastSeen)}

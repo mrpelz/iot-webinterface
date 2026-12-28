@@ -144,6 +144,7 @@ export const en = {
   hardware: 'Hardware',
   hardwareName: 'Hardware Name',
   headingTo: 'Heading To',
+  height: 'Height',
   hiddenCards: 'Hidden Cards',
   hide: 'Hide',
   hierarchy: 'Hierarchy',
