@@ -1,5 +1,6 @@
 import { List } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
+import { useState } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
@@ -17,6 +18,8 @@ import {
 import { building$ } from '../../state/navigation.js';
 import { getName, t } from '../../state/translation.js';
 import { DetailItem, TimeItem } from '../items.js';
+import { PersonStream } from '../person-streams.js';
+import { Streams } from '../stream.js';
 import { PassingItem } from './occupancy.js';
 
 const getPercentage = (share: number) => `${Math.round(share * 100)} %`;
@@ -105,73 +108,87 @@ export const TrackedPerson: FunctionComponent<{ person: TTrackedPerson }> = ({
 
   const otherRooms = (others ?? []) as { confidence: number; room: string }[];
 
+  // from then on, not to have everything below it jump back up
+  const { value: isSeen } = useTypedEmitter(serialized(person.seen));
+  const [wasSeen, setWasSeen] = useState(false);
+  if (isSeen && !wasSeen) setWasSeen(true);
+
   return (
-    <List.Root>
-      <List.Section>
-        <List.Group>
-          <DetailItem i18nKey="state">
-            {isHome === undefined
-              ? undefined
-              : t(($) => $[isHome ? 'atHome' : 'away'])}
-          </DetailItem>
-          {isHome ? (
-            <DetailItem i18nKey="room">
-              {room ? getName(room) : t(($) => $.unknown)}
-            </DetailItem>
-          ) : null}
-          <TimeItem
-            i18nKey="since"
-            time={serialized(
-              isHome === false ? person.awaySince : person.since,
-            )}
-          />
-          {typeof confidence === 'number' ? (
-            <DetailItem i18nKey="confidence">
-              {getPercentage(confidence)}
-            </DetailItem>
-          ) : null}
-        </List.Group>
-      </List.Section>
-      {isHome ? (
+    <>
+      {wasSeen ? (
+        <Streams>
+          <PersonStream person={person} />
+        </Streams>
+      ) : null}
+      <List.Root>
         <List.Section>
           <List.Group>
-            {activity ? (
-              <DetailItem i18nKey="activity">
-                {getName(activity === 'out of sight' ? 'outOfSight' : activity)}
-              </DetailItem>
-            ) : null}
-            {headingRoom ? (
-              <DetailItem i18nKey="headingTo">
-                {getName(headingRoom)}
+            <DetailItem i18nKey="state">
+              {isHome === undefined
+                ? undefined
+                : t(($) => $[isHome ? 'atHome' : 'away'])}
+            </DetailItem>
+            {isHome ? (
+              <DetailItem i18nKey="room">
+                {room ? getName(room) : t(($) => $.unknown)}
               </DetailItem>
             ) : null}
             <TimeItem
-              i18nKey="lastSeen"
-              time={serialized(person.lastSeen)}
+              i18nKey="since"
+              time={serialized(
+                isHome === false ? person.awaySince : person.since,
+              )}
             />
+            {typeof confidence === 'number' ? (
+              <DetailItem i18nKey="confidence">
+                {getPercentage(confidence)}
+              </DetailItem>
+            ) : null}
           </List.Group>
         </List.Section>
-      ) : null}
-      {otherRooms.length > 0 ? (
-        <List.Section>
-          <List.Header prominence="nested">
-            <List.Title>{t(($) => $.otherwise)}</List.Title>
-          </List.Header>
-          <List.Group>
-            {otherRooms.map((other) => (
-              <List.Item key={other.room}>
-                <List.Content>
-                  <List.Title>{getName(other.room)}</List.Title>
-                </List.Content>
-                <List.Trailing>
-                  <List.Detail>{getPercentage(other.confidence)}</List.Detail>
-                </List.Trailing>
-              </List.Item>
-            ))}
-          </List.Group>
-        </List.Section>
-      ) : null}
-    </List.Root>
+        {isHome ? (
+          <List.Section>
+            <List.Group>
+              {activity ? (
+                <DetailItem i18nKey="activity">
+                  {getName(
+                    activity === 'out of sight' ? 'outOfSight' : activity,
+                  )}
+                </DetailItem>
+              ) : null}
+              {headingRoom ? (
+                <DetailItem i18nKey="headingTo">
+                  {getName(headingRoom)}
+                </DetailItem>
+              ) : null}
+              <TimeItem
+                i18nKey="lastSeen"
+                time={serialized(person.lastSeen)}
+              />
+            </List.Group>
+          </List.Section>
+        ) : null}
+        {otherRooms.length > 0 ? (
+          <List.Section>
+            <List.Header prominence="nested">
+              <List.Title>{t(($) => $.otherwise)}</List.Title>
+            </List.Header>
+            <List.Group>
+              {otherRooms.map((other) => (
+                <List.Item key={other.room}>
+                  <List.Content>
+                    <List.Title>{getName(other.room)}</List.Title>
+                  </List.Content>
+                  <List.Trailing>
+                    <List.Detail>{getPercentage(other.confidence)}</List.Detail>
+                  </List.Trailing>
+                </List.Item>
+              ))}
+            </List.Group>
+          </List.Section>
+        ) : null}
+      </List.Root>
+    </>
   );
 };
 
