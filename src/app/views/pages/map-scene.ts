@@ -1,8 +1,14 @@
-import type { Node, Object3D } from 'three/webgpu';
+import type {
+  MeshLambertNodeMaterialParameters,
+  Node,
+  Object3D,
+} from 'three/webgpu';
 
 import floorPlanSTL from '../../../common/assets/floor-plan/floor-plan_no_ceilings.stl';
+import closedFloorPlanSTL from '../../../common/assets/floor-plan/floor-plan_with_ceilings.stl';
 import { Person } from '../../hooks/use-occupancy.js';
 import { RoomName } from '../../state/navigation.js';
+import { createSun, loadDaylight, SunOnMap } from './map-light.js';
 import { getCenter, MapRoom, mapRooms, Point } from './map-rooms.js';
 
 /**
@@ -67,6 +73,18 @@ export type RoomOnMap = {
   occupiedAreas: string[];
 };
 
+export type ShownOnMap = {
+  people: PersonOnMap[];
+  rooms: RoomOnMap[];
+  sun: SunOnMap;
+};
+
+const colors = {
+  cut: '#8e8e93',
+  floor: '#e3cfb4',
+  wall: '#ffffff',
+};
+
 const loadThree = () =>
   Promise.all([
     import(/* webpackChunkName: "three" */ 'three/webgpu'),
@@ -91,13 +109,52 @@ export const showMap = async (
   }: { isRotating?: boolean; onRoomClick?: (name: RoomName) => void },
 ): Promise<{
   remove: () => void;
-  update: (shown: { people: PersonOnMap[]; rooms: RoomOnMap[] }) => void;
+  update: (shown: ShownOnMap) => void;
 }> => {
   const [three, tsl, { OrbitControls }, { STLLoader }] = await loadThree();
 
-  const geometry = await new STLLoader().loadAsync(floorPlanSTL);
+  const loader = new STLLoader();
+  const [geometry, closedGeometry, getDaylight] = await Promise.all([
+    loader.loadAsync(floorPlanSTL),
+    loader.loadAsync(closedFloorPlanSTL),
+    loadDaylight(three, tsl),
+  ]);
   geometry.computeBoundingSphere();
   const { center, radius } = geometry.boundingSphere ?? new three.Sphere();
+
+  // everything in here is placed as in the model, whose height is `z`
+  const plan = new three.Group();
+  plan.position.copy(center).negate();
+
+  const scene = new three.Scene();
+  scene.add(new three.Group().add(plan).rotateX(-Math.PI / 2));
+  plan.updateWorldMatrix(true, false);
+
+  /**
+   * LIGHT
+   */
+
+  const { setSun } = createSun(three, plan, center);
+
+  // also for what isn't placed directly in the plan
+  const toPlan = tsl.uniform(plan.matrixWorld.clone().invert());
+  const daylight = getDaylight(
+    toPlan.mul(tsl.vec4(tsl.positionWorld, 1)).xyz,
+    toPlan.mul(tsl.vec4(tsl.normalWorld, 0)).xyz,
+  );
+
+  // What all things are made of. The light of the sky comes from everywhere, but
+  // less of it gets to some places.
+  const createMaterial = (
+    color: Node<'color'>,
+    parameters?: MeshLambertNodeMaterialParameters,
+  ) => {
+    const material = new three.MeshLambertNodeMaterial(parameters);
+    material.colorNode = color;
+    material.aoNode = daylight;
+
+    return material;
+  };
 
   /**
    * WALLS
@@ -110,7 +167,13 @@ export const showMap = async (
   }));
 
   // whether a point of the model is in a part of a wall which isn't shown
-  const { x, y, z } = tsl.positionGeometry;
+  const { x, y, z } = tsl
+    .varying(tsl.positionGeometry)
+    // not beyond the edge of a triangle, where there may be no wall
+    .setInterpolation(
+      three.InterpolationSamplingType.PERSPECTIVE,
+      three.InterpolationSamplingMode.CENTROID,
+    );
   let isCut: Node<'bool'> = tsl.bool(false);
 
   for (const { height, max, min } of walls) {
@@ -124,39 +187,39 @@ export const showMap = async (
     );
   }
 
-  const material = new three.MeshBasicNodeMaterial({ side: three.DoubleSide });
-  material.maskNode = isCut.not();
-  // colored by its direction, or where it was cut and shows its inside, gray
-  material.colorNode = tsl.frontFacing.select(
-    tsl.colorSpaceToWorking(
-      tsl.vec4(tsl.packNormalToRGB(tsl.normalView), 1),
-      three.SRGBColorSpace,
+  const material = createMaterial(
+    // where a wall was cut, its inside is seen
+    tsl.frontFacing.select(
+      z.lessThan(0.01).select(tsl.color(colors.floor), tsl.color(colors.wall)),
+      tsl.color(colors.cut),
     ),
-    tsl.vec4(0.2, 0.2, 0.2, 1),
+    { side: three.DoubleSide },
   );
+  material.maskNode = isCut.not();
+
+  const flat = new three.Mesh(geometry, material);
+  flat.receiveShadow = true;
+  plan.add(flat);
+
+  // not to be seen: with its ceilings, the sun only gets in by the windows
+  const closedFlat = new three.Mesh(
+    closedGeometry,
+    new three.MeshBasicNodeMaterial({ colorWrite: false, depthWrite: false }),
+  );
+  closedFlat.castShadow = true;
+  plan.add(closedFlat);
 
   /**
-   * SCENE
+   * CAMERA
    */
-
-  // everything in here is placed as in the model, whose height is `z`
-  const plan = new three.Group();
-  plan.add(new three.Mesh(geometry, material));
-  plan.position.copy(center).negate();
-
-  const scene = new three.Scene();
-  scene.add(
-    new three.Group().add(plan).rotateX(-Math.PI / 2),
-    // only for people, the walls have the same color everywhere
-    new three.HemisphereLight('#ffffff', '#808080', 4),
-  );
-  plan.updateWorldMatrix(true, false);
 
   const camera = new three.PerspectiveCamera(35, 1, 0.1, 200);
   camera.position.set(0, 3, 2);
 
   // transparent: the background is the page's
   const renderer = new three.WebGPURenderer({ alpha: true, antialias: true });
+  renderer.shadowMap.enabled = true;
+  renderer.toneMapping = three.NeutralToneMapping;
   await renderer.init();
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -172,7 +235,6 @@ export const showMap = async (
     camera.position.setLength(radius / Math.sin(angle));
     controls.update();
   };
-
   // Seen from outside, a wall hides what's behind it: the more it faces the
   // camera, the lower it is.
   const cutWalls = () => {
@@ -342,12 +404,15 @@ export const showMap = async (
     .translate(0, 0, PERSON_HEIGHT / 2);
 
   const createMarker = ({ place }: PersonOnMap) => {
-    const mesh = new three.Mesh(
-      figure,
-      new three.MeshStandardNodeMaterial({
-        transparent: true,
-      }),
-    );
+    // it may only turn out later who someone is
+    const color = new three.Color();
+    const figureMaterial = createMaterial(tsl.uniform(color), {
+      transparent: true,
+    });
+    // also to be found in the dark
+    figureMaterial.emissiveNode = tsl.uniform(color).mul(0.4);
+
+    const mesh = new three.Mesh(figure, figureMaterial);
     const target = new three.Vector3(...place, 0);
     mesh.position.copy(target);
     plan.add(mesh);
@@ -357,7 +422,7 @@ export const showMap = async (
     // above their head
     addLabel(name, mesh, PERSON_HEIGHT + 0.15);
 
-    return { mesh, name, target };
+    return { color, mesh, name, target };
   };
 
   const markers = new Map<string, ReturnType<typeof createMarker>>();
@@ -376,8 +441,7 @@ export const showMap = async (
       const marker = markers.get(person.key) ?? createMarker(person);
       markers.set(person.key, marker);
 
-      // it may only turn out later who someone is
-      marker.mesh.material.color.set(personColors[person.kind]);
+      marker.color.set(personColors[person.kind]);
       marker.mesh.material.opacity = person.isSeen ? 1 : 0.4;
       marker.target.set(...person.place, 0);
       marker.name.textContent = person.label;
@@ -424,9 +488,17 @@ export const showMap = async (
 
   if (isRotating) frame = requestAnimationFrame(animate);
 
-  const update = (shown: { people: PersonOnMap[]; rooms: RoomOnMap[] }) => {
-    setPeople(shown.people);
-    setRooms(shown.rooms);
+  let lastSun: SunOnMap | undefined;
+  const update = ({ people, rooms: shownRooms, sun }: ShownOnMap) => {
+    setPeople(people);
+    setRooms(shownRooms);
+    if (
+      sun.azimuth !== lastSun?.azimuth ||
+      sun.elevation !== lastSun.elevation
+    ) {
+      setSun(sun);
+    }
+    lastSun = sun;
 
     frame ??= requestAnimationFrame(animate);
   };

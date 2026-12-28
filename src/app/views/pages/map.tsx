@@ -11,6 +11,7 @@ import { TRoomTracking, TTrackedPerson } from '../../objects.js';
 import { building$, RoomName, rooms$ } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getName } from '../../state/translation.js';
+import { SunOnMap } from './map-light.js';
 import { getCenter, getPlace, MapRoom, mapRooms, Point } from './map-rooms.js';
 import { PersonOnMap, RoomOnMap, showMap } from './map-scene.js';
 
@@ -98,6 +99,22 @@ const useRoomsOnMap = (): RoomOnMap[] => {
   }));
 };
 
+// as long as it isn't known: on a day in spring, in the afternoon
+const DEFAULT_SUN = { azimuth: 225, elevation: 40 };
+
+const useSunOnMap = (): SunOnMap => {
+  const { value: azimuth } = useTypedEmitter(
+    serialized(building$.value?.sunElevation.azimuth),
+  );
+  const { value: elevation } = useTypedEmitter(
+    serialized(building$.value?.sunElevation.main),
+  );
+
+  return typeof azimuth === 'number' && typeof elevation === 'number'
+    ? { azimuth, elevation }
+    : DEFAULT_SUN;
+};
+
 export const HomeMap: FunctionComponent<{ isRotating?: boolean }> = ({
   isRotating = false,
 }) => {
@@ -121,10 +138,11 @@ export const HomeMap: FunctionComponent<{ isRotating?: boolean }> = ({
 
   const people = usePeopleOnMap();
   const rooms = useRoomsOnMap();
+  const sun = useSunOnMap();
   const isShown = useIsShown();
 
   useEffect(() => {
-    if (isShown) scene?.update({ people, rooms });
+    if (isShown) scene?.update({ people, rooms, sun });
   });
 
   return (

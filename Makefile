@@ -13,10 +13,14 @@ GIT_BRANCH := $(shell git symbolic-ref --short HEAD)
 export
 
 .PHONY: .PHONY \
+	bake_light \
 	check_package_json_iot_monolith_dependency \
 	util_mitmproxy \
 	util_slug \
 	watch_dev_proxy
+
+bake_light:
+	scripts/bake-light.js
 
 check_commit:
 	commitlint --verbose --config commitlint.config.mjs --last
