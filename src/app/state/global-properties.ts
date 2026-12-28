@@ -72,6 +72,13 @@ export const globalProperties = () => {
     );
   });
 
+  // the ones of the storage room, to be seen from everywhere
+  const appliances$ = computed(() => {
+    const { dryer, washer } = building$.value?.firstFloor.storageRoom ?? {};
+
+    return [washer, dryer].filter((object) => object !== undefined);
+  });
+
   const lights$ = computed(() =>
     unique(
       [
@@ -150,6 +157,7 @@ export const globalProperties = () => {
   );
 
   return computed(() => ({
+    appliances: appliances$.value,
     lights: lights$.value,
     people: people$.value,
     properties: properties$.value,

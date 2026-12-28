@@ -23,6 +23,7 @@ export const de: Record<keyof typeof en, string> = {
   allWindows: 'Alle Fenster',
   apiBaseUrl: 'API Base-URL',
   app: 'App',
+  appliances: 'Haushaltsgeräte',
   area: 'Bereich',
   astronomicalTwilight: 'Astronomische Dämmerung',
   astronomicalTwilightLighting: 'Astronomische Dämmerungs­beleuchtung',

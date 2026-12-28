@@ -25,6 +25,7 @@ export const en = {
   allWindows: 'All Windows',
   apiBaseUrl: 'API Base-URL',
   app: 'App',
+  appliances: 'Appliances',
   area: 'Area',
   astronomicalTwilight: 'Astronomical Twilight',
   astronomicalTwilightLighting: 'Astronomical Twilight Lighting',

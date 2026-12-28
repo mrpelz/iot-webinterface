@@ -22,6 +22,12 @@ const Sections: FunctionComponent<{
           objects={properties.people}
         />
       ) : null}
+      {'appliances' in properties ? (
+        <CardSection
+          i18nKey="appliances"
+          objects={properties.appliances}
+        />
+      ) : null}
       <CardSection
         i18nKey="security"
         objects={security}
