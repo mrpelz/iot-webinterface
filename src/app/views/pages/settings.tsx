@@ -167,7 +167,7 @@ const ScreensaverSection: FunctionComponent = () => {
           onChange={(value) => {
             const seconds = Number.parseInt(value, 10);
             flags$.inactivityTimeout.value =
-              seconds >= 10 ? seconds * 1000 : null;
+              seconds > 0 ? Math.max(seconds, 10) * 1000 : null;
           }}
         />
         <FlagItem

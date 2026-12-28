@@ -138,7 +138,7 @@ export const en = {
   inactive: 'Inactive',
   inactivityTimeout: 'Inactivity Timeout',
   inactivityTimeoutDescription:
-    'After this time without a touch, the start page and the screensaver are shown.',
+    'After this time without a touch, the start page and the screensaver are shown. At least 10 seconds, never if it’s empty.',
   infoscreen: 'Info Screen',
   insertSeparator: 'Insert Separator',
   ipDevice: 'Network',

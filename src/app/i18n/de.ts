@@ -136,7 +136,7 @@ export const de: Record<keyof typeof en, string> = {
   inactive: 'Inaktiv',
   inactivityTimeout: 'Inaktivitäts-timeout',
   inactivityTimeoutDescription:
-    'Nach dieser Zeit ohne Berührung werden Startseite und Bildschirmschoner gezeigt.',
+    'Nach dieser Zeit ohne Berührung erscheinen die Startseite und der Bildschirmschoner. Mindestens 10 Sekunden, leer: nie.',
   infoscreen: 'Infoscreen',
   insertSeparator: 'Trennlinie Einfügen',
   ipDevice: 'Netzwerk',
