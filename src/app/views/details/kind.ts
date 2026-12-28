@@ -8,8 +8,10 @@ import {
 // they have settings, or lead to something else
 const PAGES = [
   'automatedInputLogic',
+  'avr',
   'buzzer',
   'dryer',
+  'infoscreen',
   'inputGrouping',
   'led',
   'ledGrouping',
@@ -17,6 +19,7 @@ const PAGES = [
   'offTimer',
   'output',
   'outputGrouping',
+  'projector',
   'scene',
   'washer',
 ];
@@ -31,7 +34,9 @@ const LAYERS = [
   'motion',
   'pressure',
   'rfReadout',
+  'sunElevation',
   'temperature',
+  'triggerElement',
   'tvoc',
   'window',
 ];

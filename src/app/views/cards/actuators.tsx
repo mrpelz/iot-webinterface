@@ -145,7 +145,9 @@ export const TriggerCard: FunctionComponent<{
           />
         }
         onClick={() => setTrigger(null)}
-      />
+      >
+        <DetailsButton object={trigger} />
+      </ControlCards.Button>
     </CardItem>
   );
 };

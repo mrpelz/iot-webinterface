@@ -1,9 +1,8 @@
 import { cardSizes, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
-import { serialized } from '../../api.js';
-import { useTypedEmitter } from '../../hooks/use-api.js';
 import { useOccupancy } from '../../hooks/use-occupancy.js';
+import { useSun } from '../../hooks/use-sun.js';
 import { sunIcons } from '../../icons.js';
 import { TRoomTracking, TSun } from '../../objects.js';
 import { t } from '../../state/translation.js';
@@ -40,25 +39,7 @@ export const OccupancyCard: FunctionComponent<{ tracking: TRoomTracking }> = ({
 };
 
 export const SunCard: FunctionComponent<{ sun: TSun }> = ({ sun }) => {
-  const { value: elevation } = useTypedEmitter(serialized(sun.main));
-  const { value: isDay } = useTypedEmitter(serialized(sun.isDay));
-  const { value: isCivil } = useTypedEmitter(serialized(sun.isCivilTwilight));
-  const { value: isNautical } = useTypedEmitter(
-    serialized(sun.isNauticalTwilight),
-  );
-  const { value: isAstronomical } = useTypedEmitter(
-    serialized(sun.isAstronomicalTwilight),
-  );
-
-  const phase = (() => {
-    if (isDay) return 'day';
-    if (isCivil) return 'civilTwilight';
-    if (isNautical) return 'nauticalTwilight';
-    if (isAstronomical) return 'astronomicalTwilight';
-
-    return 'night';
-  })();
-
+  const { elevation, phase } = useSun(sun);
   const isKnown = typeof elevation === 'number';
 
   return (
@@ -69,11 +50,18 @@ export const SunCard: FunctionComponent<{ sun: TSun }> = ({ sun }) => {
     >
       <ControlCards.Value
         {...useCardProps(sun)}
+        data-opens-details
         icon={sunIcons[phase]}
         value={
           isKnown ? `${t(($) => $[phase])} · ${Math.round(elevation)}°` : '—'
         }
-      />
+        onClick={openDetails}
+      >
+        <DetailsButton
+          atTop
+          object={sun}
+        />
+      </ControlCards.Value>
     </CardItem>
   );
 };

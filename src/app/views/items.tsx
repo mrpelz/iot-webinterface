@@ -71,6 +71,18 @@ export const DetailItem: FunctionComponent<
   </List.Item>
 );
 
+/** Whether something is as it should be, only shown once it's known. */
+export const CheckItem: FunctionComponent<{
+  i18nKey: TextKey;
+  states: readonly [ifTrue: TextKey, ifFalse: TextKey];
+  value: boolean | null | undefined;
+}> = ({ i18nKey, states, value }) =>
+  value === undefined || value === null ? null : (
+    <DetailItem i18nKey={i18nKey}>
+      {t(($) => $[states[value ? 0 : 1]])}
+    </DetailItem>
+  );
+
 // a point in time: absolute and, below its label, relative to now
 export const TimeItem: FunctionComponent<{
   i18nKey: TextKey;

@@ -5,6 +5,7 @@ import { useMemo } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
 import { useTypedCollector, useTypedEmitter } from '../../hooks/use-api.js';
+import { useAutomation } from '../../hooks/use-automation.js';
 import { TAutomatedInputLogic } from '../../objects.js';
 import { getLogRoute, getRoomName } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
@@ -25,7 +26,8 @@ const Mode: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   automation: TAutomatedInputLogic;
-}> = ({ automation: { automationEnable } }) => {
+}> = ({ automation }) => {
+  const { automationEnable } = automation;
   const { manual, permanent } = automationEnable;
   // not every automation has a schedule
   const { scheduled } = useMemo(
@@ -39,6 +41,9 @@ const Mode: FunctionComponent<{
 
   const setPermanent = useTypedCollector(serialized(permanent));
   const setManual = useTypedCollector(serialized(manual));
+
+  // what comes of all these
+  const { running, state } = useAutomation(automation);
 
   const mode = (() => {
     if (!isPermanent) return 'off';
@@ -71,6 +76,9 @@ const Mode: FunctionComponent<{
             </Segmented.Root>
           </List.Span>
         </List.Item>
+        <DetailItem i18nKey="state">
+          {[t(($) => $[state]), running?.label ?? []].flat().join(' · ')}
+        </DetailItem>
         {scheduled ? (
           <DetailItem i18nKey="schedule">
             {t(($) => $[isScheduled ? 'active' : 'inactive'])}

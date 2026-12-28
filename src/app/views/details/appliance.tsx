@@ -16,7 +16,7 @@ import { api } from '../../main.js';
 import { TAppliance } from '../../objects.js';
 import { t } from '../../state/translation.js';
 import { Cards, CardSection } from '../cards/main.js';
-import { DetailItem, TimeItem } from '../items.js';
+import { CheckItem, DetailItem, TimeItem } from '../items.js';
 
 // as sent by the bus of the appliance, not everything for both of them
 type Selection = {
@@ -102,18 +102,6 @@ const EndItem: FunctionComponent<{ remainingMinutes: number }> = ({
   );
 };
 
-/** Whether something is as it should be, only shown once it's known. */
-const CheckItem: FunctionComponent<{
-  i18nKey: TextKey;
-  states: readonly [ifTrue: TextKey, ifFalse: TextKey];
-  value: boolean | null | undefined;
-}> = ({ i18nKey, states, value }) =>
-  value === undefined || value === null ? null : (
-    <DetailItem i18nKey={i18nKey}>
-      {t(($) => $[states[value ? 0 : 1]])}
-    </DetailItem>
-  );
-
 export const Appliance: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
@@ -121,7 +109,7 @@ export const Appliance: FunctionComponent<{
 }> = ({ appliance }) => {
   const { isDoorOpen, isFinished, isSocketConnected } = appliance;
 
-  const { isRunning, remainingMinutes, state } = useAppliance(appliance);
+  const { isRunning, remainingMinutes, stage, state } = useAppliance(appliance);
 
   const { value: isOpen } = useTypedEmitter(serialized(isDoorOpen));
   const { value: isConnected } = useTypedEmitter(
@@ -160,6 +148,9 @@ export const Appliance: FunctionComponent<{
         <List.Section>
           <List.Group>
             <DetailItem i18nKey="state">{t(($) => $[state])}</DetailItem>
+            {isRunning && stage ? (
+              <DetailItem i18nKey="stage">{t(($) => $[stage])}</DetailItem>
+            ) : null}
             {isRunning && remainingMinutes ? (
               <EndItem remainingMinutes={remainingMinutes} />
             ) : null}

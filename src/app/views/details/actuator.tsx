@@ -4,6 +4,7 @@ import { List } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { getId, serialized } from '../../api.js';
+import { useActuator } from '../../hooks/use-actuator.js';
 import {
   useMatch,
   useTypedCollectorNullable,
@@ -16,8 +17,9 @@ import {
   TRGBLight,
 } from '../../objects.js';
 import { t } from '../../state/translation.js';
+import { getPercentage } from '../../util/string.js';
 import { Cards, CardSection } from '../cards/main.js';
-import { ButtonItem, StepperItem, TimeItem } from '../items.js';
+import { ButtonItem, DetailItem, StepperItem, TimeItem } from '../items.js';
 import { ColorItem } from './color.js';
 import { Members } from './members.js';
 import { ButtonsSection } from './origin.js';
@@ -47,6 +49,26 @@ const RampTimeItem: FunctionComponent<{
         <ButtonItem onClick={() => setValue(null)}>
           {t(($) => $.resetToDefault)}
         </ButtonItem>
+      ) : null}
+    </>
+  );
+};
+
+/** Its state in words, as on its card, and how bright it is. */
+const StateItems: FunctionComponent<{
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  actuator: TActuator;
+}> = ({ actuator }) => {
+  const { isOn, states } = useActuator(actuator);
+  const { brightness } = ensureKeys(actuator, 'brightness');
+  const { value } = useTypedEmitter(serialized(brightness));
+
+  return (
+    <>
+      <DetailItem i18nKey="state">{states[isOn ? 0 : 1]}</DetailItem>
+      {typeof value === 'number' ? (
+        <DetailItem i18nKey="brightness">{getPercentage(value)}</DetailItem>
       ) : null}
     </>
   );
@@ -88,6 +110,7 @@ export const Actuator: FunctionComponent<{
       <List.Root>
         <List.Section>
           <List.Group>
+            {'flip' in actuator ? <StateItems actuator={actuator} /> : null}
             {isRGBLight(actuator) ? <ColorItem light={actuator} /> : null}
             {lastChange && lastSeen ? (
               <>

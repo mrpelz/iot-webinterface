@@ -18,13 +18,16 @@ import { Automation } from './automation.js';
 import { BinarySensor } from './binary-sensor.js';
 import { TDevice } from './connection.js';
 import { Device } from './device.js';
+import { Media } from './media.js';
 import { NumericSensor } from './numeric-sensor.js';
 import { Occupancy } from './occupancy.js';
 import { OffTimer } from './off-timer.js';
 import { OpenSensor } from './open-sensor.js';
 import { OriginSection } from './origin.js';
 import { RFReadout } from './rf-readout.js';
+import { Sun } from './sun.js';
 import { TrackedCameras, TrackedHome, TrackedPerson } from './tracker.js';
+import { Trigger } from './trigger.js';
 
 const DetailsByKind: FunctionComponent<{
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -78,6 +81,20 @@ const DetailsByKind: FunctionComponent<{
 
     case 'automatedInputLogic': {
       return <Automation automation={object} />;
+    }
+
+    case 'avr':
+    case 'infoscreen':
+    case 'projector': {
+      return <Media device={object} />;
+    }
+
+    case 'sunElevation': {
+      return <Sun sun={object} />;
+    }
+
+    case 'triggerElement': {
+      return <Trigger trigger={object} />;
     }
 
     case 'dryer':
