@@ -1,4 +1,4 @@
-import { PageControl, Pager } from '@mrpelz/uikit-ish';
+import { Layout, PageControl, Pager } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useState } from 'preact/hooks';
 
@@ -44,11 +44,9 @@ export const CameraCarousel: FunctionComponent = () => {
   const [page, setPage] = useState(0);
 
   return (
-    <section
-      aria-label={t(($) => $.surveillance)}
-      className="stream-carousel"
-    >
+    <div className="stream-carousel">
       <Pager.Root
+        aria-label={t(($) => $.cameras)}
         value={page}
         onValueChange={setPage}
       >
@@ -56,20 +54,24 @@ export const CameraCarousel: FunctionComponent = () => {
           <Pager.Page
             key={camera.name}
             aria-label={getRooms(camera)}
+            // next to the sidebar, while swiped also below it
+            render={<Layout.Inset />}
           >
             <CameraStream camera={camera} />
           </Pager.Page>
         ))}
       </Pager.Root>
-      <Readable>
-        <PageControl
-          aria-label={t(($) => $.cameras)}
-          count={cameras.length}
-          value={page}
-          variant="plain"
-          onValueChange={setPage}
-        />
-      </Readable>
-    </section>
+      <div className="stream-carousel-dots">
+        <Readable>
+          <PageControl
+            aria-label={t(($) => $.cameras)}
+            count={cameras.length}
+            value={page}
+            variant="plain"
+            onValueChange={setPage}
+          />
+        </Readable>
+      </div>
+    </div>
   );
 };

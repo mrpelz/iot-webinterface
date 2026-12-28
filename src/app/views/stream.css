@@ -78,13 +78,27 @@
   grid-template-columns: repeat(auto-fill, minmax(min(40%, 220px), 1fr));
 }
 
+/* A stream is 640px high at most. */
 .stream-carousel {
-  display: grid;
-  justify-items: center;
+  --stream-carousel-width: calc(640px * 16 / 9);
 }
 
-/* The space at the sides belongs to the pages, to be seen while swiping. */
+/* Those next to it come in from the edges of the screen, also from below the
+   sidebar. */
+.stream-carousel .uikit-pager-root {
+  inline-size: calc(100% + var(--uikit-layout-inset-start, 0px));
+  margin-inline-start: calc(-1 * var(--uikit-layout-inset-start, 0px));
+}
+
 .stream-carousel .stream {
-  max-height: 640px;
+  max-width: var(--stream-carousel-width);
+  margin-inline: 16px;
+}
+
+/* Below the stream, not in the middle of a wide page. */
+.stream-carousel-dots {
+  display: grid;
+  max-width: var(--stream-carousel-width);
+  justify-items: center;
   margin-inline: 16px;
 }

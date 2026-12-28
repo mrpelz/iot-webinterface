@@ -1,6 +1,8 @@
-/* As high as the plan in it says, a guess before that. */
+/* As high as the plan in it says, a guess before that. No wider than needed to
+   read it, for the rest of the page to be in view as well. */
 .floor-plan {
   overflow: hidden;
+  max-width: 720px;
   min-height: 200px;
   padding: 12px;
   border-radius: 24px;
