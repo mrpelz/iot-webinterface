@@ -30,9 +30,15 @@
   pointer-events: none;
 }
 
+/* The end is where the actions are. */
 .stream-caption {
   background: linear-gradient(rgb(0 0 0 / 50%), transparent);
   inset-block-start: 0;
+  padding-inline-end: 88px;
+}
+
+.stream[data-portrait] .stream-caption {
+  padding-inline-end: 44px;
 }
 
 .stream-title {
@@ -56,6 +62,31 @@
   cursor: pointer;
   font-size: 40px;
   inset: 0;
+  place-items: center;
+}
+
+.stream-actions {
+  position: absolute;
+  display: flex;
+  margin: 4px;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+
+.stream[data-portrait] .stream-actions {
+  flex-direction: column;
+}
+
+.stream-action {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: radial-gradient(circle closest-side, rgb(0 0 0 / 40%) 80%, transparent 82%);
+  color: inherit;
+  cursor: pointer;
+  font-size: 15px;
   place-items: center;
 }
 

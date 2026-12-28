@@ -1,10 +1,18 @@
 import './stream.css';
 
+import { sfArrowUpLeftAndArrowDownRight } from '@bradleyhodges/sfsymbols/sfArrowUpLeftAndArrowDownRight';
+import { sfInsetFilledBottomrightRectangle } from '@bradleyhodges/sfsymbols/sfInsetFilledBottomrightRectangle';
 import { sfPauseFill } from '@bradleyhodges/sfsymbols/sfPauseFill';
 import { ActivityIndicator, Symbol, Typography } from '@mrpelz/uikit-ish';
-import { ComponentChildren, FunctionComponent } from 'preact';
+import { ComponentChildren, FunctionComponent, RefObject } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 
+import {
+  enterFullscreen,
+  enterPictureInPicture,
+  isPictureInPictureSupported,
+  useIsDetached,
+} from '../hooks/use-detached-video.js';
 import { useInView } from '../hooks/use-in-view.js';
 import { useLiveVideo } from '../hooks/use-live-video.js';
 import { useIsShown } from '../hooks/use-route.js';
@@ -14,6 +22,36 @@ import { isFocused$ } from '../state/focus.js';
 import { isScreensaverActive$ } from '../state/screensaver.js';
 import { t } from '../state/translation.js';
 import { Readable } from './readable.js';
+
+/** Shows a video elsewhere than on the page. */
+const Actions: FunctionComponent<{
+  videoRef: RefObject<HTMLVideoElement | null>;
+}> = ({ videoRef }) => (
+  <div className="stream-actions">
+    <button
+      aria-label={t(($) => $.fullscreen)}
+      className="stream-action"
+      type="button"
+      onClick={() => {
+        if (videoRef.current) enterFullscreen(videoRef.current);
+      }}
+    >
+      <Symbol icon={sfArrowUpLeftAndArrowDownRight} />
+    </button>
+    {isPictureInPictureSupported ? (
+      <button
+        aria-label={t(($) => $.pictureInPicture)}
+        className="stream-action"
+        type="button"
+        onClick={() => {
+          if (videoRef.current) enterPictureInPicture(videoRef.current);
+        }}
+      >
+        <Symbol icon={sfInsetFilledBottomrightRectangle} />
+      </button>
+    ) : null}
+  </div>
+);
 
 /**
  * What a camera sees right now. It runs as long as it can be seen, a press
@@ -35,7 +73,8 @@ export const Stream: FunctionComponent<{
 
   const isInView = useInView(frameRef);
   const isSeen = useIsShown() && isInView && !isScreensaverActive$.value;
-  const isRunning = isSeen && isFocused$.value && !isPaused;
+  const isDetached = useIsDetached(videoRef);
+  const isRunning = !isPaused && (isDetached || (isSeen && isFocused$.value));
 
   const isPlaying = useLiveVideo(videoRef, isRunning ? src : undefined);
   const poster = useStill(still, isSeen && !isPlaying);
@@ -74,6 +113,7 @@ export const Stream: FunctionComponent<{
           ) : null}
         </button>
       ) : null}
+      {isPlaying ? <Actions videoRef={videoRef} /> : null}
     </figure>
   );
 };
