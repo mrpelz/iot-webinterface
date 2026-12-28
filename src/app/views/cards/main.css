@@ -1,16 +1,26 @@
 .cards {
+  /* What's among the cards, but none of them: the picture shines through. */
+  --cards-gap-color: color-mix(in srgb, var(--color-ui-system-background) 60%, transparent);
+
   margin-block-end: 24px;
   margin-inline: 16px;
 }
 
-/* Among the cards, but not one of them: the picture shines through. */
-.cards .cards-hidden {
+.cards .cards-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: color-mix(in srgb, var(--color-ui-system-background) 60%, transparent);
-  color: var(--color-ui-label);
-  gap: 6px;
+  gap: 12px;
+}
+
+.cards .cards-add,
+.cards[data-editing] .uikit-grid-spacer,
+.cards .uikit-grid-spacer-placeholder {
+  background: var(--cards-gap-color);
+}
+
+.cards[data-editing] .uikit-grid-break,
+.cards .uikit-grid-break-placeholder {
+  --uikit-grid-break-color: var(--cards-gap-color);
 }
 
 .uikit-list-root + .cards {

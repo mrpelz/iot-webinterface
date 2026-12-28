@@ -1,14 +1,6 @@
 import './main.css';
 
-import { sfEye } from '@bradleyhodges/sfsymbols/sfEye';
-import {
-  Grid,
-  Menu,
-  Symbol,
-  Typography,
-  useSizeClass,
-  useTextActionsPrevention,
-} from '@mrpelz/uikit-ish';
+import { Grid, Typography, useTextActionsPrevention } from '@mrpelz/uikit-ish';
 import { FunctionComponent, VNode } from 'preact';
 import { useContext, useRef } from 'preact/hooks';
 
@@ -19,8 +11,6 @@ import {
   useCardsPresence,
   useSectionLayout,
 } from '../../hooks/use-card-layout.js';
-import { PageObjectContext } from '../../hooks/use-object-name.js';
-import { getCardIcon } from '../../icons.js';
 import {
   isRoomTracking,
   isTrackedCameras,
@@ -29,12 +19,12 @@ import {
   TBuzzer,
   TRGBLight,
 } from '../../objects.js';
-import { getObjectName } from '../../state/title.js';
-import { getName, t } from '../../state/translation.js';
+import { getName } from '../../state/translation.js';
 import { Readable } from '../readable.js';
 import { BrightnessCard, SwitchCard, TriggerCard } from './actuators.js';
 import { ApplianceCard } from './appliance.js';
 import { BuzzerCard, RGBCard } from './device-only.js';
+import { AddMenu, Gap } from './gaps.js';
 import { MediaCard } from './media.js';
 import { BinarySensorCard, NumericSensorCard } from './sensors.js';
 import { OccupancyCard, SunCard } from './surroundings.js';
@@ -240,45 +230,6 @@ export const Cards: FunctionComponent = ({ children }) => {
   );
 };
 
-/** A place among the cards, which offers those that were hidden. */
-const HiddenCards: FunctionComponent<{
-  objects: object[];
-  show: (id: string) => void;
-}> = ({ objects, show }) => {
-  const page = useContext(PageObjectContext);
-
-  return (
-    <Menu.Root size={useSizeClass()}>
-      <Grid.Spawn
-        aria-label={t(($) => $.showHidden)}
-        render={
-          <Menu.Trigger className="cards-hidden">
-            <Symbol icon={sfEye} />
-            {objects.length}
-          </Menu.Trigger>
-        }
-      />
-      <Menu.Portal>
-        <Menu.Positioner>
-          <Menu.Popup>
-            {objects.map((object) => (
-              <Menu.Item
-                key={getId(object)}
-                onClick={() => show(getId(object))}
-              >
-                <Menu.Icon>
-                  <Symbol icon={getCardIcon(object).icon} />
-                </Menu.Icon>
-                <Menu.Label>{getObjectName(object, page)}</Menu.Label>
-              </Menu.Item>
-            ))}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
-  );
-};
-
 /** The cards of some objects, what there is no card for is left out. */
 export const CardSection: FunctionComponent<{
   /** What they are, a text or a room. */
@@ -296,9 +247,11 @@ export const CardSection: FunctionComponent<{
     i18nKey ?? 'main',
     withCard.map((object) => getId(object)),
   );
-  const { handle, hidden, isChanged, show, shown } = layout;
+  const { addGap, handle, hidden, isChanged, show, shown } = layout;
 
-  if (shown.length === 0 && !(isEditing && hidden.length > 0)) return null;
+  // gaps don't count
+  const isEmpty = shown.every((id) => !cards.has(id));
+  if (isEmpty && !(isEditing && hidden.length > 0)) return null;
 
   return (
     <Grid.Section
@@ -306,25 +259,38 @@ export const CardSection: FunctionComponent<{
       dense={!isChanged}
       reorderHandle={handle}
     >
-      {i18nKey ? (
-        <Grid.Header>
-          <Typography
-            render={<h2 />}
-            textStyle="headline"
-          >
-            <Readable>{getName(i18nKey)}</Readable>
-          </Typography>
+      {i18nKey || isEditing ? (
+        <Grid.Header className="cards-header">
+          {i18nKey ? (
+            <Typography
+              render={<h2 />}
+              textStyle="headline"
+            >
+              <Readable>{getName(i18nKey)}</Readable>
+            </Typography>
+          ) : null}
+          {isEditing ? (
+            <AddMenu
+              hidden={withCard.filter((object) =>
+                hidden.includes(getId(object)),
+              )}
+              onAdd={addGap}
+              onShow={show}
+            />
+          ) : null}
         </Grid.Header>
       ) : null}
       <CardLayoutContext.Provider value={layout}>
-        {shown.map((id) => cards.get(id))}
+        {shown.map(
+          (id) =>
+            cards.get(id) ?? (
+              <Gap
+                key={id}
+                id={id}
+              />
+            ),
+        )}
       </CardLayoutContext.Provider>
-      {isEditing && hidden.length > 0 ? (
-        <HiddenCards
-          objects={withCard.filter((object) => hidden.includes(getId(object)))}
-          show={show}
-        />
-      ) : null}
     </Grid.Section>
   );
 };

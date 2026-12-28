@@ -12,10 +12,17 @@ import {
 import { useLocalStorage } from './use-local-storage.js';
 import { RouteContext } from './use-route.js';
 
-/** What was changed about the cards of a section, by the `$id`s of objects. */
+/** What keeps a place among the cards empty: one of some size, or whole rows. */
+type GapKind = 'break' | 'spacer';
+
+/**
+ * What was changed about the cards of a section, by the `$id`s of objects. The
+ * gaps between them are part of the order, by an id of their own.
+ */
 type SectionLayout = {
   hidden?: string[];
   order?: readonly string[];
+  /** Of a break, only the rows count. */
   sizes?: Record<string, GridSize | undefined>;
 };
 
@@ -42,6 +49,16 @@ const omitEmpty = <T extends object>(input: T): T | undefined => {
   );
 
   return entries.length > 0 ? (Object.fromEntries(entries) as T) : undefined;
+};
+
+const createGapId = (kind: GapKind): string =>
+  [kind, crypto.randomUUID()].join('.');
+
+/** What kind of gap an id stands for, `undefined` for a card. */
+export const getGapKind = (id: string): GapKind | undefined => {
+  const [kind] = id.split('.');
+
+  return kind === 'break' || kind === 'spacer' ? kind : undefined;
 };
 
 /** Whether the cards of a page are being edited. */
@@ -89,7 +106,9 @@ export const usePageLayout = (): PageLayoutState => {
 export type CardLayout = {
   handle: GridReorderHandle;
   hide: (id: string) => void;
-  resize: (id: string, size?: GridSize) => void;
+  removeGap: (id: string) => void;
+  /** `merged`: the gaps something has grown over, which are gone then. */
+  resize: (id: string, size?: GridSize, merged?: readonly string[]) => void;
   sizes: NonNullable<SectionLayout['sizes']>;
 };
 
@@ -103,6 +122,7 @@ export const useSectionLayout = (
   section: string,
   ids: readonly string[],
 ): CardLayout & {
+  addGap: (kind: GapKind) => void;
   hidden: string[];
   isChanged: boolean;
   show: (id: string) => void;
@@ -122,24 +142,73 @@ export const useSectionLayout = (
       }),
     );
 
-  const ordered = [...new Set([...order, ...ids])].filter((id) =>
-    ids.includes(id),
+  const ordered = [...new Set([...order, ...ids])].filter(
+    (id) => ids.includes(id) || getGapKind(id),
   );
 
-  return {
-    handle: Grid.useCreateReorderHandle({
-      onReorder: (reordering) => {
-        const next = Grid.reorder(ordered, reordering, (id) => id);
-        const isDefault = next.every((id, index) => id === ids[index]);
+  // what isn't in the order any longer has no size, either
+  const arrange = (
+    next: readonly string[],
+    nextSizes: NonNullable<SectionLayout['sizes']>,
+  ) => {
+    const isDefault =
+      next.length === ids.length &&
+      next.every((id, index) => id === ids[index]);
 
-        change({ order: isDefault ? undefined : next });
+    change({
+      order: isDefault ? undefined : next,
+      sizes: omitEmpty(
+        Object.fromEntries(
+          Object.entries(nextSizes).filter(
+            ([id]) => !getGapKind(id) || next.includes(id),
+          ),
+        ),
+      ),
+    });
+  };
+
+  return {
+    addGap: (kind) => arrange([...ordered, createGapId(kind)], sizes),
+    handle: Grid.useCreateReorderHandle({
+      // dropped at an empty place, a card stays there by the gaps before it
+      breaks: true,
+      onReorder: (reordering) => {
+        const nextSizes = { ...sizes };
+
+        const createGap = (kind: GapKind, size: GridSize) => {
+          const id = createGapId(kind);
+          nextSizes[id] = size;
+
+          return id;
+        };
+
+        const next = Grid.reorder(ordered, reordering, (id) => id, {
+          breakOf: (rows) => createGap('break', `1x${rows}`),
+          spacerOf: (size) => createGap('spacer', size),
+          withRows: (id, rows) => {
+            nextSizes[id] = `1x${rows}`;
+
+            return id;
+          },
+        });
+
+        arrange(next, nextSizes);
       },
+      spacers: true,
     }),
     hidden: ordered.filter((id) => hidden.includes(id)),
     hide: (id) => change({ hidden: [...hidden, id] }),
     isChanged: Boolean(layout),
-    resize: (id, size) =>
-      change({ sizes: omitEmpty({ ...sizes, [id]: size }) }),
+    removeGap: (id) =>
+      arrange(
+        ordered.filter((other) => other !== id),
+        sizes,
+      ),
+    resize: (id, size, merged = []) =>
+      arrange(
+        ordered.filter((other) => !merged.includes(other)),
+        { ...sizes, [id]: size },
+      ),
     show: (id) => change({ hidden: hidden.filter((other) => other !== id) }),
     shown: ordered.filter((id) => !hidden.includes(id)),
     sizes,
