@@ -1,9 +1,19 @@
-import { computed, effect, signal } from '@preact/signals';
-import { useEffect } from 'preact/hooks';
+import { Level } from '@iot/iot-monolith/tree';
+import { computed, effect } from '@preact/signals';
 
+import { getId } from '../api.js';
+import { api } from '../main.js';
 import { isPWA } from '../util/useragent.js';
-import { room$, staticPage$ } from './navigation.js';
-import { getCapitalization, getTranslationFallback } from './translation.js';
+import {
+  getDevicesRoom,
+  getHierarchyPath,
+  getLog,
+  isPage,
+  root$,
+  shortenedPath,
+} from './navigation.js';
+import { activeStack$ } from './stacks.js';
+import { getName, t } from './translation.js';
 
 const appName = (
   document.querySelector(
@@ -11,44 +21,88 @@ const appName = (
   ) as HTMLMetaElement
 )?.content;
 
-export const noTitle = Symbol('noTitle');
-type NoTitle = typeof noTitle;
+const getObjectPath = (object: { $path?: PropertyKey[] }): PropertyKey[] =>
+  object.$path ?? api.findPath(getId(object)) ?? [];
 
-const titleOverride$ = signal<string | NoTitle | undefined>(undefined);
+// where the devices of a room are, by their name
+const DEVICES = 'devices';
 
-const staticPageName$ = getTranslationFallback(staticPage$);
-const roomName$ = getTranslationFallback(computed(() => room$.value?.$));
+// what it knows is called as people would, not by where it comes from
+const TRACKER = 'floorplanTracker';
+
+/**
+ * Whether an object only has a technical name: devices, and what they can do as
+ * long as no room uses it.
+ */
+export const isTechnical = (object: object): boolean =>
+  getObjectPath(object).includes(DEVICES);
+
+const getFullName = (object: object): string => {
+  const path = getObjectPath(object).map(String);
+
+  // `[…, device name, 'device']`
+  if ('level' in object && object.level === Level.DEVICE) {
+    return String(path.at(-2));
+  }
+
+  // e.g. `[…, 'floorplanTracker', 'people', person]`
+  if (path.includes(TRACKER)) return getName(String(path.at(-1)));
+
+  // e.g. `deskLeds.ledR`, nothing to be translated
+  if (path.includes(DEVICES)) {
+    return path
+      .slice(path.indexOf(DEVICES) + 1)
+      .filter((segment) => segment !== 'device')
+      .join('.');
+  }
+
+  return (shortenedPath(path).value ?? [])
+    .map((segment) => getName(String(segment)))
+    .join(' ');
+};
+
+/**
+ * What an object is called. On the page of another one, that one's name isn't
+ * repeated: the “Ceiling Light Off Timer” of “Ceiling Light” is an “Off Timer”.
+ */
+export const getObjectName = (object: object, page?: object): string => {
+  const name = getFullName(object);
+  if (!page) return name;
+
+  const pageName = getFullName(page);
+
+  // keys have a dot between their parts
+  return [`${pageName} `, `${pageName}.`].some((prefix) =>
+    name.startsWith(prefix),
+  )
+    ? name.slice(pageName.length + 1)
+    : name;
+};
 
 export const title$ = computed(() => {
-  if (titleOverride$.value === noTitle) return undefined;
+  const route = activeStack$.value?.at(-1);
+  if (!route) return undefined;
 
-  if (titleOverride$.value) {
-    return titleOverride$.value;
+  if (isPage(route)) {
+    return getName(route);
   }
 
-  if (staticPage$.value) {
-    return staticPageName$.value;
+  const log = getLog(route);
+  if (log) return t(($) => $[log.page]);
+
+  if (getDevicesRoom(route)) return t(($) => $.devices);
+
+  if (getHierarchyPath(route)) {
+    return t(($) => $.hierarchy);
   }
 
-  return roomName$.value;
+  const object = root$.value && api.findObject(route);
+
+  return object ? getObjectName(object) : undefined;
 });
-
-export const capitalizedTitle$ = getCapitalization(title$);
 
 effect(() => {
   document.title = isPWA
-    ? (capitalizedTitle$.value ?? '')
-    : [capitalizedTitle$.value, appName].filter(Boolean).join(' | ');
+    ? (title$.value ?? '')
+    : [title$.value, appName].filter(Boolean).join(' | ');
 });
-
-export const setTitleOverride = (title?: string | NoTitle): void => {
-  titleOverride$.value = title;
-};
-
-export const useTitleOverride: typeof setTitleOverride = (title) => {
-  useEffect(() => {
-    setTitleOverride(title);
-  }, [title]);
-
-  useEffect(() => () => setTitleOverride(), []);
-};

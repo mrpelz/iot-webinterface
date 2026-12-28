@@ -1,0 +1,134 @@
+/* What's on the picture is white, whatever the color scheme is. */
+.stream {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  background-color: rgb(28 28 30 / 85%);
+  color: white;
+}
+
+.stream[data-portrait] {
+  aspect-ratio: 3 / 4;
+}
+
+.stream-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.stream-caption,
+.stream-info {
+  position: absolute;
+  display: grid;
+  padding: 12px 16px;
+  margin: 0;
+  font-size: var(--font-ui-footnote-size);
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+/* The end is where the actions are. */
+.stream-caption {
+  background: linear-gradient(rgb(0 0 0 / 50%), transparent);
+  inset-block-start: 0;
+  padding-inline-end: 88px;
+}
+
+.stream[data-portrait] .stream-caption {
+  padding-inline-end: 44px;
+}
+
+.stream-title {
+  font-size: var(--font-ui-headline-size);
+  font-weight: 600;
+}
+
+.stream-info {
+  background: linear-gradient(transparent, rgb(0 0 0 / 70%));
+  font-variant-numeric: tabular-nums;
+  inset-block-end: 0;
+}
+
+.stream-button {
+  position: absolute;
+  display: grid;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 40px;
+  inset: 0;
+  place-items: center;
+}
+
+.stream-actions {
+  position: absolute;
+  display: flex;
+  margin: 4px;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+
+.stream[data-portrait] .stream-actions {
+  flex-direction: column;
+}
+
+.stream-action {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: radial-gradient(circle closest-side, rgb(0 0 0 / 40%) 80%, transparent 82%);
+  color: inherit;
+  cursor: pointer;
+  font-size: 15px;
+  place-items: center;
+}
+
+.streams {
+  display: grid;
+  gap: 12px;
+  margin-block-end: 24px;
+  margin-inline: 16px;
+}
+
+.streams-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+}
+
+/* At least two, also on a phone. */
+.streams-grid[data-portrait] {
+  grid-template-columns: repeat(auto-fill, minmax(min(40%, 220px), 1fr));
+}
+
+/* A stream is 640px high at most. */
+.stream-carousel {
+  --stream-carousel-width: calc(640px * 16 / 9);
+}
+
+/* Those next to it come in from the edges of the screen, also from below the
+   sidebar. */
+.stream-carousel .uikit-pager-root {
+  inline-size: calc(100% + var(--uikit-layout-inset-start, 0px));
+  margin-inline-start: calc(-1 * var(--uikit-layout-inset-start, 0px));
+}
+
+.stream-carousel .stream {
+  max-width: var(--stream-carousel-width);
+  margin-inline: 16px;
+}
+
+/* Below the stream, not in the middle of a wide page. */
+.stream-carousel-dots {
+  display: grid;
+  max-width: var(--stream-carousel-width);
+  justify-items: center;
+  margin-inline: 16px;
+}

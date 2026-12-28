@@ -1,0 +1,21 @@
+body {
+  margin: 0;
+  font-family: -apple-system, system-ui, sans-serif;
+}
+
+@supports (-webkit-touch-callout: none) {
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+}
+
+/* A bar updated each second to where it is one later (see `nextSecond`), which
+   takes that long to get there. */
+.smooth-progress.uikit-progress-indicator {
+  transition: width 1s linear;
+}
+
+.smooth-progress .uikit-card-progress-fill {
+  transition: clip-path 1s linear;
+}

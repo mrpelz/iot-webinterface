@@ -18,6 +18,8 @@ export const pushSubscribeResult$ = readOnly(pushSubscribeResult$_);
 
 const wrapSw = (sw: ServiceWorker) => {
   swProxy = wrap({
+    // the worker answers with `client.postMessage()`, those messages arrive at
+    // the `ServiceWorkerContainer`, never at the `ServiceWorker` itself
     addEventListener: (...args) =>
       navigator.serviceWorker.addEventListener(...args),
     postMessage: (message, transfer) => sw.postMessage(message, transfer ?? []),

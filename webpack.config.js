@@ -3,17 +3,14 @@ import path from 'node:path';
 
 import {
   dirBase,
-  dirDist,
   dirSrc,
   webpackServe,
   // @ts-ignore
 } from '@mrpelz/boilerplate-dom/webpack.config.js';
 // @ts-ignore
 import configUpstream from '@mrpelz/boilerplate-preact/webpack.config.js';
-import CopyPlugin from 'copy-webpack-plugin';
 import { deepmerge } from 'deepmerge-ts';
 import ForkTsCheckerWebpackPlugin from 'fork-ts-checker-webpack-plugin';
-import { glob } from 'glob';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import {
@@ -93,8 +90,29 @@ const configDownstream = {
       return middlewares;
     },
   },
+  devtool: 'source-map',
+  optimization: {
+    minimize: !webpackServe,
+  },
   output: {
     assetModuleFilename: 'assets/[name][ext]',
+    copy: [
+      {
+        context: path.resolve(dirSrc, 'common'),
+        from: path.resolve(dirSrc, 'common/manifest.json'),
+        to: '.',
+      },
+      {
+        context: path.resolve(dirSrc, 'common/assets/icon'),
+        from: path.resolve(dirSrc, 'common/assets/icon/*'),
+        to: 'assets',
+      },
+      {
+        context: path.resolve(dirSrc, 'common/assets/background'),
+        from: path.resolve(dirSrc, 'common/assets/background/*'),
+        to: 'assets',
+      },
+    ],
     publicPath: '/',
   },
   resolve: {
@@ -111,10 +129,7 @@ const configDownstream = {
 /** @type {import('@mrpelz/boilerplate-dom/webpack.config.js').ConfigurationExtended} */
 const config = deepmerge(configUpstream, configDownstream);
 
-config.entry = [
-  path.resolve(dirSrc, 'app/main.ts'),
-  path.resolve(dirSrc, 'common/main.css'),
-];
+config.entry = path.resolve(dirSrc, 'app/main.ts');
 
 if (config.module) {
   config.module.rules = [
@@ -223,18 +238,8 @@ config.plugins = [
             'once',
             '// <ModifySourcePlugin>\n',
             stripIndents`
-              ${glob
-                .sync(path.resolve(dirSrc, 'common/assets/background/*'))
-                .map((path_) =>
-                  path.relative(path.resolve(dirSrc, 'app'), path_),
-                )
-                .map((path_) => `import '${path_}';`)
-                .join('\n')}
-
               // @ts-ignore
               __webpack_base_uri__ = new URL('/', location.href).href;
-
-              ${webpackServe ? 'if (module.hot) module.hot.accept();' : ''}
             `,
           ),
         ],
@@ -257,25 +262,11 @@ config.plugins = [
       },
     ],
   }),
-  new MiniCssExtractPlugin(),
   new HtmlWebpackPlugin({
     scriptLoading: 'module',
-    template: path.resolve(dirSrc, 'common/main.html'),
+    template: path.resolve(dirSrc, 'common/template.html'),
   }),
-  new CopyPlugin({
-    patterns: [
-      {
-        context: path.resolve(dirSrc, 'common'),
-        from: path.resolve(dirSrc, 'common/manifest.json'),
-        to: path.resolve(dirDist, 'main.webmanifest'),
-      },
-      {
-        context: path.resolve(dirSrc, 'common/assets/icon'),
-        from: path.resolve(dirSrc, 'common/assets/icon/*'),
-        to: path.resolve(dirDist, 'assets'),
-      },
-    ],
-  }),
+  new MiniCssExtractPlugin(),
   (() => {
     const workboxPlugin = new InjectManifest({
       maximumFileSizeToCacheInBytes: 20 * 1_000_000,

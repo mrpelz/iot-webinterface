@@ -1,0 +1,22 @@
+/* As high as the plan in it says, a guess before that. No wider than needed to
+   read it, for the rest of the page to be in view as well. */
+.floor-plan {
+  overflow: hidden;
+  max-width: 720px;
+  min-height: 200px;
+  padding: 12px;
+  border-radius: 24px;
+  background-color: color-mix(in srgb, var(--color-ui-system-background) 75%, transparent);
+  margin-block-end: 24px;
+  margin-inline: 16px;
+}
+
+/* It has no color scheme, just other colors: with another one than that around
+   it, the browser would put it on white. */
+.floor-plan-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  color-scheme: light;
+}

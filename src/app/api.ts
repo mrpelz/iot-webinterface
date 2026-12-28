@@ -12,18 +12,21 @@ import {
   InteractionReference,
   InteractionType,
 } from '@iot/iot-monolith/tree-serialization';
+import { isPlainObject } from '@mrpelz/misc-utils/oop';
 import { SharedWorkerSupported } from '@okikio/sharedworker';
-import { computed, ReadonlySignal, signal } from '@preact/signals';
+import { batch, ReadonlySignal, Signal, signal } from '@preact/signals';
 import { Remote, wrap } from 'comlink';
-import { createStore, get, UseStore } from 'idb-keyval';
+import { createStore, entries, get } from 'idb-keyval';
 
-import { API_WORKER_API, TSystem } from '../common/types.js';
+import { API_VALUES, API_WORKER_API, TSystem } from '../common/types.js';
 import { instanceId } from './main.js';
 import { readOnly } from './util/signal.js';
 import { isSafari } from './util/useragent.js';
 
 const WEB_API_UUID = 'c4218bec-e940-4d68-8807-5c43b2aee27b';
 const OBSERVE_NOTIFIER = 'c3a428eb-544e-4d11-927d-4aefcd81210c';
+
+const NO_VALUE = signal(undefined) as ReadonlySignal<undefined>;
 
 export type LevelObject = {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -46,11 +49,12 @@ export class Api {
   private readonly _api: Remote<API_WORKER_API>;
   private _hierarchy?: TSystem;
   private readonly _notifier: BroadcastChannel;
+  private _paths?: Map<string, string[][]>;
   private readonly _stateStore = createStore('api_state', 'state');
+  private readonly _values = new Map<string, Signal<unknown>>();
   private readonly _valuesStore = createStore('api_values', 'values');
 
   readonly isInit: Promise<void>;
-  readonly isInit$: ReadonlySignal<boolean>;
   readonly isWebsocketOnline$: ReadonlySignal<boolean>;
 
   constructor() {
@@ -77,60 +81,82 @@ export class Api {
 
     this._notifier = new BroadcastChannel(`${OBSERVE_NOTIFIER}_${workerName}`);
 
-    const { promise, resolve } = Promise.withResolvers<void>();
-    this.isInit = promise;
-
-    const isInit$ = signal(false);
-    this.isInit$ = readOnly(isInit$);
-    promise.then(() => (isInit$.value = true));
-
-    this._setNotifierReaction<TSystem>(
-      'hierarchy',
-      (hierarchy) => {
-        this._hierarchy = hierarchy;
-        resolve();
-      },
-      this._stateStore,
-    );
-
     const isWebsocketOnline$ = signal(false);
     this.isWebsocketOnline$ = readOnly(isWebsocketOnline$);
-    this._setNotifierReaction(
-      'online',
-      () => (isWebsocketOnline$.value = true),
-      this._stateStore,
-    );
-    this._setNotifierReaction(
-      'offline',
-      () => (isWebsocketOnline$.value = false),
-      this._stateStore,
+
+    // the last known ones, until the worker has sent the current ones
+    const storedValues = this._loadStoredValues();
+
+    this._notifier.addEventListener(
+      'message',
+      ({ data }: MessageEvent<API_VALUES | string>) => {
+        if (Array.isArray(data)) {
+          batch(() => {
+            for (const [reference, value] of data) {
+              this._getValue(reference).value = value;
+            }
+          });
+        } else if (data === 'online' || data === 'offline') {
+          isWebsocketOnline$.value = data === 'online';
+        }
+      },
     );
 
-    this._api.init();
+    // waits for its answer, as a message can be missed right at the start
+    const init = async () => {
+      isWebsocketOnline$.value = await this._api.init();
+      this._hierarchy = await get('hierarchy', this._stateStore);
+
+      await storedValues;
+    };
+    this.isInit = init();
   }
 
-  private async _setNotifierReaction<T>(
-    key: string,
-    callback: (value: T) => void,
-    store?: UseStore,
-    abort?: AbortController,
-    callbackInit = false,
-  ) {
-    const handleMessage = async ({ data }: MessageEvent) => {
-      if (abort?.signal.aborted || data !== key) return;
+  // All places an object is found at, by its `$id`. Lists are left out, they
+  // only refer to what has its place elsewhere.
+  private _findPaths(id: string): string[][] {
+    if (!this._paths) {
+      const paths = new Map<string, string[][]>();
 
-      const value = store ? await get(key, store) : undefined;
-      callback(value);
-    };
+      const visit = (object: object, path: string[]) => {
+        if ('$id' in object) {
+          const { $id } = object as { $id: string };
+          paths.set($id, [...(paths.get($id) ?? []), path]);
+        }
 
-    this._notifier.addEventListener('message', handleMessage, {
-      signal: abort?.signal,
-    });
+        for (const [key, value] of Object.entries(object)) {
+          // what automations refer to is also in there
+          if (key === 'internal') continue;
 
-    if (callbackInit) {
-      const value = store ? await get(key, store) : undefined;
-      // eslint-disable-next-line callback-return
-      callback(value);
+          if (isPlainObject(value) && !Array.isArray(value)) {
+            visit(value, [...path, key]);
+          }
+        }
+      };
+
+      if (this.hierarchy) visit(this.hierarchy, []);
+      this._paths = paths;
+    }
+
+    return this._paths.get(id) ?? [];
+  }
+
+  // one signal for everybody, so what is shown later has its value at once
+  private _getValue(reference: string): Signal<unknown> {
+    const value$ = this._values.get(reference) ?? signal();
+    this._values.set(reference, value$);
+
+    return value$;
+  }
+
+  private async _loadStoredValues() {
+    const values = await entries<string, unknown>(this._valuesStore);
+
+    for (const [reference, value] of values) {
+      // the worker was faster
+      if (this._values.has(reference)) continue;
+
+      this._getValue(reference).value = value;
     }
   }
 
@@ -150,27 +176,49 @@ export class Api {
     };
   }
 
-  emitter$<T>(
-    reference?: string | Promise<string>,
-    abort?: AbortController,
-  ): ReadonlySignal<T | undefined> {
-    const reference_ = reference ? Promise.resolve(reference) : undefined;
+  emitter$<T>(reference?: string): ReadonlySignal<T | undefined> {
+    return reference
+      ? (this._getValue(reference) as ReadonlySignal<T | undefined>)
+      : NO_VALUE;
+  }
 
-    const signal$ = signal<T | undefined>(undefined);
+  /** The device something is a part of. */
+  findDevice(id: string): object | undefined {
+    const path = this.findDevicePath(id);
 
-    if (reference_) {
-      reference_.then((resolved) => {
-        this._setNotifierReaction(
-          resolved,
-          (value) => (signal$.value = value as T | undefined),
-          this._valuesStore,
-          abort,
-          true,
-        );
-      });
-    }
+    return path && this.getObject([...path.slice(0, -1), 'device']);
+  }
 
-    return computed(() => signal$.value);
+  /**
+   * Where something is as a part of a device, e.g. `[…, 'devices',
+   * 'ceilingLight', 'relay']`, no matter what else refers to it.
+   */
+  findDevicePath(id: string): string[] | undefined {
+    return this._findPaths(id).find((path) => path.at(-3) === 'devices');
+  }
+
+  /** An object by its `$id`. */
+  findObject(id: string): AnyObject | undefined {
+    const path = this.findPath(id);
+
+    return path && (this.getObject(path) as AnyObject);
+  }
+
+  /**
+   * Where an object is: not all have a main reference (`$path`), e.g. what a
+   * device can do without a room using it.
+   */
+  findPath(id: string): string[] | undefined {
+    return this._findPaths(id).at(0);
+  }
+
+  /** An object by its place in the hierarchy (`$path`). */
+  getObject(path: PropertyKey[]): object | undefined {
+    // eslint-disable-next-line unicorn/no-array-reduce
+    return path.reduce<object | undefined>(
+      (object, key) => object?.[key as keyof typeof object],
+      this.hierarchy,
+    );
   }
 
   match<
@@ -202,15 +250,21 @@ export class Api {
       valueType: ValueType;
     },
   >(
-    object?: T | Promise<T> | undefined,
-    abort?: AbortController,
+    object?: T | undefined,
   ): ReadonlySignal<TValueType[T['valueType']] | undefined> {
-    return this.emitter$(
-      (object ? Promise.resolve(object) : undefined)?.then(
-        (resolved) => resolved.setState.reference,
-      ),
-      abort,
-    );
+    return this.emitter$(object?.setState.reference);
+  }
+
+  typedCollectorNullable$<
+    T extends {
+      $isNullable: true;
+      setState: InteractionReference<string, InteractionType.COLLECT>;
+      valueType: ValueType;
+    },
+  >(
+    object?: T | undefined,
+  ): (value: TValueType[T['valueType']] | null) => void {
+    return this.collector$(object?.setState.reference);
   }
 
   typedEmitter$<
@@ -219,24 +273,22 @@ export class Api {
       valueType: ValueType;
     },
   >(
-    object?: T | Promise<T> | undefined,
-    abort?: AbortController,
+    object?: T | undefined,
   ): ReadonlySignal<TValueType[T['valueType']] | undefined> {
-    return this.emitter$(
-      (object ? Promise.resolve(object) : undefined)?.then(
-        (resolved) => resolved.state.reference,
-      ),
-      abort,
-    );
+    return this.emitter$(object?.state.reference);
   }
 
-  webSocketCount$(abort?: AbortController): ReadonlySignal<number | undefined> {
-    return this.emitter$(WEB_API_UUID, abort);
+  webSocketCount$(): ReadonlySignal<number | undefined> {
+    return this.emitter$(WEB_API_UUID);
   }
 }
 
 export const serialized = <T>(value: T): ElementSerialization<T> =>
   value as ElementSerialization<T>;
+
+/** Every object of the hierarchy has an `$id`, which is also its route. */
+export const getId = (object: object): string =>
+  (object as { $id: string }).$id;
 
 export const sortBy = <T extends object, K extends keyof Required<T>>(
   input: readonly T[],

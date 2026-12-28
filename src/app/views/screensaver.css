@@ -1,0 +1,27 @@
+/* Above everything else, also open menus and alerts. */
+.screensaver {
+  position: fixed;
+  z-index: 1000;
+  overflow: hidden;
+  background-color: black;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  transition: opacity 300ms ease-out;
+}
+
+.screensaver[data-active] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* As large as a card of 2 × 2, below the safe area. */
+.screensaver-time {
+  position: absolute;
+  width: 224px;
+  height: 184px;
+  font-variant-numeric: tabular-nums;
+  inset-block-start: calc(16px + var(--uikit-safe-area-inset-top, 0px));
+  inset-inline-start: calc(16px + var(--uikit-safe-area-inset-left, 0px));
+}

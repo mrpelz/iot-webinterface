@@ -16,15 +16,20 @@ export type UnionToIntersection<U> =
 export type Flags = {
   absoluteTimes: boolean;
   apiBaseUrl: string | null;
+  boldText: boolean;
+  contrast: string | null;
   debug: boolean;
+  differentiateWithoutColor: boolean;
   hallwayStreamEnable: boolean;
   inactivityTimeout: number | null;
   language: string | null;
-  path: string | null;
+  motionEffects: string | null;
+  region: string | null;
   screensaverEnable: boolean;
-  screensaverRandomizePosition: boolean;
   startPage: string | null;
+  textSize: string | null;
   theme: string | null;
+  transparency: string | null;
   updateCheckInterval: number | null;
   updateUnattended: boolean;
 };
@@ -44,9 +49,11 @@ export type SW_API = {
   showNotification: ServiceWorkerRegistration['showNotification'];
 };
 
+/** Values by the references of what they belong to. */
+export type API_VALUES = [reference: string, value: unknown][];
+
 export abstract class API_WORKER_API {
   clearStores: () => Promise<void>;
-  init: () => Promise<void>;
-  onConnection: () => Promise<void>;
+  init: () => Promise<boolean>;
   triggerCollector: <T>(reference: string, value: T) => Promise<void>;
 };

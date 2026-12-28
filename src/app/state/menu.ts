@@ -1,16 +1,15 @@
 import { effect, signal } from '@preact/signals';
 
-import { dimensions } from '../style.js';
-import { breakpoint$ } from '../style/breakpoint.js';
-import { getMediaQuery } from '../style/main.js';
+import { mediaQuery$ } from '../util/media-query.js';
 import { readOnly } from '../util/signal.js';
-import { path$, setLeaveCallback } from './path.js';
 import { isScreensaverActive$ } from './screensaver.js';
+import { activeStack$ } from './stacks.js';
 import { isVisible$ } from './visibility.js';
 
 export type MenuVisible = boolean | null;
 
-const isDesktop$ = breakpoint$(getMediaQuery(dimensions.breakpointDesktop));
+// same as size class `regular` in `useSizeClass()`
+const isDesktop$ = mediaQuery$('(width >= 768px)');
 
 const setIsMenuVisible$ = signal<MenuVisible>(isDesktop$.value ? null : false);
 
@@ -24,7 +23,7 @@ effect(() => {
   // eslint-disable-next-line no-unused-expressions
   isVisible$.value;
   // eslint-disable-next-line no-unused-expressions
-  path$.value;
+  activeStack$.value;
 
   setIsMenuVisible$.value = isDesktop ? null : false;
 });
@@ -36,9 +35,11 @@ export const setMenuVisible = (input: boolean): void => {
   setIsMenuVisible$.value = input;
 };
 
-setLeaveCallback(() => setMenuVisible(false));
+// on desktop, the sidebar is a column that stays open until it gets closed
+const setIsSidebarOpen$ = signal(true);
 
-export const flipMenuVisible = (): void => {
-  const isVisible = isMenuVisible$.value;
-  setMenuVisible(!isVisible);
+export const isSidebarOpen$ = readOnly(setIsSidebarOpen$);
+
+export const setSidebarOpen = (input: boolean): void => {
+  setIsSidebarOpen$.value = input;
 };

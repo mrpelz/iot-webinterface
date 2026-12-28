@@ -6,7 +6,11 @@ import { isVisible$ } from './visibility.js';
 const isBrowserFocused$ = signal(isVisible$.peek() && document.hasFocus());
 
 window.addEventListener('focus', () => (isBrowserFocused$.value = true));
-window.addEventListener('blur', () => (isBrowserFocused$.value = false));
+// not lost if it's in a frame of the page
+window.addEventListener(
+  'blur',
+  () => (isBrowserFocused$.value = document.hasFocus()),
+);
 
 effect(() => {
   const isVisible = isVisible$.value;

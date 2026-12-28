@@ -1,0 +1,53 @@
+.details {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.details-summary {
+  display: block;
+  cursor: zoom-in;
+}
+
+.details-summary::-webkit-details-marker {
+  display: none;
+}
+
+.details[open] > .details-summary {
+  cursor: zoom-out;
+}
+
+/* Only one of both is shown, whether open or not. */
+.details[open] > .details-summary > .details-collapsed,
+.details:not([open]) > .details-summary > .details-expanded {
+  display: none;
+}
+
+/* Opens or closes everything within, next to the line leading there. */
+.details-all {
+  position: absolute;
+  display: none;
+  border: 0.5px solid currentcolor;
+  border-radius: 4px;
+  aspect-ratio: 1;
+  block-size: 1lh;
+  color: var(--color-ui-secondary-label);
+  cursor: pointer;
+  inset-block-start: 1lh;
+  inset-inline-start: 0;
+  text-align: center;
+  translate: -100% 0;
+}
+
+.details-all + .details-all {
+  inset-block-start: 2lh;
+}
+
+.details[open] > .details-all {
+  display: block;
+}
+
+.details-inset {
+  display: flow-root;
+  margin-inline-start: var(--json-viewer-inset);
+}

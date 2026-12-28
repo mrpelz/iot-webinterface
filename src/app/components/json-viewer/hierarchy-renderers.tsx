@@ -20,18 +20,17 @@ import {
   useTypedEmitter,
 } from '../../hooks/use-api.js';
 import { useTruthy } from '../../hooks/use-first-truthy.js';
-import { Details, Inset, useIsOpen } from '../details.js';
 import {
   useGetObjectChildren,
   useTransformPrimitiveValue,
 } from './basic-renderers.js';
 import {
   Annotation,
-  INSET_CH,
   PrimitiveValue,
   TypeAnnotation,
   TypeString,
 } from './components.js';
+import { Details, Inset, useIsOpen } from './details.js';
 import {
   Key,
   makeExpandingRenderer,
@@ -206,7 +205,6 @@ export const getterRenderer: Renderer<
       <Details
         handleToggle={handleToggle}
         open={initiallyOpen}
-        showExpandIcon={false}
         summary={
           <>
             {key}
@@ -223,7 +221,7 @@ export const getterRenderer: Renderer<
           </>
         }
       >
-        <Inset inset={INSET_CH}>{children}</Inset>
+        <Inset>{children}</Inset>
         {'},'}
       </Details>
     );
@@ -289,7 +287,6 @@ export const setterRenderer: Renderer<
         return (
           <>
             <button
-              style={{ cursor: 'pointer' }}
               type="button"
               onClick={(event) => {
                 event.preventDefault();
@@ -299,7 +296,6 @@ export const setterRenderer: Renderer<
               true
             </button>
             <button
-              style={{ cursor: 'pointer', marginInlineStart: '1ch' }}
               type="button"
               onClick={(event) => {
                 event.preventDefault();
@@ -332,7 +328,6 @@ export const setterRenderer: Renderer<
               }}
             />
             <button
-              style={{ cursor: 'pointer', marginInlineStart: '1ch' }}
               type="button"
               onClick={(event) => {
                 event.preventDefault();
@@ -387,7 +382,6 @@ export const setterRenderer: Renderer<
       <Details
         handleToggle={handleToggle}
         open={initiallyOpen}
-        showExpandIcon={false}
         summary={
           <>
             {key}
@@ -404,7 +398,7 @@ export const setterRenderer: Renderer<
           </>
         }
       >
-        <Inset inset={INSET_CH}>{children}</Inset>
+        <Inset>{children}</Inset>
         {'},'}
       </Details>
     );
@@ -455,7 +449,6 @@ export const triggerRenderer: Renderer<
     const input = useMemo(
       () => (
         <button
-          style={{ cursor: 'pointer' }}
           type="button"
           onClick={(event) => {
             event.preventDefault();
@@ -499,7 +492,6 @@ export const triggerRenderer: Renderer<
       <Details
         handleToggle={handleToggle}
         open={initiallyOpen}
-        showExpandIcon={false}
         summary={
           <>
             {key}
@@ -516,7 +508,7 @@ export const triggerRenderer: Renderer<
           </>
         }
       >
-        <Inset inset={INSET_CH}>{children}</Inset>
+        <Inset>{children}</Inset>
         {'},'}
       </Details>
     );

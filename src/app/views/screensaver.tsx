@@ -1,79 +1,64 @@
-import { FunctionComponent } from 'preact';
-import { useMemo } from 'preact/hooks';
+import './screensaver.css';
 
-import {
-  Screensaver as ScreensaverComponent,
-  Time,
-} from '../components/screensaver.js';
+import { sfClock } from '@bradleyhodges/sfsymbols/sfClock';
+import { ControlCards, Settings } from '@mrpelz/uikit-ish';
+import { FunctionComponent } from 'preact';
+
 import {
   nextMinuteIncrement,
   useTimeIncrement,
 } from '../hooks/use-time-label.js';
 import {
-  flipScreensaverActive,
   isScreensaverActive$,
+  setScreensaverActive,
 } from '../state/screensaver.js';
-import { i18n$ } from '../state/translation.js';
-import { flags$ } from '../util/flags.js';
+import { locale$ } from '../state/translation.js';
+import { HomeMap } from './pages/map.js';
 
-const nextMinutePlusDelayIncrement = () => nextMinuteIncrement() + 50;
-
-export const Screensaver: FunctionComponent = () => {
-  const {
-    value: { country, translationLocale },
-  } = i18n$;
-
-  const effectiveLocale = useMemo(
-    () => translationLocale || country,
-    [country, translationLocale],
-  );
-
-  const { value: isScreensaverPositionRandomized } =
-    flags$.screensaverRandomizePosition;
-
-  const isScreensaverActive = isScreensaverActive$.value;
-
-  const nextMinute = useTimeIncrement(
-    isScreensaverActive ? nextMinutePlusDelayIncrement : undefined,
-  );
-
-  const [date = null, time = null, x = 0, y = 0] = useMemo(() => {
-    if (!effectiveLocale || !nextMinute) return [];
-
-    const now = new Date();
-
-    return [
-      `${now.toLocaleTimeString(effectiveLocale, {
-        hour: '2-digit',
-        hour12: false,
-        minute: '2-digit',
-      })}`,
-      `${now.toLocaleDateString(effectiveLocale, {
-        day: '2-digit',
-        month: '2-digit',
-        weekday: 'long',
-        year: 'numeric',
-      })}`,
-      isScreensaverPositionRandomized ? Math.random() : 0.5,
-      isScreensaverPositionRandomized ? Math.random() : 0.5,
-    ] as const;
-  }, [effectiveLocale, isScreensaverPositionRandomized, nextMinute]);
+const TimeCard: FunctionComponent = () => {
+  const locale = locale$.value;
+  const now = useTimeIncrement(nextMinuteIncrement);
 
   return (
-    <ScreensaverComponent
-      isVisible={isScreensaverActive}
-      onClick={flipScreensaverActive}
+    <ControlCards.Value
+      className="screensaver-time"
+      icon={sfClock}
+      label={
+        now?.toLocaleDateString(locale, {
+          day: 'numeric',
+          month: 'long',
+          weekday: 'long',
+        }) ?? ''
+      }
+      value={now?.toLocaleTimeString(locale, {
+        hour: '2-digit',
+        minute: '2-digit',
+      })}
+    />
+  );
+};
+
+/** The map, turning by itself, and the time. Any press ends it. */
+export const Screensaver: FunctionComponent = () => {
+  const isActive = isScreensaverActive$.value;
+
+  return (
+    <Settings.Provider
+      colorScheme="dark"
+      render={
+        <div
+          className="screensaver"
+          data-active={isActive ? '' : undefined}
+          onClick={() => setScreensaverActive(false)}
+        />
+      }
     >
-      {isScreensaverActive ? (
-        <Time
-          x={x}
-          y={y}
-        >
-          {date}
-          <br />
-          {time}
-        </Time>
+      {isActive ? (
+        <>
+          <HomeMap isRotating />
+          <TimeCard />
+        </>
       ) : null}
-    </ScreensaverComponent>
+    </Settings.Provider>
   );
 };

@@ -1,0 +1,116 @@
+import { Level } from '@iot/iot-monolith/tree';
+import { List } from '@mrpelz/uikit-ish';
+import { FunctionComponent } from 'preact';
+
+import { AnyObject } from '../../api.js';
+import { PageObjectContext } from '../../hooks/use-object-name.js';
+import {
+  isRoomTracking,
+  isTrackedCameras,
+  isTrackedHome,
+  isTrackedPerson,
+  TBuzzer,
+  TRGBLight,
+} from '../../objects.js';
+import { Actuator } from './actuator.js';
+import { Appliance } from './appliance.js';
+import { Automation } from './automation.js';
+import { BinarySensor } from './binary-sensor.js';
+import { TDevice } from './connection.js';
+import { Device } from './device.js';
+import { NumericSensor } from './numeric-sensor.js';
+import { Occupancy } from './occupancy.js';
+import { OffTimer } from './off-timer.js';
+import { OpenSensor } from './open-sensor.js';
+import { OriginSection } from './origin.js';
+import { RFReadout } from './rf-readout.js';
+import { TrackedCameras, TrackedHome, TrackedPerson } from './tracker.js';
+
+const DetailsByKind: FunctionComponent<{
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  object: AnyObject;
+  // eslint-disable-next-line complexity
+}> = ({ object }) => {
+  if ('level' in object && object.level === Level.DEVICE) {
+    return <Device device={object as TDevice} />;
+  }
+
+  if (isRoomTracking(object)) return <Occupancy tracking={object} />;
+  if (isTrackedCameras(object)) return <TrackedCameras cameras={object} />;
+  if (isTrackedHome(object)) return <TrackedHome home={object} />;
+  if (isTrackedPerson(object)) return <TrackedPerson person={object} />;
+
+  if (!('$' in object)) return null;
+
+  switch (object.$) {
+    case 'door':
+    case 'window': {
+      return <OpenSensor sensor={object} />;
+    }
+
+    case 'offTimer': {
+      return <OffTimer actuator={object} />;
+    }
+
+    case 'input':
+    case 'inputGrouping':
+    case 'motion':
+    case 'hmmdMotion': {
+      return <BinarySensor sensor={object} />;
+    }
+
+    case 'led':
+    case 'ledGrouping':
+    case 'output':
+    case 'outputGrouping':
+    case 'scene': {
+      return <Actuator actuator={object} />;
+    }
+
+    case 'brightness':
+    case 'humidity':
+    case 'pressure':
+    case 'temperature':
+    case 'tvoc': {
+      return <NumericSensor sensor={object} />;
+    }
+
+    case 'automatedInputLogic': {
+      return <Automation automation={object} />;
+    }
+
+    case 'dryer':
+    case 'washer': {
+      return <Appliance appliance={object} />;
+    }
+
+    case 'rfReadout': {
+      return <RFReadout readout={object} />;
+    }
+
+    // not in `AnyObject`, as only the test room has them
+    case 'buzzer' as typeof object.$:
+    case 'ledRGB' as typeof object.$: {
+      return <Actuator actuator={object as unknown as TBuzzer | TRGBLight} />;
+    }
+
+    default: {
+      return null;
+    }
+  }
+};
+
+/** The page of an object, or what is shown of it in a `Layer`. */
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+export const Details: FunctionComponent<{ object: AnyObject }> = ({
+  object,
+}) => (
+  <PageObjectContext.Provider value={object}>
+    <DetailsByKind object={object} />
+    <List.Root>
+      <OriginSection object={object} />
+    </List.Root>
+  </PageObjectContext.Provider>
+);

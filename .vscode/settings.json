@@ -10,10 +10,6 @@
   "prettier.enable": false,
   "js/ts.format.enabled": false,
   "js/ts.preferences.importModuleSpecifierEnding": "js",
-  "stylelint.lintFiles.glob": "src/{app,common}/**/*.{css,jsx,tsx}",
-  "stylelint.validate": [
-    "css",
-    "javascriptreact",
-    "typescriptreact"
-  ]
+  "stylelint.lintFiles.glob": "src/{app,common}/**/*.css",
+  "stylelint.validate": ["css"]
 }

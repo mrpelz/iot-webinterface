@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 
-import { getTranslation, i18n$ } from '../state/translation.js';
+import { locale$, t } from '../state/translation.js';
 import { flags$ } from '../util/flags.js';
+import { useIsShown } from './use-route.js';
 
 const units = [
   'second',
@@ -57,6 +58,13 @@ export const msToNextDay = (increaseDays: number): number => {
   return next.getTime() - Date.now();
 };
 
+/**
+ * For bars of what is updated each second: where it is with the next update.
+ * They move there in the meantime (see `.smooth-progress`), so don't jump.
+ */
+export const nextSecond = (remaining: number): number =>
+  Math.max(0, remaining - epochs.second);
+
 export const nextSecondIncrement = (): number => msToNextSecond(1);
 export const nextMinuteIncrement = (): number => msToNextMinute(1);
 export const nextDayIncrement = (): number => msToNextDay(1);
@@ -65,41 +73,61 @@ export const useTimeIncrement = (
   incrementCb?: () => number,
 ): Date | undefined => {
   const [compareDate, setCompareDate] = useState(() => new Date());
-  useEffect(() => {
-    const timeout = incrementCb
-      ? setTimeout(() => setCompareDate(new Date()), incrementCb())
-      : undefined;
+  const isShown = useIsShown();
 
-    return () => {
-      if (!timeout) return;
-      clearTimeout(timeout);
+  useEffect(() => {
+    if (!incrementCb || !isShown) return undefined;
+
+    let timeout: ReturnType<typeof setTimeout>;
+    const update = () => {
+      setCompareDate(new Date());
+      timeout = setTimeout(update, incrementCb());
     };
-  }, [compareDate, incrementCb]);
+
+    update();
+
+    return () => clearTimeout(timeout);
+  }, [incrementCb, isShown]);
 
   return incrementCb ? compareDate : undefined;
 };
 
-const nowLabel$ = getTranslation('now');
+// the largest unit a duration has at least one of
+const getUnit = (duration: number): Unit =>
+  units.findLast((unit) => duration >= epochs[unit]) ?? 'second';
+
+/** How long something lasts since, e.g. “12m”. */
+export const useElapsedLabel = (since?: Date): string | undefined => {
+  const locale = locale$.value;
+  const now = useTimeIncrement(since ? nextSecondIncrement : undefined);
+
+  return useMemo(() => {
+    if (!since || !now) return undefined;
+
+    const elapsed = Math.max(0, now.getTime() - since.getTime());
+    const unit = getUnit(elapsed);
+
+    return new Intl.NumberFormat(locale, {
+      style: 'unit',
+      unit,
+      unitDisplay: 'narrow',
+    }).format(Math.floor(elapsed / epochs[unit]));
+  }, [locale, now, since]);
+};
 
 export const useRelativeTimeLabel = (
   date?: Date,
   nowSpan = 4000,
   options?: Intl.RelativeTimeFormatOptions,
 ): string | undefined => {
-  const {
-    value: { translationLanguage, translationLocale },
-  } = i18n$;
-  const effectiveLocale = useMemo(
-    () => translationLocale || translationLanguage,
-    [translationLanguage, translationLocale],
-  );
+  const locale = locale$.value;
 
   const relativeTimeFormat = useMemo(
-    () => new Intl.RelativeTimeFormat(effectiveLocale, options),
-    [effectiveLocale, options],
+    () => new Intl.RelativeTimeFormat(locale, options),
+    [locale, options],
   );
 
-  const nowLabel = nowLabel$.value;
+  const nowLabel = t(($) => $.now);
 
   const compareDate = useTimeIncrement(date ? nextSecondIncrement : undefined);
 
@@ -113,14 +141,7 @@ export const useRelativeTimeLabel = (
 
     if (delta <= nowSpan) return nowLabel;
 
-    let matchingUnit: Unit = 'second';
-
-    for (const unit of units) {
-      const epoch = epochs[unit];
-      if (epoch > delta) break;
-
-      matchingUnit = unit;
-    }
+    const matchingUnit = getUnit(delta);
 
     const value = Math.round(diff / epochs[matchingUnit]);
 
@@ -132,13 +153,7 @@ export const useRelativeTimeLabel = (
 };
 
 export const useAbsoluteTimeLabel = (date?: Date): string | undefined => {
-  const {
-    value: { translationLanguage, translationLocale },
-  } = i18n$;
-  const effectiveLocale = useMemo(
-    () => translationLocale || translationLanguage,
-    [translationLanguage, translationLocale],
-  );
+  const locale = locale$.value;
 
   const nextDay = useTimeIncrement(date ? nextDayIncrement : undefined);
 
@@ -150,14 +165,14 @@ export const useAbsoluteTimeLabel = (date?: Date): string | undefined => {
       date.getMonth() === nextDay.getMonth() &&
       date.getFullYear() === nextDay.getFullYear();
 
-    const timeString = date.toLocaleTimeString(effectiveLocale);
+    const timeString = date.toLocaleTimeString(locale);
 
     return isSameDay
       ? timeString
-      : `${date.toLocaleDateString(effectiveLocale, {
+      : `${date.toLocaleDateString(locale, {
           dateStyle: 'medium',
         })}, ${timeString}`;
-  }, [date, effectiveLocale, nextDay]);
+  }, [date, locale, nextDay]);
 };
 
 export const useTimeLabel = (
@@ -177,38 +192,29 @@ export const useTimeLabel = (
   return absoluteTimes ? absoluteLabel : relativeLabel;
 };
 
-export const useTimeSpan = (
-  a?: Date,
-  b?: Date,
-): [number | undefined, number | undefined] => {
-  const compare = useTimeIncrement(a && b ? nextSecondIncrement : undefined);
+// `short`: “1 hr, 30 min”, `digital`: “1:30:00”
+export const useDurationLabel = (
+  duration: number,
+  style: 'digital' | 'short' = 'short',
+): string => {
+  const locale = locale$.value;
 
-  const [start, end] = useMemo(() => {
-    if (!a || !b) return [undefined, undefined];
-
-    const aTime = a.getTime();
-    const bTime = b.getTime();
-
-    if (aTime < bTime) return [a, b];
-    return [b, a];
-  }, [a, b]);
-
-  const totalTime = useMemo(
-    () => (end && start ? end.getTime() - start.getTime() : undefined),
-    [end, start],
+  const durationFormat = useMemo(
+    () =>
+      new Intl.DurationFormat(locale, {
+        hoursDisplay: 'auto',
+        style,
+      }),
+    [locale, style],
   );
 
-  const elapsedTime = useMemo(
-    () => (compare && start ? compare.getTime() - start.getTime() : undefined),
-    [compare, start],
-  );
+  const seconds = Math.ceil(duration / epochs.second);
 
-  const fraction = useMemo(
-    () => (elapsedTime && totalTime ? elapsedTime / totalTime : undefined),
-    [elapsedTime, totalTime],
-  );
-
-  return useMemo(() => [totalTime, fraction], [fraction, totalTime]);
+  return durationFormat.format({
+    hours: Math.floor(seconds / 3600),
+    minutes: Math.floor((seconds % 3600) / 60),
+    seconds: seconds % 60,
+  });
 };
 
 export const useDateFromEpoch = (input?: number): Date | undefined =>

@@ -1,0 +1,126 @@
+import { ensureKeys } from '@mrpelz/misc-utils/oop';
+
+import { serialized } from '../api.js';
+import {
+  defaultNumberFormat,
+  measuredNumberFormats,
+  trendRanges,
+} from '../i18n/mapping.js';
+import { TBinarySensor, TNumericSensor, TOpenSensor } from '../objects.js';
+import { getName, locale$, t } from '../state/translation.js';
+import { useTypedEmitter } from './use-api.js';
+import { useDateFromEpoch, useElapsedLabel } from './use-time-label.js';
+
+/**
+ * What is either the one or the other: its state, and in words. Doors and
+ * windows also tell since when they are open, motion sensors how far away.
+ */
+export const useBinarySensor = (
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  sensor: TBinarySensor | TOpenSensor,
+): {
+  isOn: boolean;
+  isTampered: boolean;
+  states: readonly [on: string, off: string];
+} => {
+  const { open } = ensureKeys(sensor, 'open');
+  const { main = open?.main, topic } = ensureKeys(sensor, 'main', 'topic');
+  const { value } = useTypedEmitter(serialized(main));
+
+  const { value: isTampered = false } = useTypedEmitter(
+    serialized(open?.tamperSwitch.main),
+  );
+  const { value: lastChange } = useTypedEmitter(
+    serialized(open?.lastChange.main),
+  );
+  const since = useDateFromEpoch(lastChange);
+  const elapsed = useElapsedLabel(value ? since : undefined);
+
+  const { distance } = ensureKeys(sensor, 'distance');
+  const { value: distanceValue } = useTypedEmitter(serialized(distance?.main));
+
+  const states = ((): [string, string] => {
+    if (value === undefined || value === null) return ['—', '—'];
+
+    if (open || topic === 'open') {
+      return [
+        [t(($) => $.open), elapsed ?? []].flat().join(' · '),
+        t(($) => $.closed),
+      ];
+    }
+
+    return [
+      [t(($) => $.yes), distanceValue || []].flat().join(' · '),
+      t(($) => $.no),
+    ];
+  })();
+
+  return {
+    isOn: value ?? false,
+    isTampered: isTampered ?? false,
+    states,
+  };
+};
+
+/** A value in its unit, both on the same line, e.g. “21.50 °C”. */
+export const getValueLabel = (
+  kind: string,
+  value: number,
+  unit?: string,
+  options?: Intl.NumberFormatOptions,
+): string => {
+  const label = new Intl.NumberFormat(locale$.value, {
+    ...(measuredNumberFormats[kind] ?? defaultNumberFormat),
+    ...options,
+  }).format(value);
+
+  return [label, unit ? getName(unit) : []].flat().join('\u00A0');
+};
+
+type Measurement = Pick<TNumericSensor, 'main' | 'metricStaleness'>;
+
+/**
+ * A measured value with its unit, e.g. “21.50 °C”, and whether it is outdated:
+ * then the sensor hasn't told anything for a while.
+ */
+export const useMeasurement = (
+  { main, metricStaleness }: Measurement,
+  kind = '',
+): { isOutdated: boolean; label: string } => {
+  const { value } = useTypedEmitter(serialized(main));
+  const { value: isOutdated = false } = useTypedEmitter(
+    serialized(metricStaleness.main),
+  );
+
+  if (value === undefined || value === null) {
+    return { isOutdated: false, label: '—' };
+  }
+
+  return { isOutdated, label: getValueLabel(kind, value, main.unit) };
+};
+
+/**
+ * How a value changed within the last hour, e.g. “+0.35 °C”, and how steep an
+ * arrow for that is (-90 to 90 degrees). Not known as long as a sensor told too
+ * few values.
+ */
+export const useTrend = ({
+  $,
+  main,
+  timeSeries: { linearRegression },
+}: Pick<TNumericSensor, '$' | 'main' | 'timeSeries'>): {
+  angle?: number;
+  label?: string;
+} => {
+  const { value } = useTypedEmitter(serialized(linearRegression?.change));
+
+  if (typeof value !== 'number') return {};
+
+  const range = trendRanges[$];
+
+  return {
+    angle: range ? (Math.atan(value / range) * 180) / Math.PI : undefined,
+    label: getValueLabel($, value, main.unit, { signDisplay: 'exceptZero' }),
+  };
+};

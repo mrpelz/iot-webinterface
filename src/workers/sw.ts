@@ -1,3 +1,4 @@
+import { safeAsync } from '@mrpelz/misc-utils/async';
 import { Endpoint, expose } from 'comlink';
 import { precacheAndRoute } from 'workbox-precaching';
 
@@ -290,12 +291,19 @@ self.addEventListener('push', (event) =>
 
       const { debug } = await getFlags();
 
-      const payload = await data?.json();
+      const [error, payload] = await safeAsync(data?.json());
 
+      // eslint-disable-next-line no-console
+      if (error) console.error('push event decode error', error);
       // eslint-disable-next-line no-console
       if (debug) console.debug('push event', payload);
 
-      if (!payload || payload.event !== 'message' || !('message' in payload)) {
+      if (
+        error ||
+        !payload ||
+        payload.event !== 'message' ||
+        !('message' in payload)
+      ) {
         await showNotification('Empty Push', {
           body: 'Received non-displayable push message',
         });
