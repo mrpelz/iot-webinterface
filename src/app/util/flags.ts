@@ -13,7 +13,6 @@ const defaultFlags: Flags = {
   inactivityTimeout: null,
   language: null,
   screensaverEnable: false,
-  screensaverRandomizePosition: false,
   startPage: null,
   theme: null,
   updateCheckInterval: null,

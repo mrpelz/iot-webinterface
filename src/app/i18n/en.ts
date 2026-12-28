@@ -98,6 +98,8 @@ export const en = {
   en: 'English',
   enableHallwayStream: 'Enable Stream',
   enableScreensaver: 'Enable Screensaver',
+  enableScreensaverDescription:
+    'Shows the map and the time. Started in the menu, or by itself after the inactivity timeout.',
   enabled: 'Enabled',
   endsAt: 'Ends At',
   entriesUntil: 'Until {{time}}',
@@ -261,9 +263,6 @@ export const en = {
   r: 'Red',
   rampTime: 'Ramp Time',
   rampTimeDescription: 'How long it takes to get to another brightness.',
-  randomizeScreensaverPosition: 'Randomize Screensaver Position',
-  randomizeScreensaverPositionDescription:
-    'Moves the clock, so it doesn’t burn into the screen.',
   red: 'Red',
   refresh: 'Refresh',
   relativeHumidity: 'Relative Humidity',
@@ -317,6 +316,7 @@ export const en = {
   start: 'Start',
   startPage: 'Start Page',
   startPageDescription: 'Shown first, and again after inactivity.',
+  startScreensaver: 'Start Screensaver',
   startTimer: 'Start Timer',
   state: 'State',
   stoneLamp: 'Stone Lamp',

@@ -4,9 +4,6 @@
   z-index: 1000;
   overflow: hidden;
   background-color: black;
-  color: rgb(128 128 128);
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
   inset: 0;
   opacity: 0;
   pointer-events: none;
@@ -19,16 +16,12 @@
   pointer-events: auto;
 }
 
-/* At a share of the room there is (`--x`, `--y`), below the safe area. */
+/* As large as a card of 2 × 2, below the safe area. */
 .screensaver-time {
-  display: inline-block;
-  text-align: center;
-  transform: translate(
-    calc((100vw - 100%) * var(--x)),
-    calc(
-      env(safe-area-inset-top) +
-        (100vh - 100% - env(safe-area-inset-top)) * var(--y)
-    )
-  );
-  transition: transform 300ms ease-out;
+  position: absolute;
+  width: 224px;
+  height: 184px;
+  font-variant-numeric: tabular-nums;
+  inset-block-start: calc(16px + var(--uikit-safe-area-inset-top, 0px));
+  inset-inline-start: calc(16px + var(--uikit-safe-area-inset-left, 0px));
 }

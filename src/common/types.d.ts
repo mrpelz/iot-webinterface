@@ -21,7 +21,6 @@ export type Flags = {
   inactivityTimeout: number | null;
   language: string | null;
   screensaverEnable: boolean;
-  screensaverRandomizePosition: boolean;
   startPage: string | null;
   theme: string | null;
   updateCheckInterval: number | null;

@@ -28,6 +28,9 @@ const WALL_HEIGHT = 2.75;
 // the angle)
 const GONE_ANGLE = 0.3;
 
+/** How often the plan turns by itself, per minute. */
+const ROTATION_SPEED = 0.5;
+
 const PERSON_HEIGHT = 1.7;
 
 const PERSON_RADIUS = 0.2;
@@ -66,9 +69,13 @@ const loadThree = () =>
     ),
   ]);
 
-/** Shows the floor plan in an element, and the people in there. */
+/**
+ * Shows the floor plan in an element, and the people in there. It's turned by
+ * hand, or by itself.
+ */
 export const showFloorPlan = async (
   element: HTMLElement,
+  isRotating: boolean,
 ): Promise<{
   remove: () => void;
   setPeople: (people: PersonOnMap[]) => void;
@@ -140,6 +147,9 @@ export const showFloorPlan = async (
   await renderer.init();
 
   const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enabled = !isRotating;
+  controls.autoRotate = isRotating;
+  controls.autoRotateSpeed = ROTATION_SPEED;
 
   // from as far away as needed to see all of it, whatever the screen's shape
   const fitCamera = (aspect: number) => {
@@ -224,10 +234,9 @@ export const showFloorPlan = async (
     renderer.render(scene, camera);
     placeNames();
   };
-  controls.addEventListener('change', render);
+  if (!isRotating) controls.addEventListener('change', render);
 
   // people don't jump to where they are seen next
-  let frame: number | undefined;
   const movePeople = () => {
     let isMoving = false;
 
@@ -238,9 +247,22 @@ export const showFloorPlan = async (
       isMoving = true;
     }
 
-    render();
-    frame = isMoving ? requestAnimationFrame(movePeople) : undefined;
+    return isMoving;
   };
+
+  let frame: number | undefined;
+  let lastTime: number | undefined;
+
+  const animate = (time: number) => {
+    const isMoving = movePeople();
+    if (isRotating) controls.update((time - (lastTime ?? time)) / 1000);
+    lastTime = time;
+
+    render();
+    frame = isMoving || isRotating ? requestAnimationFrame(animate) : undefined;
+  };
+
+  if (isRotating) frame = requestAnimationFrame(animate);
 
   const removePerson = (key: string) => {
     const marker = markers.get(key);
@@ -272,7 +294,7 @@ export const showFloorPlan = async (
       markers.set(person.key, marker);
     }
 
-    frame ??= requestAnimationFrame(movePeople);
+    frame ??= requestAnimationFrame(animate);
   };
 
   let isFitted = false;

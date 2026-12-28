@@ -38,7 +38,9 @@ const usePeopleOnMap = () => {
   );
 };
 
-export const FloorPlan: FunctionComponent = () => {
+export const FloorPlan: FunctionComponent<{ isRotating?: boolean }> = ({
+  isRotating = false,
+}) => {
   const ref = useRef<HTMLDivElement>(null);
   const [scene, setScene] =
     useState<Awaited<ReturnType<typeof showFloorPlan>>>();
@@ -47,13 +49,13 @@ export const FloorPlan: FunctionComponent = () => {
     const { current: element } = ref;
     if (!element) return undefined;
 
-    const showing = showFloorPlan(element);
+    const showing = showFloorPlan(element, isRotating);
     showing.then(setScene);
 
     return () => {
       showing.then(({ remove }) => remove());
     };
-  }, []);
+  }, [isRotating]);
 
   const people = usePeopleOnMap();
   const isShown = useIsShown();

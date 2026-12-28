@@ -2,6 +2,7 @@
 import './sidebar.css';
 
 import { sfInsetFilledLeadinghalfArrowLeadingRectangle } from '@bradleyhodges/sfsymbols/sfInsetFilledLeadinghalfArrowLeadingRectangle';
+import { sfSparklesTv } from '@bradleyhodges/sfsymbols/sfSparklesTv';
 import {
   excludePattern,
   Level,
@@ -42,9 +43,11 @@ import {
   staticPagesBottom,
   staticPagesTop,
 } from '../../state/navigation.js';
+import { setScreensaverActive } from '../../state/screensaver.js';
 import { activeRoot$, openStack, resetStack } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
 import { getName, t } from '../../state/translation.js';
+import { flags$ } from '../../util/flags.js';
 
 const SETTINGS_PAGE = 'settings';
 
@@ -305,6 +308,18 @@ export const Sidebar: FunctionComponent = () => {
               <Symbol icon={pageIcons.settings} />
             </Button.Icon>
           </Button.Root>
+          {flags$.screensaverEnable.value ? (
+            <Button.Root
+              aria-label={t(($) => $.startScreensaver)}
+              shape="circle"
+              tint="var(--uikit-glass-content)"
+              onClick={() => setScreensaverActive(true)}
+            >
+              <Button.Icon>
+                <Symbol icon={sfSparklesTv} />
+              </Button.Icon>
+            </Button.Root>
+          ) : null}
         </SidebarComponent.Toolbar>
       </Viewport.BlockEnd>
     </SidebarComponent.Root>

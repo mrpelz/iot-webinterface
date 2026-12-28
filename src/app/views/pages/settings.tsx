@@ -174,14 +174,6 @@ const ScreensaverSection: FunctionComponent = () => {
           flag="screensaverEnable"
           i18nKey="enableScreensaver"
         />
-        <List.CollapsibleRoot open={flags$.screensaverEnable.value}>
-          <List.CollapsiblePanel>
-            <FlagItem
-              flag="screensaverRandomizePosition"
-              i18nKey="randomizeScreensaverPosition"
-            />
-          </List.CollapsiblePanel>
-        </List.CollapsibleRoot>
       </List.Group>
     </List.Section>
   );

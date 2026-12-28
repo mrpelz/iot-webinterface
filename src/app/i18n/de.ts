@@ -96,6 +96,8 @@ export const de: Record<keyof typeof en, string> = {
   en: 'Englisch',
   enableHallwayStream: 'Stream Aktivieren',
   enableScreensaver: 'Bildschirmschoner Aktivieren',
+  enableScreensaverDescription:
+    'Zeigt die Karte und die Uhrzeit. Startet im Menü, oder von selbst nach der Zeit ohne Berührung.',
   enabled: 'Aktiviert',
   endsAt: 'Endet Um',
   entriesUntil: 'Bis {{time}}',
@@ -259,9 +261,6 @@ export const de: Record<keyof typeof en, string> = {
   r: 'Rot',
   rampTime: 'Rampenzeit',
   rampTimeDescription: 'Wie lange es bis zu einer anderen Helligkeit dauert.',
-  randomizeScreensaverPosition: 'Bildschirmschoner-position Randomisieren',
-  randomizeScreensaverPositionDescription:
-    'Bewegt die Uhr, damit sie nicht in den Bildschirm einbrennt.',
   red: 'Rot',
   refresh: 'Aktualisieren',
   relativeHumidity: 'Relative Luftfeuchtigkeit',
@@ -316,6 +315,7 @@ export const de: Record<keyof typeof en, string> = {
   start: 'Start',
   startPage: 'Startseite',
   startPageDescription: 'Wird zuerst gezeigt, und wieder nach Inaktivität.',
+  startScreensaver: 'Bildschirmschoner Starten',
   startTimer: 'Timer Starten',
   state: 'Status',
   stoneLamp: 'Steinlampe',
