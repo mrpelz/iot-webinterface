@@ -25,7 +25,11 @@ export const Quote: FunctionComponent = () => {
   const now = useTimeIncrement(nextDayIncrement);
 
   return (
-    <Viewport.Overscroll className="quote">
+    <Viewport.Overscroll
+      anchor={null}
+      className="quote"
+      safeArea="inline"
+    >
       <Readable>{now ? cheesyDevQuotes.at(getDayInYear(now)) : null}</Readable>
     </Viewport.Overscroll>
   );

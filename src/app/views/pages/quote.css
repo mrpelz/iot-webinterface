@@ -1,4 +1,7 @@
+/* It ends where the page begins, below the status bar. With as much room below
+   the text, that comes in from the very edge of the screen. */
 .quote {
   padding: 16px;
+  padding-block-end: calc(16px + var(--uikit-safe-area-inset-top, 0px));
   text-align: center;
 }
