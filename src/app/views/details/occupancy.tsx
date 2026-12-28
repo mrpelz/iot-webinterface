@@ -3,38 +3,13 @@ import { FunctionComponent } from 'preact';
 
 import { serialized } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
-import {
-  getPersonName,
-  Person,
-  useOccupancy,
-} from '../../hooks/use-occupancy.js';
-import {
-  useAbsoluteTimeLabel,
-  useDateFromEpoch,
-  useRelativeTimeLabel,
-} from '../../hooks/use-time-label.js';
-import { TextKey } from '../../i18n/main.js';
+import { useOccupancy } from '../../hooks/use-occupancy.js';
+import { Person } from '../../hooks/use-people.js';
 import { TRoomTracking } from '../../objects.js';
 import { t } from '../../state/translation.js';
+import { getPercentage } from '../../util/string.js';
 import { DetailItem, TimeItem } from '../items.js';
-
-/** Who entered or left last, and when. */
-export const PassingItem: FunctionComponent<{
-  i18nKey: TextKey;
-  who?: Person;
-}> = ({ i18nKey, who }) => {
-  const date = useDateFromEpoch(who?.time);
-  const time = useAbsoluteTimeLabel(date);
-
-  return (
-    <DetailItem
-      i18nKey={i18nKey}
-      subtitle={useRelativeTimeLabel(date)}
-    >
-      {who ? [getPersonName(who), time ?? []].flat().join(', ') : null}
-    </DetailItem>
-  );
-};
+import { PassingItem, PeopleSection } from './people.js';
 
 export const Occupancy: FunctionComponent<{ tracking: TRoomTracking }> = ({
   tracking,
@@ -62,27 +37,12 @@ export const Occupancy: FunctionComponent<{ tracking: TRoomTracking }> = ({
           />
           {typeof confidence === 'number' ? (
             <DetailItem i18nKey="confidence">
-              {Math.round(confidence * 100)} %
+              {getPercentage(confidence)}
             </DetailItem>
           ) : null}
         </List.Group>
       </List.Section>
-      {people.length > 0 ? (
-        <List.Section>
-          <List.Header prominence="nested">
-            <List.Title>{t(($) => $.people)}</List.Title>
-          </List.Header>
-          <List.Group>
-            {people.map((person, index) => (
-              <List.Item key={person.key ?? index}>
-                <List.Content>
-                  <List.Title>{getPersonName(person)}</List.Title>
-                </List.Content>
-              </List.Item>
-            ))}
-          </List.Group>
-        </List.Section>
-      ) : null}
+      <PeopleSection people={people} />
       <List.Section>
         <List.Group>
           <PassingItem

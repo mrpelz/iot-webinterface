@@ -9,7 +9,7 @@ import type {
 
 import floorPlanSTL from '../../../common/assets/floor-plan/floor-plan_no_ceilings.stl';
 import closedFloorPlanSTL from '../../../common/assets/floor-plan/floor-plan_with_ceilings.stl';
-import { Person } from '../../hooks/use-occupancy.js';
+import { Person, personColors } from '../../hooks/use-people.js';
 import { RoomName } from '../../state/navigation.js';
 import { createSun, loadDaylight, SunOnMap } from './map-light.js';
 import { Opening, openings } from './map-openings.js';
@@ -46,12 +46,6 @@ const ROTATION_SPEED = 0.5;
 const PERSON_HEIGHT = 1.7;
 
 const PERSON_RADIUS = 0.2;
-
-const personColors: Record<Person['kind'], string> = {
-  guest: '#30d158',
-  member: '#0a84ff',
-  unknown: '#8e8e93',
-};
 
 // of the ground where someone is
 const OCCUPIED_COLOR = '#34c759';

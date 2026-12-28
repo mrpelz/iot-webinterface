@@ -1,45 +1,29 @@
 import { serialized } from '../api.js';
 import { TRoomTracking } from '../objects.js';
+import { RoomName } from '../state/navigation.js';
 import { t } from '../state/translation.js';
 import { useTypedEmitter } from './use-api.js';
+import {
+  getPeopleInRoom,
+  getPeopleLabel,
+  LocatedPerson,
+} from './use-people.js';
 
-/** Someone the tracker sees, or saw entering or leaving. */
-export type Person = {
-  key: string | null;
-  kind: 'guest' | 'member' | 'unknown';
-  name: string | null;
-  time?: number;
-};
-
-export const getPersonName = ({ kind, name }: Person): string =>
-  name ?? t(($) => $[kind === 'unknown' ? 'unknownPerson' : kind]);
-
-/** Who there is, e.g. “Lennart +1” if there is someone else, or how many. */
-export const getPeopleLabel = (people: Person[]): string | undefined => {
-  if (people.length === 0) return undefined;
-
-  const names = people.flatMap(({ name }) => name ?? []);
-  const others = people.length - names.length;
-
-  if (names.length === 0) {
-    return t(($) => $.peopleCount, { count: others });
-  }
-
-  return [names.join(', '), others > 0 ? `+${others}` : []].flat().join(' ');
-};
-
-/** Whether someone is in a room, and who. */
+/** Whether someone is in a room, and who, see `use-people.ts`. */
 export const useOccupancy = (
   tracking?: TRoomTracking,
 ): {
   isOccupied: boolean | undefined;
-  people: Person[];
+  people: LocatedPerson[];
   states: readonly [occupied: string, empty: string];
 } => {
   const { value: occupied } = useTypedEmitter(serialized(tracking?.occupied));
   const { value } = useTypedEmitter(serialized(tracking?.people));
+  const { value: unknown } = useTypedEmitter(serialized(tracking?.unknown));
 
-  const people = (value ?? []) as Person[];
+  // `[…, room, 'tracking']`
+  const room = serialized(tracking)?.$path?.at(-2) as RoomName;
+  const people = getPeopleInRoom(room, value, unknown);
 
   const states = ((): [string, string] => {
     // it can't always be told

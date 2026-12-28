@@ -4,7 +4,7 @@ import { useState } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
-import { getPersonName, Person } from '../../hooks/use-occupancy.js';
+import { getPlaceLabel, Person } from '../../hooks/use-people.js';
 import {
   useAbsoluteTimeLabel,
   useDateFromEpoch,
@@ -15,67 +15,40 @@ import {
   TTrackedHome,
   TTrackedPerson,
 } from '../../objects.js';
-import { building$ } from '../../state/navigation.js';
 import { getName, t } from '../../state/translation.js';
 import { getPercentage } from '../../util/string.js';
 import { DetailItem, TimeItem } from '../items.js';
 import { Key } from '../key.js';
 import { getHeightLabel, usePersonStream } from '../person-streams.js';
 import { Stream, Streams } from '../stream.js';
-import { PassingItem } from './occupancy.js';
+import { PassingItem, PeopleSection } from './people.js';
 
 /** Who is at home, where they are seen, and who came and left last. */
 export const TrackedHome: FunctionComponent<{ home: TTrackedHome }> = ({
   home,
 }) => {
-  const { people } = useHome(home);
+  const { isOccupied, people } = useHome(home);
 
   const { value: lastArrival } = useTypedEmitter(serialized(home.lastArrival));
   const { value: lastDeparture } = useTypedEmitter(
     serialized(home.lastDeparture),
   );
 
-  // only those a camera sees right now
-  const { value: seen } = useTypedEmitter(
-    serialized(building$.value?.floorplanTracker.people.main),
-  );
-  const rooms = new Map(
-    ((seen ?? []) as { name: string | null; room: string | null }[]).map(
-      ({ name, room }) => [name, room],
-    ),
-  );
-
   return (
     <List.Root>
       <List.Section>
         <List.Group>
-          {people.length > 0 ? (
-            people.map((person, index) => {
-              const room = person.name && rooms.get(person.name);
-
-              return (
-                <List.Item key={person.key ?? index}>
-                  <List.Content>
-                    <List.Title>{getPersonName(person)}</List.Title>
-                    {person.name ? (
-                      <List.Subtitle>{t(($) => $[person.kind])}</List.Subtitle>
-                    ) : null}
-                  </List.Content>
-                  <List.Trailing>
-                    {room ? <List.Detail>{getName(room)}</List.Detail> : null}
-                  </List.Trailing>
-                </List.Item>
-              );
-            })
-          ) : (
-            <List.Item>
-              <List.Content>
-                <List.Title>{t(($) => $.nobodyHome)}</List.Title>
-              </List.Content>
-            </List.Item>
-          )}
+          <DetailItem i18nKey="state">
+            {isOccupied === undefined
+              ? undefined
+              : t(($) => $[isOccupied ? 'occupied' : 'empty'])}
+          </DetailItem>
         </List.Group>
       </List.Section>
+      <PeopleSection
+        hasRoom
+        people={people}
+      />
       <List.Section>
         <List.Group>
           <PassingItem
@@ -100,12 +73,14 @@ export const TrackedPerson: FunctionComponent<{ person: TTrackedPerson }> = ({
   const stream = usePersonStream(person);
 
   const { value: activity } = useTypedEmitter(serialized(person.activity));
-  const { value: confidence } = useTypedEmitter(serialized(person.confidence));
+  const { value: areas } = useTypedEmitter(serialized(person.areas));
   const { value: cameras } = useTypedEmitter(serialized(person.cameras));
-  const { value: heightM } = useTypedEmitter(serialized(person.heightM));
+  const { value: confidence } = useTypedEmitter(serialized(person.confidence));
   const { value: headingRoom } = useTypedEmitter(
     serialized(person.headingRoom),
   );
+  const { value: heightM } = useTypedEmitter(serialized(person.heightM));
+  const { value: isSeen } = useTypedEmitter(serialized(person.seen));
   const { value: others } = useTypedEmitter(serialized(person.others));
   const { value: room } = useTypedEmitter(serialized(person.room));
 
@@ -113,7 +88,6 @@ export const TrackedPerson: FunctionComponent<{ person: TTrackedPerson }> = ({
   const otherRooms = (others ?? []) as { confidence: number; room: string }[];
 
   // from then on, not to have everything below it jump back up
-  const { value: isSeen } = useTypedEmitter(serialized(person.seen));
   const [wasSeen, setWasSeen] = useState(false);
   if (isSeen && !wasSeen) setWasSeen(true);
 
@@ -140,7 +114,10 @@ export const TrackedPerson: FunctionComponent<{ person: TTrackedPerson }> = ({
             </DetailItem>
             {isHome ? (
               <DetailItem i18nKey="room">
-                {room ? getName(room) : t(($) => $.unknown)}
+                {getPlaceLabel({
+                  areas: (areas ?? []) as string[],
+                  room: room ?? null,
+                })}
               </DetailItem>
             ) : null}
             <TimeItem
@@ -159,13 +136,24 @@ export const TrackedPerson: FunctionComponent<{ person: TTrackedPerson }> = ({
         {isHome ? (
           <List.Section>
             <List.Group>
-              {activity ? (
-                <DetailItem i18nKey="activity">
-                  {getName(
-                    activity === 'out of sight' ? 'outOfSight' : activity,
-                  )}
-                </DetailItem>
-              ) : null}
+              <DetailItem i18nKey="sight">
+                {t(($) => $[isSeen ? 'inSight' : 'outOfSight'])}
+              </DetailItem>
+              {isSeen ? (
+                <>
+                  <DetailItem i18nKey="cameras">
+                    <Key>{seenBy.join(', ')}</Key>
+                  </DetailItem>
+                  <DetailItem i18nKey="activity">
+                    {activity ? getName(activity) : undefined}
+                  </DetailItem>
+                </>
+              ) : (
+                <TimeItem
+                  i18nKey="lastSeen"
+                  time={serialized(person.lastSeen)}
+                />
+              )}
               {headingRoom ? (
                 <DetailItem i18nKey="headingTo">
                   {getName(headingRoom)}
@@ -176,13 +164,6 @@ export const TrackedPerson: FunctionComponent<{ person: TTrackedPerson }> = ({
                   {getHeightLabel(heightM)}
                 </DetailItem>
               ) : null}
-              <DetailItem i18nKey="cameras">
-                {seenBy.length > 0 ? <Key>{seenBy.join(', ')}</Key> : null}
-              </DetailItem>
-              <TimeItem
-                i18nKey="lastSeen"
-                time={serialized(person.lastSeen)}
-              />
             </List.Group>
           </List.Section>
         ) : null}

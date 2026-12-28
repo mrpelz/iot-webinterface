@@ -115,6 +115,7 @@ const shownValues: Record<string, string[]> = {
   outputGrouping: ACTUATOR,
   person: [
     'activity',
+    'areas',
     'awaySince',
     'cameras',
     'confidence',
@@ -125,6 +126,7 @@ const shownValues: Record<string, string[]> = {
     'name',
     'others',
     'room',
+    'seen',
     'since',
   ],
   pressure: NUMERIC_SENSOR,
@@ -148,6 +150,7 @@ const shownValues: Record<string, string[]> = {
     'occupied',
     'people',
     'since',
+    'unknown',
   ],
   triggerElement: ['lastSeen'],
   tvoc: NUMERIC_SENSOR,

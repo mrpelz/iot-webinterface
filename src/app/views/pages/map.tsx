@@ -7,9 +7,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
 import { useTypedEmitter, useTypedEmitters } from '../../hooks/use-api.js';
-import { getPersonName, Person } from '../../hooks/use-occupancy.js';
+import { getPersonName, usePeople } from '../../hooks/use-people.js';
 import { useIsShown } from '../../hooks/use-route.js';
-import { TOpenSensor, TRoomTracking, TTrackedPerson } from '../../objects.js';
+import { TOpenSensor, TRoomTracking } from '../../objects.js';
 import { building$, RoomName, rooms$ } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getName, t } from '../../state/translation.js';
@@ -18,60 +18,46 @@ import { openings } from './map-openings.js';
 import { getCenter, getPlace, MapRoom, mapRooms, Point } from './map-rooms.js';
 import { PersonOnMap, RoomOnMap, showMap } from './map-scene.js';
 
-type LocatedPerson = Person & {
-  key: string;
-  /** Only while a camera sees them. */
-  position: { x: number; y: number } | null;
-  room: RoomName | null;
-};
-
-// not all at the same place, if there are several
+// next to each other, if there are several
 const getFreePlace = (room: MapRoom, index: number): Point => {
   const [x, y] = getCenter(room);
 
-  return [x + (index % 2) * 0.7, y];
+  return [x + (index % 3) * 0.6, y + Math.floor(index / 3) * 0.6];
 };
 
-/** A member of the household who is at home, and the room they should be in. */
-const useMember = (person?: TTrackedPerson): LocatedPerson | undefined => {
-  const { value: isHome } = useTypedEmitter(serialized(person?.home));
-  const { value: key } = useTypedEmitter(serialized(person?.key));
-  const { value: name } = useTypedEmitter(serialized(person?.name));
-  const { value: room } = useTypedEmitter(serialized(person?.room));
+type Position = { x: number; y: number };
 
-  if (!isHome || !key) return undefined;
-
-  return {
-    key,
-    kind: 'member',
-    name: name ?? null,
-    position: null,
-    room: (room ?? null) as RoomName | null,
-  };
-};
-
-/** Everyone in a known room: those who are seen, and members out of sight. */
+/** Everyone whose room is known, those out of sight just somewhere in there. */
 const usePeopleOnMap = (): PersonOnMap[] => {
-  const { people } = building$.value?.floorplanTracker ?? {};
+  const people = usePeople();
 
-  const { value } = useTypedEmitter(serialized(people?.main));
-  const seen = (value ?? []) as LocatedPerson[];
+  const { value } = useTypedEmitter(
+    serialized(building$.value?.floorplanTracker.people.main),
+  );
+  const positions = new Map(
+    ((value ?? []) as { key: string; position: Position | null }[]).map(
+      ({ key, position }) => [key, position],
+    ),
+  );
 
-  const outOfSight = [useMember(people?.mrpelz), useMember(people?.tsia)]
-    .filter((person) => person !== undefined)
-    .filter(({ key }) => seen.every((person) => person.key !== key));
-
-  return [...seen, ...outOfSight].flatMap((person, index) => {
-    const { key, kind, position } = person;
+  return people.flatMap((person) => {
+    const { key, kind, seen } = person;
     const room = person.room && mapRooms[person.room];
     if (!room) return [];
 
+    const position = positions.get(key);
+    const outOfSight = people.filter(
+      (other) => other.room === person.room && !positions.get(other.key),
+    );
+
     return {
-      isSeen: Boolean(position),
+      isSeen: seen,
       key,
       kind,
       label: getPersonName(person),
-      place: position ? getPlace(room, position) : getFreePlace(room, index),
+      place: position
+        ? getPlace(room, position)
+        : getFreePlace(room, outOfSight.indexOf(person)),
     };
   });
 };

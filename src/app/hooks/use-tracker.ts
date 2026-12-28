@@ -2,43 +2,26 @@ import { serialized } from '../api.js';
 import { TTrackedCameras, TTrackedHome, TTrackedPerson } from '../objects.js';
 import { getName, t } from '../state/translation.js';
 import { useTypedEmitter, useTypedEmitters } from './use-api.js';
-import { getPeopleLabel, Person } from './use-occupancy.js';
+import { getPeopleLabel, LocatedPerson, usePeople } from './use-people.js';
 import { useDateFromEpoch, useElapsedLabel } from './use-time-label.js';
 
 type States = readonly [on: string, off: string];
 
-/** Who is at home, whether a camera sees them right now or not. */
+/** Who is at home, see `use-people.ts`. */
 export const useHome = (
   home: TTrackedHome,
-): { isOccupied: boolean; people: Person[]; states: States } => {
+): {
+  isOccupied: boolean | undefined;
+  people: LocatedPerson[];
+  states: States;
+} => {
   const { value: anyone } = useTypedEmitter(serialized(home.anyone));
-  const { value: members } = useTypedEmitter(serialized(home.members));
-  const { value: guests } = useTypedEmitter(serialized(home.guests));
-  const { value: unknown } = useTypedEmitter(serialized(home.unknown));
-
-  const people: Person[] = [
-    ...((members ?? []) as string[]).map((name) => ({
-      key: name,
-      kind: 'member' as const,
-      name,
-    })),
-    ...((guests ?? []) as string[]).map((name) => ({
-      key: name,
-      kind: 'guest' as const,
-      name,
-    })),
-    // it isn't known who they are, just how many
-    ...Array.from({ length: Number(unknown) }, () => ({
-      key: null,
-      kind: 'unknown' as const,
-      name: null,
-    })),
-  ];
+  const people = usePeople();
 
   const isKnown = typeof anyone === 'boolean';
 
   return {
-    isOccupied: anyone ?? false,
+    isOccupied: anyone ?? undefined,
     people,
     states: isKnown
       ? [getPeopleLabel(people) ?? t(($) => $.occupied), t(($) => $.nobodyHome)]
