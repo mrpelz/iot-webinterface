@@ -306,6 +306,7 @@ export const de: Record<keyof typeof en, string> = {
   resetCardsDescription:
     'Reihenfolge, Größen und ausgeblendete Karten dieser Seite werden zurückgesetzt.',
   resetToDefault: 'Auf Standard Zurücksetzen',
+  resetView: 'Ansicht Zurücksetzen',
   resize: 'Größe Ändern',
   restart: 'Neu Starten',
   restartDevice: 'Gerät Neu Starten',

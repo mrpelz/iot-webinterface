@@ -1,5 +1,7 @@
 import './map.css';
 
+import { sfViewfinder } from '@bradleyhodges/sfsymbols/sfViewfinder';
+import { Button, Symbol } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
@@ -10,7 +12,7 @@ import { useIsShown } from '../../hooks/use-route.js';
 import { TOpenSensor, TRoomTracking, TTrackedPerson } from '../../objects.js';
 import { building$, RoomName, rooms$ } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
-import { getName } from '../../state/translation.js';
+import { getName, t } from '../../state/translation.js';
 import { SunOnMap } from './map-light.js';
 import { openings } from './map-openings.js';
 import { getCenter, getPlace, MapRoom, mapRooms, Point } from './map-rooms.js';
@@ -137,6 +139,7 @@ export const HomeMap: FunctionComponent<{ isRotating?: boolean }> = ({
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState<Awaited<ReturnType<typeof showMap>>>();
+  const [isTurned, setTurned] = useState(false);
 
   useEffect(() => {
     const { current: element } = ref;
@@ -144,7 +147,9 @@ export const HomeMap: FunctionComponent<{ isRotating?: boolean }> = ({
 
     const showing = showMap(
       element,
-      isRotating ? { isRotating } : { onRoomClick: pushRoute },
+      isRotating
+        ? { isRotating }
+        : { onRoomClick: pushRoute, onTurn: () => setTurned(true) },
     );
     showing.then(setScene);
 
@@ -164,9 +169,27 @@ export const HomeMap: FunctionComponent<{ isRotating?: boolean }> = ({
   });
 
   return (
-    <div
-      ref={ref}
-      className="map"
-    />
+    <>
+      <div
+        ref={ref}
+        className="map"
+      />
+      {isTurned ? (
+        <Button.Root
+          aria-label={t(($) => $.resetView)}
+          className="map-reset"
+          shape="circle"
+          variant="glass"
+          onClick={() => {
+            scene?.reset();
+            setTurned(false);
+          }}
+        >
+          <Button.Icon>
+            <Symbol icon={sfViewfinder} />
+          </Button.Icon>
+        </Button.Root>
+      ) : null}
+    </>
   );
 };

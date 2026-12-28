@@ -42,3 +42,9 @@
   text-shadow: 0 0 4px black;
   translate: -50% -50%;
 }
+
+.map-reset {
+  position: absolute;
+  inset-block-end: calc(16px + env(safe-area-inset-bottom));
+  inset-inline-end: 16px;
+}

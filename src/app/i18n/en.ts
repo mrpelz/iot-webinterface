@@ -308,6 +308,7 @@ export const en = {
   resetCardsDescription:
     'The order, sizes and hidden cards of this page are set back.',
   resetToDefault: 'Reset To Default',
+  resetView: 'Reset View',
   resize: 'Resize',
   restart: 'Restart',
   restartDevice: 'Restart Device',

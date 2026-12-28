@@ -93,6 +93,13 @@ const colors = {
   wall: '#ffffff',
 };
 
+// How flat it can be looked at (0 is from above): never from below the floor, and
+// less so from close by, where the walls of a room hide what's in it.
+const MAX_POLAR_ANGLE = { far: 80, near: 45 };
+
+// then a room fills the screen, in m
+const MIN_DISTANCE = 6;
+
 // of what turns, in m
 const LEAF_THICKNESS = 0.04;
 const FRAME_WIDTH = 0.07;
@@ -118,9 +125,17 @@ export const showMap = async (
   {
     isRotating = false,
     onRoomClick,
-  }: { isRotating?: boolean; onRoomClick?: (name: RoomName) => void },
+    onTurn,
+  }: {
+    isRotating?: boolean;
+    onRoomClick?: (name: RoomName) => void;
+    /** After it was turned, moved or zoomed by hand. */
+    onTurn?: () => void;
+  },
 ): Promise<{
   remove: () => void;
+  /** Back to how it was at first. */
+  reset: () => void;
   update: (shown: ShownOnMap) => void;
 }> => {
   const [three, tsl, { OrbitControls }, { STLLoader }] = await loadThree();
@@ -238,15 +253,48 @@ export const showMap = async (
   controls.enabled = !isRotating;
   controls.autoRotate = isRotating;
   controls.autoRotateSpeed = ROTATION_SPEED;
+  controls.minDistance = MIN_DISTANCE;
+  // two fingers move the map as if it lay on a table, not away from the flat
+  controls.screenSpacePanning = false;
+  // towards the fingers, not the middle
+  controls.zoomToCursor = true;
+  controls.maxTargetRadius = radius / 2;
+
+  const limitAngle = () => {
+    controls.maxPolarAngle = three.MathUtils.degToRad(
+      three.MathUtils.mapLinear(
+        controls.getDistance(),
+        controls.minDistance,
+        controls.maxDistance,
+        MAX_POLAR_ANGLE.near,
+        MAX_POLAR_ANGLE.far,
+      ),
+    );
+  };
+  controls.addEventListener('change', limitAngle);
 
   // from as far away as needed to see all of it, whatever the screen's shape
   const fitCamera = (aspect: number) => {
     const height = Math.tan(three.MathUtils.degToRad(camera.fov / 2));
     const angle = Math.atan(height * Math.min(1, aspect));
 
-    camera.position.setLength(radius / Math.sin(angle));
+    controls.maxDistance = radius / Math.sin(angle);
+    camera.position.setLength(controls.maxDistance);
+    limitAngle();
     controls.update();
+    controls.saveState();
   };
+  // also ends after just being pressed
+  controls.addEventListener('end', () => {
+    // it may just have come closer
+    controls.update();
+
+    const { position0, target, target0 } = controls;
+    const isSame = camera.position.equals(position0) && target.equals(target0);
+
+    if (!isSame) onTurn?.();
+  });
+
   // Seen from outside, a wall hides what's behind it: the more it faces the
   // camera, the lower it is.
   const cutWalls = () => {
@@ -667,5 +715,5 @@ export const showMap = async (
     });
   };
 
-  return { remove, update };
+  return { remove, reset: () => controls.reset(), update };
 };
