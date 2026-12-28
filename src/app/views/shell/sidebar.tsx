@@ -104,9 +104,9 @@ const DoorState: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
 const ApplianceState: FunctionComponent<{ appliance: TAppliance }> = ({
   appliance,
 }) => {
-  const { isFinished, isRunning } = useAppliance(appliance);
+  const { isRunning, state } = useAppliance(appliance);
 
-  if (!isRunning && !isFinished) return null;
+  if (!isRunning && state !== 'finished') return null;
 
   return (
     <Symbol

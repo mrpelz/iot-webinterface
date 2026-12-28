@@ -1,9 +1,6 @@
-import { epochs } from '@mrpelz/modifiable-date';
-
 import { serialized } from '../api.js';
 import { TAppliance } from '../objects.js';
 import { useTypedEmitter } from './use-api.js';
-import { nextMinuteIncrement, useTimeIncrement } from './use-time-label.js';
 
 // the stages worth showing, each from this number on: there are more, and some
 // numbers aren't known
@@ -11,9 +8,6 @@ const STAGES = {
   dryer: { cooling: 0x05, drying: 0x01, finished: 0x0a },
   washer: { finished: 0x0d, rinsing: 0x05, spinning: 0x0c, washing: 0x01 },
 } as const;
-
-// how long it's worth telling that it's done, its page always tells when it was
-const FINISHED_TIME = 12 * epochs.hour;
 
 type Stage = {
   [K in keyof typeof STAGES]: keyof (typeof STAGES)[K];
@@ -30,20 +24,22 @@ export const useAppliance = (
   // @ts-ignore
   appliance: TAppliance,
 ): {
-  isFinished: boolean;
   isRunning: boolean;
   remainingMinutes?: number;
   stage?: Stage;
   stages: Stage[];
-  state: 'offline' | 'off' | 'paused' | 'running' | 'selecting';
+  state: 'finished' | 'offline' | 'off' | 'paused' | 'running' | 'selecting';
 } => {
-  const { $, isOn, isRunning, isSocketConnected } = appliance;
+  const { $, isOn, isRunningExcludingFreshFinish, isSocketConnected } =
+    appliance;
 
   const { value: isConnected } = useTypedEmitter(
     serialized(isSocketConnected.main),
   );
   const { value: isOnValue } = useTypedEmitter(serialized(isOn));
-  const { value: isRunningValue } = useTypedEmitter(serialized(isRunning));
+  const { value: isRunningValue } = useTypedEmitter(
+    serialized(isRunningExcludingFreshFinish),
+  );
   const { value: runMode } = useTypedEmitter(
     serialized(appliance.runModeReadable),
   );
@@ -52,28 +48,24 @@ export const useAppliance = (
     serialized(appliance.remainingMinutes),
   );
 
-  const { value: finished } = useTypedEmitter(
-    serialized(appliance.isFinished.lastSeen.main),
-  );
-  const now = useTimeIncrement(nextMinuteIncrement)?.getTime() ?? 0;
-
   const stages = getStages($);
+  const stage = stages.findLast(([, from]) => Number(stageNumber) >= from)?.[0];
 
   const state = (() => {
     if (isConnected === false) return 'offline';
-    if (runMode === 'PAUSED') return 'paused';
-    if (isRunningValue) return 'running';
+    if (isRunningValue) return runMode === 'PAUSED' ? 'paused' : 'running';
+    if (!isOnValue) return 'off';
 
-    return isOnValue ? 'selecting' : 'off';
+    // it may still turn the laundry from time to time, until it's switched off
+    return stage === 'finished' && runMode !== 'SELECTING'
+      ? 'finished'
+      : 'selecting';
   })();
 
   return {
-    isFinished: Boolean(
-      state === 'off' && finished && now - finished < FINISHED_TIME,
-    ),
-    isRunning: state === 'running' || state === 'paused',
+    isRunning: isRunningValue ?? false,
     remainingMinutes: typeof remaining === 'number' ? remaining : undefined,
-    stage: stages.findLast(([, from]) => Number(stageNumber) >= from)?.[0],
+    stage,
     stages: stages.map(([name]) => name),
     state,
   };

@@ -18,7 +18,7 @@ export const ApplianceCard: FunctionComponent<{
   // @ts-ignore
   appliance: TAppliance;
 }> = ({ appliance }) => {
-  const { isFinished, isRunning, remainingMinutes, stage, stages, state } =
+  const { isRunning, remainingMinutes, stage, stages, state } =
     useAppliance(appliance);
 
   // only the dryer has a filter
@@ -39,7 +39,7 @@ export const ApplianceCard: FunctionComponent<{
       return `${remainingMinutes} min`;
     }
 
-    return t(($) => $[isFinished ? 'finished' : state]);
+    return t(($) => $[state]);
   })();
 
   // there is no room for more than a title above the stages
