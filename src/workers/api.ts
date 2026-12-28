@@ -24,7 +24,10 @@ const PATH_STREAM = '/api/stream';
 const PATH_VALUES = '/api/values';
 
 const WEBSOCKET_PING_INTERVAL = 1000;
-const VALUE_THROTTLE = 50;
+// Received values are passed on together, no more often than that. Before, it's
+// waited a moment for those which belong to the first one.
+const VALUES_INTERVAL = 150;
+const VALUES_WAIT = 20;
 
 const sleep = () =>
   new Promise((resolve) =>
@@ -55,14 +58,17 @@ class Api implements API_WORKER_API {
     }
   }
 
+  // the latest of each since they were passed on last
+  private readonly _collectedValues = new Map<string, unknown>();
   private readonly _init: Promise<void>;
+  private _lastPassedOn = 0;
   private readonly _notifier = new BroadcastChannel(
     `${OBSERVE_NOTIFIER}_${self.name}`,
   );
 
   private readonly _stateStore = createStore('api_state', 'state');
-  private readonly _valueThrottles = new Map<string, number>();
   private readonly _valuesStore = createStore('api_values', 'values');
+  private _valuesTimeout?: ReturnType<typeof setTimeout>;
   private _webSocket?: InstanceType<typeof ResilientWebSocket>;
   private readonly _websocketOnline = signal<boolean>(false);
   private readonly _websocketStatus = computed(() =>
@@ -77,6 +83,23 @@ class Api implements API_WORKER_API {
     });
 
     this._initWebSocket();
+  }
+
+  // Switching a group brings lots of values, one after the other: the app would
+  // be rendered again for each of them.
+  private _collectValue(reference: string, value: unknown): void {
+    this._collectedValues.set(reference, value);
+
+    this._valuesTimeout ??= setTimeout(
+      () => {
+        this._valuesTimeout = undefined;
+        this._lastPassedOn = Date.now();
+
+        this._setValues(Array.from(this._collectedValues));
+        this._collectedValues.clear();
+      },
+      Math.max(VALUES_WAIT, this._lastPassedOn + VALUES_INTERVAL - Date.now()),
+    );
   }
 
   // @ts-ignore
@@ -156,26 +179,16 @@ class Api implements API_WORKER_API {
       this._websocketOnline.value = false;
     });
 
-    this._webSocket.on(WebSocketEvent.MESSAGE, async (data) => {
+    this._webSocket.on(WebSocketEvent.MESSAGE, (data) => {
       // eslint-disable-next-line no-console
       if (debug) console.debug('WebSocket message', data);
 
       try {
         const data_ = JSON.parse(data);
-        const [key, value] = Array.isArray(data_) ? data_ : [];
+        if (!Array.isArray(data_)) return;
 
-        const existingThrottle = this._valueThrottles.get(key);
-        clearTimeout(existingThrottle);
-
-        if (debug && existingThrottle) {
-          // eslint-disable-next-line no-console
-          console.debug('Throttled incoming WebSocket value');
-        }
-
-        this._valueThrottles.set(
-          key,
-          setTimeout(() => this._setValues([[key, value]]), VALUE_THROTTLE),
-        );
+        const [reference, value] = data_;
+        this._collectValue(reference, value);
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('WebSocket incoming message error', error);
