@@ -1,0 +1,196 @@
+import './stacks.css';
+
+import { Navigation, NavigationBackEventDetails } from '@mrpelz/uikit-ish';
+import { FunctionComponent } from 'preact';
+import { createPortal } from 'preact/compat';
+import { useMemo } from 'preact/hooks';
+
+import { RouteContext } from '../../hooks/use-route.js';
+import { isTextKey } from '../../i18n/main.js';
+import { api } from '../../main.js';
+import {
+  getDevicesRoom,
+  getHierarchyPath,
+  getLog,
+  isPage,
+} from '../../state/navigation.js';
+import { activeRoot$, popRoute, stacks$ } from '../../state/stacks.js';
+import { getName, t } from '../../state/translation.js';
+import { getBackground, isLoaded } from '../../util/background.js';
+import { getPath } from '../../util/path.js';
+import { Details } from '../details/main.js';
+import { ObjectName } from '../key.js';
+import { Devices } from '../pages/devices.js';
+import { Diagnostics } from '../pages/diagnostics.js';
+import { FloorPlan } from '../pages/floor-plan.js';
+import { Hierarchy } from '../pages/hierarchy.js';
+import { Log } from '../pages/log.js';
+import { HomeMap } from '../pages/map.js';
+import { Test } from '../pages/navigation-test.js';
+import { Quote } from '../pages/quote.js';
+import { Global, Room } from '../pages/room.js';
+import { Settings } from '../pages/settings.js';
+import { Surveillance } from '../pages/surveillance.js';
+import { Screen } from './screen.js';
+
+const LOG_PATHS = {
+  log: '/api/log',
+  logicReasoning: '/api/logic-reasoning',
+} as const;
+
+const Page: FunctionComponent<{ page: string }> = ({ page }) => {
+  switch (page) {
+    case 'devices': {
+      return <Devices />;
+    }
+    case 'diagnostics': {
+      return <Diagnostics />;
+    }
+    case 'floorPlan': {
+      return <FloorPlan />;
+    }
+    case 'global': {
+      return <Global />;
+    }
+    case 'map': {
+      return <HomeMap />;
+    }
+    case 'settings': {
+      return <Settings />;
+    }
+    case 'surveillance': {
+      return <Surveillance />;
+    }
+    case 'test': {
+      return <Test />;
+    }
+    default: {
+      return <Room name={page} />;
+    }
+  }
+};
+
+// a route is either a page, a place in the hierarchy, a log with a source, the
+// devices of a room or the `$id` of an object
+const Route: FunctionComponent<{ route: string }> = ({ route }) => {
+  const object = api.findObject(route);
+  const hierarchyPath = getHierarchyPath(route);
+  const log = getLog(route);
+  const devicesRoom = getDevicesRoom(route);
+
+  if (log) {
+    return (
+      <Screen title={t(($) => $[log.page])}>
+        <Log
+          path={LOG_PATHS[log.page]}
+          rawSource={log.page === 'log'}
+          source={log.source}
+        />
+      </Screen>
+    );
+  }
+
+  if (devicesRoom) {
+    return (
+      <Screen title={t(($) => $.devices)}>
+        <Devices room={devicesRoom} />
+      </Screen>
+    );
+  }
+
+  if (hierarchyPath) {
+    return (
+      <Screen title={t(($) => $.hierarchy)}>
+        <Hierarchy path={hierarchyPath} />
+      </Screen>
+    );
+  }
+
+  if (object) {
+    return (
+      <Screen title={<ObjectName object={object} />}>
+        <Details object={object} />
+      </Screen>
+    );
+  }
+
+  const isKnownPage = isPage(route);
+
+  // rooms are only known once the hierarchy is loaded, but have a name before
+  if (!isKnownPage && !isTextKey(route)) {
+    return <Screen title={null} />;
+  }
+
+  return (
+    <Screen
+      isOnPicture={isKnownPage && isLoaded(getBackground(route))}
+      overscroll={route === 'global' ? <Quote /> : undefined}
+      title={getName(route)}
+    >
+      <Page page={route} />
+    </Screen>
+  );
+};
+
+const RouteProvider: FunctionComponent<{
+  index: number;
+  root: string;
+  route: string;
+}> = ({ children, index, root, route }) => (
+  <RouteContext.Provider
+    value={useMemo(() => ({ index, root, route }), [index, root, route])}
+  >
+    {children}
+  </RouteContext.Provider>
+);
+
+// The page below is rendered again first, as in `pushRoute`. Swiped back, it's
+// already shown.
+const goBack = ({ reason }: NavigationBackEventDetails) => {
+  if (reason === 'swipe') popRoute();
+  else requestAnimationFrame(popRoute);
+};
+
+/**
+ * All stacks, only the active one is shown. Where a swipe goes back: at the
+ * edge of the page, and at that of the screen if there is something above the
+ * page, like the sidebar. Then `container` is what both are in.
+ */
+export const Stacks: FunctionComponent<{ container?: HTMLElement | null }> = ({
+  container,
+}) => (
+  <>
+    {stacks$.value.map((stack) => {
+      const [root] = stack;
+
+      return (
+        <Navigation.Root
+          key={root}
+          className="stack"
+          inert={root !== activeRoot$.value}
+          onBack={goBack}
+        >
+          <Navigation.Stack>
+            {stack.map((route, index) => (
+              <RouteProvider
+                key={getPath(stack.slice(0, index + 1))}
+                index={index}
+                root={root}
+                route={route}
+              >
+                <Route route={route} />
+              </RouteProvider>
+            ))}
+          </Navigation.Stack>
+          <Navigation.SwipeArea className="swipe-area" />
+          {container && root === activeRoot$.value
+            ? createPortal(
+                <Navigation.SwipeArea className="swipe-area-screen" />,
+                container,
+              )
+            : null}
+        </Navigation.Root>
+      );
+    })}
+  </>
+);

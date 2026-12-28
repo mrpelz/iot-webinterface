@@ -1,0 +1,9 @@
+/* Fades in once it's loaded, on top of the one before. */
+.background-picture {
+  opacity: 0;
+  transition: opacity 500ms;
+}
+
+.background-picture[data-shown] {
+  opacity: 1;
+}

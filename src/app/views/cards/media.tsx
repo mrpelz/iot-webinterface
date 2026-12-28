@@ -1,0 +1,66 @@
+import { ensureKeys } from '@mrpelz/misc-utils/oop';
+import { cardSizes } from '@mrpelz/uikit-ish';
+import { FunctionComponent } from 'preact';
+
+import { serialized } from '../../api.js';
+import { useActuator } from '../../hooks/use-actuator.js';
+import { useTypedEmitter } from '../../hooks/use-api.js';
+import { TMediaDevice } from '../../objects.js';
+import { t } from '../../state/translation.js';
+import { DetailsButton } from './details-button.js';
+import { CardItem } from './item.js';
+import { useCardProps } from './props.js';
+import { SwitchedCard } from './switched.js';
+
+// what else a projector tells than being on or off
+const getTransition = (state?: string | null) => {
+  if (state === 'warm-up') return 'warming';
+
+  return state === 'cooling' ? 'cooling' : undefined;
+};
+
+export const MediaCard: FunctionComponent<{
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  device: TMediaDevice;
+}> = ({ device }) => {
+  // each only tells some of these
+  const { isSocketConnected } = ensureKeys(device, 'isSocketConnected');
+  const { masked } = ensureKeys(device, 'masked');
+  const { state } = ensureKeys(device, 'state');
+  const { value: isConnected } = useTypedEmitter(
+    serialized(isSocketConnected?.main),
+  );
+  const { value: isMasked } = useTypedEmitter(serialized(masked?.main));
+  const { value: stateValue } = useTypedEmitter(serialized(state?.main));
+
+  const power = 'on' in device ? device.on : device.power;
+  const actuator = useActuator(power);
+  const [onLabel, offLabel] = actuator.states;
+
+  const states = ((): [string, string] => {
+    if (isConnected === false) {
+      return [t(($) => $.offline), t(($) => $.offline)];
+    }
+
+    const transition = getTransition(stateValue);
+    if (transition) return [t(($) => $[transition]), t(($) => $[transition])];
+
+    return [isMasked ? t(($) => $.masked) : onLabel, offLabel];
+  })();
+
+  return (
+    <CardItem
+      object={device}
+      supportedSizes={cardSizes.binaryControl}
+    >
+      <SwitchedCard
+        {...actuator}
+        {...useCardProps(device)}
+        states={states}
+      >
+        <DetailsButton object={power} />
+      </SwitchedCard>
+    </CardItem>
+  );
+};

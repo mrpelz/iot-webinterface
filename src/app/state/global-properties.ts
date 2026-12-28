@@ -63,6 +63,23 @@ export const globalProperties = () => {
     ),
   );
 
+  // who is at home, not found by `properties$`. The rest of the tracker has a
+  // page of its own.
+  const people$ = computed(() => {
+    const { home, people } = building$.value?.floorplanTracker ?? {};
+
+    return [home, people?.mrpelz, people?.tsia].filter(
+      (object) => object !== undefined,
+    );
+  });
+
+  // the ones of the storage room, to be seen from everywhere
+  const appliances$ = computed(() => {
+    const { dryer, washer } = building$.value?.firstFloor.storageRoom ?? {};
+
+    return [washer, dryer].filter((object) => object !== undefined);
+  });
+
   const lights$ = computed(() =>
     unique(
       [
@@ -141,7 +158,9 @@ export const globalProperties = () => {
   );
 
   return computed(() => ({
+    appliances: appliances$.value,
     lights: lights$.value,
+    people: people$.value,
     properties: properties$.value,
     rest: rest$.value,
     scenes: scenes$.value,

@@ -14,8 +14,7 @@ import {
   promisedSignal,
   TSignal,
 } from '../util/signal.js';
-import { setBackground } from './background.js';
-import { rootPath$, setRootPath } from './path.js';
+import { activeRoot$, closeStacks, openStack } from './stacks.js';
 import { isVisible$ } from './visibility.js';
 
 /**
@@ -197,7 +196,12 @@ export const rooms$ = computed(() => {
   ) as LevelObject[Level.ROOM][];
 });
 
-export const staticPagesTop = ['global', 'map'] as const;
+export const staticPagesTop = [
+  'global',
+  'map',
+  'floorPlan',
+  'surveillance',
+] as const;
 export const staticPagesBottom = [
   'devices',
   'settings',
@@ -216,117 +220,128 @@ export type StaticPage =
 
 const START_PAGE: StaticPage = 'global';
 
-const isRoomName = (input?: string): input is RoomName => {
-  if (!input) return false;
+export const isPage = (route: string): boolean =>
+  staticPages.includes(route as StaticPage) ||
+  Boolean(rooms$.value?.some(({ $ }) => $ === route));
 
-  const rooms = rooms$.value;
-  if (!rooms) return false;
+/**
+ * HIERARCHY
+ */
 
-  for (const { $ } of rooms) {
-    if (input !== $) continue;
-    break;
-  }
+const HIERARCHY = 'hierarchy';
 
-  return true;
+/** The route of the whole hierarchy, opened at a place in it if given. */
+export const getHierarchyRoute = (path: PropertyKey[] = []): string =>
+  [HIERARCHY, ...path].join('.');
+
+/** The place a route opens the hierarchy at, `undefined` for other routes. */
+export const getHierarchyPath = (route: string): string[] | undefined => {
+  const [name, ...path] = route.split('.');
+
+  return name === HIERARCHY ? path : undefined;
 };
 
-const isStaticPage = (input?: string): input is StaticPage => {
-  if (!input || !staticPages.includes(input as StaticPage)) {
-    return false;
-  }
+/**
+ * DEVICES
+ */
 
-  return true;
+const DEVICES = 'devices';
+
+/** The route of the devices in one room, all of them have a page. */
+export const getDevicesRoute = (room: string): string =>
+  [DEVICES, room].join('.');
+
+/** Which room a route lists the devices of. */
+export const getDevicesRoom = (route: string): string | undefined => {
+  const [name, room] = route.split('.');
+
+  return name === DEVICES ? room : undefined;
 };
 
-const setRootRoute$ = persistedSignal(
-  'rootRoute$',
-  rootPath$.value ?? START_PAGE,
+/**
+ * LOGS
+ */
+
+const logs = ['log', 'logicReasoning'] as const;
+
+type LogPage = (typeof logs)[number];
+
+/** The route of a log, with only the entries from one source. */
+export const getLogRoute = (page: LogPage, source: string): string =>
+  [page, source].join('.');
+
+/** Which log a route opens, and the source if only that is to be shown. */
+export const getLog = (
+  route: string,
+): { page: LogPage; source?: string } | undefined => {
+  const [name, source] = route.split('.');
+  const page = logs.find((log) => log === name);
+
+  return page && { page, source };
+};
+
+/**
+ * START
+ */
+
+const lastRoot$ = persistedSignal<string>('rootRoute$', START_PAGE);
+
+effect(() => {
+  if (activeRoot$.value) lastRoot$.value = activeRoot$.value;
+});
+
+if (!activeRoot$.peek()) {
+  openStack(flags$.startPage.value ?? lastRoot$.value ?? START_PAGE);
+}
+
+// with a fixed start page, start over after being hidden or left alone
+effect(() => {
+  const startPage = flags$.startPage.value;
+  if (isVisible$.value || !startPage) return;
+
+  closeStacks();
+  openStack(startPage);
+});
+
+/**
+ * PATHS
+ */
+
+const getPaths = (places?: readonly object[]) =>
+  places?.map((place) => serialized(place as LevelObject[Level.ROOM]).$path) ??
+  [];
+
+const placePaths$ = computed(() =>
+  [
+    getPaths(rooms$.value),
+    getPaths(floors$.value),
+    getPaths(buildings$.value),
+    getPaths(homes$.value),
+  ].flat(),
 );
 
-const init = (force = false) => {
-  if (!force && rootPath$.value) return;
-
-  const startPage = flags$.startPage.value;
-  if (startPage) setRootRoute$.value = startPage;
-
-  setRootPath(setRootRoute$.value);
-};
-
-init();
-effect(() => {
-  if (isVisible$.value) return;
-
-  init(true);
-});
-
-export const roomName$ = computed(() => {
-  const room = setRootRoute$.value;
-  if (!isRoomName(room)) return undefined;
-
-  return room;
-});
-
-export const room$ = computed(() => {
-  const rooms = rooms$.value;
-  if (!rooms) return undefined;
-
-  const $ = roomName$.value;
-  if (!$) return undefined;
-
-  for (const room of rooms) {
-    if ($ === room.$) return room;
-  }
-
-  return undefined;
-});
-
-export const staticPage$ = computed(() => {
-  const staticPage = setRootRoute$.value;
-  if (!isStaticPage(staticPage)) return undefined;
-
-  return staticPage;
-});
-
+// the room (or floor, building …) of an object is not part of its name
 export const shortenedPath = callbackSignal(
-  ({ room }, path?: (string | number)[]) => {
-    const $path = serialized(room)?.$path;
-    if (!path) return undefined;
-    if (!$path) return undefined;
+  ({ placePaths }, path?: (string | number)[]) => {
+    const placePath = placePaths.find(($path) =>
+      $path?.every((segment, index) => segment === path?.[index]),
+    );
 
-    const result: (string | number)[] = [];
-
-    // eslint-disable-next-line unicorn/no-for-loop
-    for (let index = 0; index < path.length; index += 1) {
-      const segment = path[index];
-      if (!segment || segment === $path.at(index)) continue;
-
-      result.push(segment);
-    }
-
-    return result;
+    return path?.slice(placePath?.length ?? 0);
   },
   {
-    room: room$,
+    placePaths: placePaths$,
   },
 );
 
-effect(() => {
-  const rootPath = rootPath$.value;
-  if (!rootPath) return;
-
-  setRootRoute$.value = rootPath;
-});
-
-effect(() => {
-  setBackground(staticPage$.value ?? roomName$.value);
-});
+/** The room an object is in, `undefined` for those of the whole home. */
+export const getRoomName = (path: PropertyKey[] = []): RoomName | undefined =>
+  rooms$.value?.find(({ $ }) => path.includes($))?.$;
 
 effect(() => {
   const root = root$.value;
   const home = home$.value;
   const building = building$.value;
-  const room = room$.value;
-  const staticPage = staticPage$.value;
 
   // eslint-disable-next-line no-console
   console.log({
@@ -335,8 +350,6 @@ effect(() => {
     home,
     // eslint-disable-next-line sort-keys
     building,
-    room,
-    staticPage,
   });
 });
 

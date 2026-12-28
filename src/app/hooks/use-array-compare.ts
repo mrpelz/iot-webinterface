@@ -1,34 +1,19 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 
+const isSame = (a: unknown[] | undefined, b: unknown[] | undefined): boolean =>
+  a === b ||
+  (a !== undefined &&
+    b !== undefined &&
+    a.length === b.length &&
+    a.every((element, index) => element === b[index]));
+
+/** Keeps the same array for as long as its elements are the same. */
 export const useArray = <E, T extends E[] | undefined>(value: T): T => {
   const [state, setState] = useState(value);
+  if (isSame(state, value)) return state;
 
-  useEffect(() => {
-    if (state === value) return;
-
-    if (!Array.isArray(state) || !Array.isArray(value)) {
-      setState(value);
-      return;
-    }
-
-    if (value.length !== state.length) {
-      setState(value);
-      return;
-    }
-
-    for (let index = 0; index < value.length; index += 1) {
-      const oldElement = state[index];
-      const newElement = value[index];
-
-      if (oldElement !== newElement) {
-        setState(value);
-        return;
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
-
-  return state;
+  setState(value);
+  return value;
 };
 
 export const useArrayUnique = <E, T extends E[]>(

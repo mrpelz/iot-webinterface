@@ -1,0 +1,44 @@
+/* Fills the page next to the sidebar. Its title is below, but visible: only the
+   model is opaque. */
+.map {
+  position: absolute;
+  inset: 0;
+  inset-inline-start: var(--uikit-layout-inset-start, 0);
+}
+
+/* The name of someone on the map, above its place there. */
+.map-person {
+  position: absolute;
+  padding: 2px 8px;
+  border-radius: 100px;
+  background-color: var(--color-ui-system-background);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+  color: var(--color-ui-label);
+  font-size: var(--font-ui-caption1-size);
+  pointer-events: none;
+  translate: -50% -100%;
+  white-space: nowrap;
+}
+
+.map-person[data-out-of-sight] {
+  opacity: 0.6;
+}
+
+/* The name of a room, in the middle of it. A press goes to the map, which finds
+   the room by itself: so it can also be turned from there. One word
+   per line, as some rooms are narrow. */
+.map-room {
+  position: absolute;
+  width: min-content;
+  padding: 0;
+  border: none;
+  background: none;
+  color: white;
+  font-family: inherit;
+  font-size: var(--font-ui-caption2-size);
+  font-weight: 600;
+  line-height: 1.1;
+  pointer-events: none;
+  text-shadow: 0 0 4px black;
+  translate: -50% -50%;
+}

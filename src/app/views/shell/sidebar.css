@@ -1,0 +1,9 @@
+/* The badge on a room's icon isn't cut off, and stays clear of its name. */
+.sidebar-icon {
+  overflow: visible;
+}
+
+.sidebar-icon .uikit-badge {
+  --uikit-badge-symbol-x: 11px;
+  --uikit-badge-symbol-y: 7px;
+}

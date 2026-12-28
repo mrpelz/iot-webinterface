@@ -1,7 +1,7 @@
-import { styled } from 'goober';
-import { ClipboardEventHandler } from 'preact';
+import './components.css';
 
-import { dimensions } from '../../style.js';
+import { ClipboardEventHandler, FunctionComponent } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
 
 export type TypeString =
   | 'boolean'
@@ -13,109 +13,97 @@ export type TypeString =
   | 'undefined'
   | 'unknown';
 
-export const INSET_CH = 3;
+const getTypeColor = (type: TypeString) => `var(--json-viewer-${type})`;
 
-export const Wrapper = styled('section')`
-  --background: #1e1e1e;
-  --foreground-boolean: #569cd6;
-  --foreground-faded: #7f7f7f;
-  --foreground-index: #268bd2;
-  --foreground-key: #9cdcfe;
-  --foreground-null: #569cd6;
-  --foreground-number: #b5cea8;
-  --foreground-string: #ce9178;
-  --foreground-undefined: #569cd6;
-  --foreground: #d4d4d4;
+export const Wrapper: FunctionComponent = ({ children }) => (
+  <div className="json-viewer">{children}</div>
+);
 
-  padding: 1ch;
-  background-color: var(--background);
-  color: var(--foreground);
-  font-size: ${dimensions.fontSizeSmall};
-  line-height: 1.5;
-  overflow-x: auto;
+export const Property: FunctionComponent<{ isMarked: boolean }> = ({
+  children,
+  isMarked,
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
 
-  & * {
-    inline-size: max-content;
-  }
-`;
+  useEffect(() => {
+    if (!isMarked) return;
 
-export const Property = styled('div')`
-  position: relative;
+    ref.current?.scrollIntoView({ block: 'start', inline: 'nearest' });
+  }, [isMarked]);
 
-  --last-key: initial;
+  return (
+    <div
+      ref={ref}
+      className="json-viewer-property"
+      data-marked={isMarked ? '' : undefined}
+    >
+      {children}
+    </div>
+  );
+};
 
-  &:last-of-type {
-    --last-key: 1;
-  }
-`;
-
-export const Key = styled<{
+export const Key: FunctionComponent<{
   isIndex?: boolean;
   onCopy?: ClipboardEventHandler<HTMLSpanElement>;
   title?: string;
-}>('span')`
-  color: var(
-    ${({ isIndex = false }) =>
-      isIndex ? '--foreground-index' : '--foreground-key'}
-  );
-`;
+}> = ({ children, isIndex = false, onCopy, title }) => (
+  <span
+    style={{ color: getTypeColor(isIndex ? 'index' : 'key') }}
+    title={title}
+    onCopy={onCopy}
+  >
+    {children}
+  </span>
+);
 
-export const Annotation = styled<{ content: string }>('span')`
-  margin-inline: 0.5ch;
+export const Annotation: FunctionComponent<{ content: string }> = ({
+  content,
+}) => (
+  <span
+    className="json-viewer-annotation"
+    data-content={content}
+  />
+);
 
-  &::before {
-    color: var(--foreground-faded);
-    content: '${({ content }) => content}';
-    font-size: ${dimensions.fontSizeSmall};
-    font-style: italic;
-  }
-`;
+export const Background: FunctionComponent<{ type: TypeString }> = ({
+  children,
+  type,
+}) => (
+  <span
+    style={{
+      backgroundColor: `color-mix(in srgb, ${getTypeColor(type)} 20%, transparent)`,
+    }}
+  >
+    {children}
+  </span>
+);
 
-export const Background = styled<{ type: TypeString }>('span')`
-  background-color: color-mix(
-    in srgb,
-    var(${({ type }) => `--foreground-${type}`}) 25%,
-    var(--background)
-  );
-`;
+export const TypeAnnotation: FunctionComponent<{ content: string }> = ({
+  content,
+}) => (
+  <span
+    className="json-viewer-annotation"
+    data-content={content}
+    data-variant="type"
+  />
+);
 
-export const TypeAnnotation = styled<{ content: string }>('span')`
-  margin-inline-end: 0.5ch;
+export const PrimitiveValue: FunctionComponent<{ type: TypeString }> = ({
+  children,
+  type,
+}) => <span style={{ color: getTypeColor(type) }}>{children}</span>;
 
-  &::before {
-    color: var(--foreground-faded);
-    content: '${({ content }) => content}';
-    font-size: ${dimensions.fontSizeSmall};
-    font-style: italic;
-    font-variant-caps: all-small-caps;
-  }
-`;
+const TREELINE_COLORS = ['red', 'orange', 'green', 'blue', 'purple'];
 
-export const PrimitiveValue = styled<{ type: TypeString }>('span')`
-  color: var(${({ type }) => `--foreground-${type}`});
-`;
-
-const treelineColors = ['#FF7E79', '#FFD479', '#73FA79', '#0096FF', '#7A81FF'];
-
-export const Treeline = styled<{ content?: string; indent: number }>('span')`
-  color: ${({ indent }) => treelineColors.at(indent % treelineColors.length)};
-
-  &::before {
-    position: absolute;
-    border-inline-start: ${dimensions.hairline} solid currentColor;
-    content: '${({ content = '' }) => content}';
-    inline-size: ${INSET_CH - 0.75}ch;
-    inset-block: 0 calc(var(--last-key, 0) * calc(100% - 0.5lh));
-    inset-inline-start: -${INSET_CH - 0.5}ch;
-    text-align: right;
-  }
-
-  &::after {
-    position: absolute;
-    border-block-start: ${dimensions.hairline} solid currentColor;
-    content: '';
-    inline-size: ${INSET_CH - 1}ch;
-    inset-block-start: 0.5lh;
-    inset-inline-start: -${INSET_CH - 0.5}ch;
-  }
-`;
+export const Treeline: FunctionComponent<{
+  content?: string;
+  indent: number;
+}> = ({ content = '', indent }) => (
+  <span
+    className="json-viewer-treeline"
+    data-content={content}
+    style={{
+      color: `var(--color-ui-system-${TREELINE_COLORS[indent % TREELINE_COLORS.length]})`,
+    }}
+  />
+);

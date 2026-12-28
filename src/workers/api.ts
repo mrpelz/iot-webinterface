@@ -4,7 +4,7 @@ import { expose } from 'comlink';
 import { clear, createStore, set, setMany } from 'idb-keyval';
 import rSock, { WebSocketEvent } from 'resilient-websocket';
 
-import type { API_WORKER_API, TSystem } from '../common/types.js';
+import type { API_VALUES, API_WORKER_API, TSystem } from '../common/types.js';
 import { getFlags } from './util.js';
 
 if (module.hot) module.hot.accept();
@@ -24,7 +24,10 @@ const PATH_STREAM = '/api/stream';
 const PATH_VALUES = '/api/values';
 
 const WEBSOCKET_PING_INTERVAL = 1000;
-const VALUE_THROTTLE = 50;
+// Received values are passed on together, no more often than that. Before, it's
+// waited a moment for those which belong to the first one.
+const VALUES_INTERVAL = 150;
+const VALUES_WAIT = 20;
 
 const sleep = () =>
   new Promise((resolve) =>
@@ -55,14 +58,17 @@ class Api implements API_WORKER_API {
     }
   }
 
+  // the latest of each since they were passed on last
+  private readonly _collectedValues = new Map<string, unknown>();
   private readonly _init: Promise<void>;
+  private _lastPassedOn = 0;
   private readonly _notifier = new BroadcastChannel(
     `${OBSERVE_NOTIFIER}_${self.name}`,
   );
 
   private readonly _stateStore = createStore('api_state', 'state');
-  private readonly _valueThrottles = new Map<string, number>();
   private readonly _valuesStore = createStore('api_values', 'values');
+  private _valuesTimeout?: ReturnType<typeof setTimeout>;
   private _webSocket?: InstanceType<typeof ResilientWebSocket>;
   private readonly _websocketOnline = signal<boolean>(false);
   private readonly _websocketStatus = computed(() =>
@@ -77,6 +83,23 @@ class Api implements API_WORKER_API {
     });
 
     this._initWebSocket();
+  }
+
+  // Switching a group brings lots of values, one after the other: the app would
+  // be rendered again for each of them.
+  private _collectValue(reference: string, value: unknown): void {
+    this._collectedValues.set(reference, value);
+
+    this._valuesTimeout ??= setTimeout(
+      () => {
+        this._valuesTimeout = undefined;
+        this._lastPassedOn = Date.now();
+
+        this._setValues(Array.from(this._collectedValues));
+        this._collectedValues.clear();
+      },
+      Math.max(VALUES_WAIT, this._lastPassedOn + VALUES_INTERVAL - Date.now()),
+    );
   }
 
   // @ts-ignore
@@ -113,12 +136,7 @@ class Api implements API_WORKER_API {
       // eslint-disable-next-line no-console
       if (debug) console.debug(values);
 
-      const entries = Object.entries(values);
-
-      await setMany(entries, this._valuesStore);
-      for (const key of Object.keys(values)) {
-        this._notifier.postMessage(key);
-      }
+      await this._setValues(Object.entries(values));
     }, Number.POSITIVE_INFINITY);
   }
 
@@ -161,34 +179,27 @@ class Api implements API_WORKER_API {
       this._websocketOnline.value = false;
     });
 
-    this._webSocket.on(WebSocketEvent.MESSAGE, async (data) => {
+    this._webSocket.on(WebSocketEvent.MESSAGE, (data) => {
       // eslint-disable-next-line no-console
       if (debug) console.debug('WebSocket message', data);
 
       try {
         const data_ = JSON.parse(data);
-        const [key, value] = Array.isArray(data_) ? data_ : [];
+        if (!Array.isArray(data_)) return;
 
-        const existingThrottle = this._valueThrottles.get(key);
-        clearTimeout(existingThrottle);
-
-        if (debug && existingThrottle) {
-          // eslint-disable-next-line no-console
-          console.debug('Throttled incoming WebSocket value');
-        }
-
-        this._valueThrottles.set(
-          key,
-          setTimeout(() => {
-            set(key, value, this._valuesStore);
-            this._notifier.postMessage(key);
-          }, VALUE_THROTTLE),
-        );
+        const [reference, value] = data_;
+        this._collectValue(reference, value);
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('WebSocket incoming message error', error);
       }
     });
+  }
+
+  // stored too, for the next start
+  private async _setValues(values: API_VALUES): Promise<void> {
+    this._notifier.postMessage(values);
+    await setMany(values, this._valuesStore);
   }
 
   clearStores(): Promise<void> {
@@ -200,14 +211,11 @@ class Api implements API_WORKER_API {
     });
   }
 
-  async init(): Promise<void> {
+  /** Once the hierarchy is stored, tells whether the backend is connected. */
+  async init(): Promise<boolean> {
     await this._init;
 
-    this._notifier.postMessage('hierarchy');
-  }
-
-  async onConnection(): Promise<void> {
-    this._notifier.postMessage(this._websocketStatus.value);
+    return this._websocketOnline.value;
   }
 
   async triggerCollector<T>(reference: string, value: T) {
@@ -229,7 +237,6 @@ self.addEventListener('connect', async ({ ports: [port] }) => {
   if (debug) console.debug('new connection');
 
   expose(api, port);
-  api.onConnection();
 });
 
 if (!('SharedWorkerGlobalScope' in self)) expose(api);

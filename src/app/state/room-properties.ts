@@ -89,6 +89,7 @@ export const roomProperties = (room: LevelObject[Level.ROOM]) => {
           1,
         ),
         extractKey(room, 'motion'),
+        extractKey(room, 'tracking'),
       ].flat(),
     ),
   );

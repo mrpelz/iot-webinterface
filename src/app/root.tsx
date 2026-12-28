@@ -1,64 +1,55 @@
+import './root.css';
 import './hooks/use-api.js';
-import './state/background.js';
 import './state/focus.js';
 import './state/menu.js';
 import './state/navigation.js';
-import './state/path.js';
 import './state/screensaver.js';
-import './state/scroll-effects.js';
-import './state/theme.js';
-import './state/translation.js';
-import './state/visibility.js';
+import './state/stacks.js';
 
-import { setup } from 'goober';
-import { createGlobalStyles as createGlobalStyle } from 'goober/global';
-import { prefix } from 'goober/prefixer';
-import { FunctionComponent, h, render as preactRender } from 'preact';
+import {
+  refreshSettings,
+  Settings,
+  Styles,
+  useFocusShiftPrevention,
+  useInputZoomPrevention,
+  Viewport,
+} from '@mrpelz/uikit-ish';
+import { FunctionComponent, render as preactRender } from 'preact';
+import { useEffect } from 'preact/hooks';
 
-import { dimensions, strings } from './style.js';
-import { App } from './views/app.js';
+import { settings$ } from './state/settings.js';
+import { theme$ } from './state/theme.js';
+import { isVisible$ } from './state/visibility.js';
+import { Screensaver } from './views/screensaver.js';
+import { App } from './views/shell/app.js';
 
-const GlobalStyles = createGlobalStyle`
-  *:not(input, select, button) {
-    box-sizing: border-box;
-    scrollbar-width: none;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-    -webkit-touch-callout: none;
-    user-select: none;
+export const Root: FunctionComponent = () => {
+  useInputZoomPrevention();
+  useFocusShiftPrevention();
 
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
+  const theme = theme$.value;
+  const isVisible = isVisible$.value;
 
-  :root,
-  body {
-    padding: 0;
-    margin: 0;
-  }
+  // the text size may have been changed meanwhile, the system doesn't tell
+  useEffect(() => {
+    if (isVisible) refreshSettings();
+  }, [isVisible]);
 
-  :root {
-    display: flow-root;
-
-    /* --safe-area-inset-top: 20px; */
-    color-scheme: ${strings.colorScheme};
-    font-family: ${strings.font};
-    font-size: ${dimensions.fontSize};
-    scroll-padding: ${dimensions.headerHeight} 0 0 0;
-    scroll-snap-type: block;
-  }
-` as unknown as FunctionComponent;
-
-export const Root: FunctionComponent = () => (
-  <>
-    <GlobalStyles />
-    <App />
-  </>
-);
+  return (
+    <>
+      <Styles colorScheme={theme} />
+      <Settings.Provider {...settings$.value}>
+        <Viewport.Provider minSafeArea={{ top: 8 }}>
+          <Viewport.Content>
+            <App />
+          </Viewport.Content>
+        </Viewport.Provider>
+        <Screensaver />
+      </Settings.Provider>
+    </>
+  );
+};
 
 export const render = (): void => {
-  setup(h, prefix);
-
   preactRender(<Root />, document.body);
 };

@@ -1,0 +1,29 @@
+/* Lets the picture through (see `Background`), which is on the same color. The
+   glass on it is translucent, too, but not blurred: that would end the momentum
+   of scrolling on iOS. */
+.screen-page[data-on-picture] {
+  --uikit-glass-backdrop: transparent;
+  --uikit-list-container-background: transparent;
+
+  background-color: transparent;
+}
+
+/* Pulled down, it shows what's behind it (see `Viewport.Overscroll`). Only
+   Safari moves it by itself, in other browsers uikit-ish tells how far. */
+.screen-page {
+  translate: 0 var(--uikit-viewport-bounce);
+}
+
+/* Sections out of view aren't laid out or painted. Until they have been once,
+   they count as five rows high. */
+.screen-page .uikit-list-section {
+  contain-intrinsic-block-size: auto 260px;
+  content-visibility: auto;
+}
+
+/* A page sliding in is out of view at first, but has to be complete already (its
+   cards, too: uikit-ish skips them the same way). */
+[data-navigation-role='top'][data-navigation-destination]
+  :is(.uikit-card-frame, .uikit-list-section) {
+  content-visibility: visible;
+}

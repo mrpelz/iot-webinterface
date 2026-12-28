@@ -1,0 +1,61 @@
+.history {
+  min-width: 0;
+  height: 180px;
+  flex: 1;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.history svg {
+  display: block;
+  overflow: visible;
+}
+
+.history text {
+  fill: var(--color-ui-secondary-label);
+  font: 11px -apple-system, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-grid {
+  stroke: var(--color-ui-separator);
+}
+
+.history-area {
+  fill: color-mix(in srgb, var(--color-ui-system-blue) 12%, transparent);
+}
+
+.history-line,
+.history-trend {
+  fill: none;
+  stroke: var(--color-ui-system-blue);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2px;
+}
+
+.history-trend {
+  stroke: var(--color-ui-secondary-label);
+  stroke-dasharray: 1 5;
+}
+
+.history-cursor {
+  stroke: var(--color-ui-secondary-label);
+}
+
+/* A ring in the color of what's around it sets it off from the line. */
+.history-point {
+  fill: var(--color-ui-system-blue);
+  stroke: var(--color-ui-system-background);
+  stroke-width: 2px;
+}
+
+.history-value {
+  display: block;
+  font-weight: 600;
+}
+
+/* It may be in front of the pointer, which is still on the chart. */
+.history-tooltip {
+  pointer-events: none;
+}

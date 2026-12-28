@@ -10,6 +10,16 @@ document.addEventListener(
   () => (isBrowserVisible$.value = getBrowserVisibility()),
 );
 
+// what someone does, all of it restarts the timeout
+const EVENTS = [
+  'keydown',
+  'pointercancel',
+  'pointerdown',
+  'pointermove',
+  'pointerup',
+  'wheel',
+];
+
 const setIsInteracting$ = signal(true);
 
 effect(() => {
@@ -24,11 +34,9 @@ effect(() => {
   };
 
   if (inactivityTimeout) {
-    const onInactivityTimeout = (event?: Event) => {
+    const onInteraction = () => {
       abortTimeout();
       setIsInteracting$.value = true;
-
-      if (event?.type === 'pointerdown') return;
 
       timeout = setTimeout(
         () => (setIsInteracting$.value = false),
@@ -42,13 +50,12 @@ effect(() => {
       signal: listenerAbort.signal,
     };
 
-    addEventListener('pointerdown', onInactivityTimeout, listenerOptions);
-    addEventListener('pointerup', onInactivityTimeout, listenerOptions);
-    addEventListener('pointermove', onInactivityTimeout, listenerOptions);
-    addEventListener('pointercancel', onInactivityTimeout, listenerOptions);
-    addEventListener('scroll', onInactivityTimeout, listenerOptions);
+    // not `scroll`: that isn't always done by someone
+    for (const type of EVENTS) {
+      addEventListener(type, onInteraction, listenerOptions);
+    }
 
-    onInactivityTimeout();
+    onInteraction();
   }
 
   return () => {

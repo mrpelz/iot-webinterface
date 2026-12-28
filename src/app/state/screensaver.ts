@@ -18,11 +18,6 @@ export const setScreensaverActive = (active: boolean): void => {
   setIsScreensaverActive$.value = active;
 };
 
-export const flipScreensaverActive = (): void => {
-  const setIsScreensaverActive = setIsScreensaverActive$.value;
-  setScreensaverActive(!setIsScreensaverActive);
-};
-
 effect(() => {
   const isVisible = isVisible$.value;
   if (isVisible) return;
