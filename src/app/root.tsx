@@ -17,8 +17,8 @@ import {
 import { FunctionComponent, render as preactRender } from 'preact';
 import { useEffect } from 'preact/hooks';
 
+import { settings$ } from './state/settings.js';
 import { theme$ } from './state/theme.js';
-import { language$, locale$ } from './state/translation.js';
 import { isVisible$ } from './state/visibility.js';
 import { Screensaver } from './views/screensaver.js';
 import { App } from './views/shell/app.js';
@@ -38,11 +38,7 @@ export const Root: FunctionComponent = () => {
   return (
     <>
       <Styles colorScheme={theme} />
-      <Settings.Provider
-        colorScheme={theme}
-        languages={[language$.value]}
-        locale={locale$.value}
-      >
+      <Settings.Provider {...settings$.value}>
         <Viewport.Provider minSafeArea={{ top: 8 }}>
           <Viewport.Content>
             <App />

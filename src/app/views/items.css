@@ -27,12 +27,16 @@
   white-space: nowrap;
 }
 
-/* A description wraps next to a short value, instead of pushing it away. */
+/* A description wraps next to a short value, instead of pushing it away. Only
+   text fields would take as much as they get. */
 .uikit-list-content:has(> .item-description) {
   flex: 1 1 0;
 
   & ~ .uikit-list-trailing {
-    max-width: 50%;
     flex: none;
+
+    &:has(input) {
+      max-width: 50%;
+    }
   }
 }

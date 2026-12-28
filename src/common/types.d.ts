@@ -16,13 +16,20 @@ export type UnionToIntersection<U> =
 export type Flags = {
   absoluteTimes: boolean;
   apiBaseUrl: string | null;
+  boldText: boolean;
+  contrast: string | null;
   debug: boolean;
+  differentiateWithoutColor: boolean;
   hallwayStreamEnable: boolean;
   inactivityTimeout: number | null;
   language: string | null;
+  motionEffects: string | null;
+  region: string | null;
   screensaverEnable: boolean;
   startPage: string | null;
+  textSize: string | null;
   theme: string | null;
+  transparency: string | null;
   updateCheckInterval: number | null;
   updateUnattended: boolean;
 };

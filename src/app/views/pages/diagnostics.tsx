@@ -23,7 +23,7 @@ import { getHierarchyRoute } from '../../state/navigation.js';
 import { isScreensaverActive$ } from '../../state/screensaver.js';
 import { activeRoot$, pushRoute, stacks$ } from '../../state/stacks.js';
 import { theme$ } from '../../state/theme.js';
-import { country, language$, locale$, t } from '../../state/translation.js';
+import { country$, language$, locale$, t } from '../../state/translation.js';
 import { isVisible$ } from '../../state/visibility.js';
 import { pushSubscribeResult$ } from '../../sw.js';
 import { flags$ } from '../../util/flags.js';
@@ -126,7 +126,7 @@ const LocaleSection: FunctionComponent = () => (
     title="language"
     values={{
       browserLanguage: navigator.language,
-      country,
+      country: country$.value,
       language: language$.value,
       locale: locale$.value,
     }}

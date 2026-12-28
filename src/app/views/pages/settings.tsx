@@ -14,7 +14,9 @@ import {
   setHomeName,
   staticPages,
 } from '../../state/navigation.js';
-import { Theme, themes } from '../../state/theme.js';
+import { textSizes } from '../../state/settings.js';
+import { themes } from '../../state/theme.js';
+import { language$ } from '../../state/translation.js';
 import { swProxy } from '../../sw.js';
 import { clear, flags$ } from '../../util/flags.js';
 import { baseUrl } from '../../util/path.js';
@@ -111,46 +113,121 @@ const NavigationSection: FunctionComponent = () => {
   );
 };
 
+type TextFlag =
+  'contrast' | 'motionEffects' | 'textSize' | 'theme' | 'transparency';
+
+/** As the system has it, unless something else is chosen. */
+const ChoiceItem: FunctionComponent<{
+  choices: readonly TextKey[];
+  flag: TextFlag;
+}> = ({ choices, flag }) => (
+  <SelectItem
+    i18nKey={flag}
+    value={flags$[flag].value ?? AUTO}
+    onChange={(value) => {
+      flags$[flag].value = value === AUTO ? null : value;
+    }}
+  >
+    <Option value={AUTO} />
+    <Menu.Separator />
+    {choices.map((choice) => (
+      <Option
+        key={choice}
+        value={choice}
+      />
+    ))}
+  </SelectItem>
+);
+
 const AppearanceSection: FunctionComponent = () => (
   <List.Section>
     <List.Group>
-      <SelectItem
-        i18nKey="theme"
-        value={flags$.theme.value ?? AUTO}
-        onChange={(value) => {
-          flags$.theme.value = value === AUTO ? null : (value as Theme);
-        }}
-      >
-        <Option value={AUTO} />
-        {themes.map((theme) => (
-          <Option
-            key={theme}
-            value={theme}
-          />
-        ))}
-      </SelectItem>
-      <SelectItem
-        i18nKey="language"
-        value={flags$.language.value ?? AUTO}
-        onChange={(value) => {
-          flags$.language.value = value === AUTO ? null : (value as Language);
-        }}
-      >
-        <Option value={AUTO} />
-        {languages.map((language) => (
-          <Option
-            key={language}
-            value={language}
-          />
-        ))}
-      </SelectItem>
+      <ChoiceItem
+        choices={themes}
+        flag="theme"
+      />
+      <ChoiceItem
+        choices={textSizes}
+        flag="textSize"
+      />
       <FlagItem
-        flag="absoluteTimes"
-        i18nKey="absoluteTimes"
+        flag="boldText"
+        i18nKey="boldText"
+      />
+      <ChoiceItem
+        choices={['standard', 'increased']}
+        flag="contrast"
+      />
+      <ChoiceItem
+        choices={['full', 'reduced', 'solidHeaders']}
+        flag="transparency"
+      />
+      <ChoiceItem
+        choices={['full', 'reduced']}
+        flag="motionEffects"
+      />
+      <FlagItem
+        flag="differentiateWithoutColor"
+        i18nKey="differentiateWithoutColor"
       />
     </List.Group>
   </List.Section>
 );
+
+// where one of the languages is spoken
+const regions = ['AT', 'AU', 'CA', 'CH', 'DE', 'GB', 'IE', 'NZ', 'US'] as const;
+
+const LanguageSection: FunctionComponent = () => {
+  const { value: region } = flags$.region;
+
+  const names = new Intl.DisplayNames(language$.value, { type: 'region' });
+
+  return (
+    <List.Section>
+      <List.Group>
+        <SelectItem
+          i18nKey="language"
+          value={flags$.language.value ?? AUTO}
+          onChange={(value) => {
+            flags$.language.value = value === AUTO ? null : (value as Language);
+          }}
+        >
+          <Option value={AUTO} />
+          <Menu.Separator />
+          {languages.map((language) => (
+            <Option
+              key={language}
+              value={language}
+            />
+          ))}
+        </SelectItem>
+        <SelectItem
+          i18nKey="region"
+          label={region ? names.of(region) : undefined}
+          value={region ?? AUTO}
+          onChange={(value) => {
+            flags$.region.value = value === AUTO ? null : value;
+          }}
+        >
+          <Option value={AUTO} />
+          <Menu.Separator />
+          {regions.map((code) => (
+            <Option
+              key={code}
+              value={code}
+            >
+              {names.of(code)}
+            </Option>
+          ))}
+        </SelectItem>
+        <FlagItem
+          flag="absoluteTimes"
+          i18nKey="absoluteTimes"
+        />
+      </List.Group>
+    </List.Section>
+  );
+};
 
 const ScreensaverSection: FunctionComponent = () => {
   const { value: inactivityTimeout } = flags$.inactivityTimeout;
@@ -267,6 +344,7 @@ export const Settings: FunctionComponent = () => (
   <List.Root>
     <NavigationSection />
     <AppearanceSection />
+    <LanguageSection />
     <ScreensaverSection />
     <DebugSection />
     <UpdateSection />

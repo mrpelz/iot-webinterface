@@ -6,7 +6,10 @@ import { flags$ } from '../util/flags.js';
 import { getCountry, getLanguage } from '../util/locale.js';
 import { camelCaseToWords, capitalize } from '../util/string.js';
 
-export const country = getCountry();
+const systemCountry = getCountry();
+
+/** As chosen in the settings, otherwise that of the time zone. */
+export const country$ = computed(() => flags$.region.value ?? systemCountry);
 
 /** As chosen in the settings, otherwise that of the browser. */
 export const language$ = computed<Language>(() => {
@@ -17,7 +20,7 @@ export const language$ = computed<Language>(() => {
 
 /** For numbers and times: they're written as usual in the country. */
 export const locale$ = computed(() =>
-  country ? `${language$.value}-${country}` : language$.value,
+  country$.value ? `${language$.value}-${country$.value}` : language$.value,
 );
 
 // e.g. for hyphens where a word doesn’t fit

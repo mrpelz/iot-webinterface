@@ -183,23 +183,35 @@ export const FlipItem: FunctionComponent<{
   );
 };
 
-export const Option: FunctionComponent<{ value: string }> = ({ value }) => (
+export const Option: FunctionComponent<{ value: string }> = ({
+  children,
+  value,
+}) => (
   <Menu.RadioItem
     closeOnClick
     value={value}
   >
     <Menu.RadioItemIndicator />
-    <Menu.Label>{getName(value)}</Menu.Label>
+    <Menu.Label>{children ?? getName(value)}</Menu.Label>
   </Menu.RadioItem>
 );
 
-// one of several values, `children` are the `Option`s
+// one of several values, `children` are the `Option`s, `label` is what the chosen
+// one is called there
 export const SelectItem: FunctionComponent<{
   disabled?: boolean;
   i18nKey: TextKey;
+  label?: string;
   onChange: (value: string) => void;
   value?: string;
-}> = ({ children, disabled = false, i18nKey, onChange, value }) => {
+}> = ({
+  children,
+  disabled = false,
+  i18nKey,
+  value,
+  label = value && getName(value),
+  onChange,
+}) => {
   const id = useId();
   const size = useSizeClass();
 
@@ -216,7 +228,7 @@ export const SelectItem: FunctionComponent<{
             disabled={disabled}
             render={<Button.Root variant="borderless" />}
           >
-            {value ? getName(value) : null}
+            {label}
             <Button.Icon>
               <Symbol icon={sfChevronUpChevronDown} />
             </Button.Icon>
