@@ -1,6 +1,7 @@
 import type { Node } from 'three/webgpu';
 
 import floorPlanSTL from '../../../common/assets/floor-plan/floor-plan_no_ceilings.stl';
+import { Person } from '../../hooks/use-occupancy.js';
 
 /**
  * The outer walls in the model (in m, `x` to the right, `y` to the back), each
@@ -27,6 +28,32 @@ const WALL_HEIGHT = 2.75;
 // the angle)
 const GONE_ANGLE = 0.3;
 
+const PERSON_HEIGHT = 1.7;
+
+const PERSON_RADIUS = 0.2;
+
+const personColors: Record<Person['kind'], string> = {
+  guest: '#30d158',
+  member: '#0a84ff',
+  unknown: '#8e8e93',
+};
+
+/** Someone on the map, `x` and `y` as told by the tracker. */
+export type PersonOnMap = Pick<Person, 'kind'> & {
+  key: string;
+  label: string;
+  x: number;
+  y: number;
+};
+
+/**
+ * The tracker measures from the top left corner of the drawing of the floor
+ * plan, `y` to the front. The model starts at the outer corner of the building
+ * in there. (Found by comparing the walls of both, which are the same within
+ * 4 cm.)
+ */
+const getPlace = ({ x, y }: PersonOnMap) => [x - 2.42, 13.6 - y, 0] as const;
+
 const loadThree = () =>
   Promise.all([
     import(/* webpackChunkName: "three" */ 'three/webgpu'),
@@ -39,10 +66,13 @@ const loadThree = () =>
     ),
   ]);
 
-/** Shows the floor plan in an element. */
+/** Shows the floor plan in an element, and the people in there. */
 export const showFloorPlan = async (
   element: HTMLElement,
-): Promise<{ remove: () => void }> => {
+): Promise<{
+  remove: () => void;
+  setPeople: (people: PersonOnMap[]) => void;
+}> => {
   const [three, tsl, { OrbitControls }, { STLLoader }] = await loadThree();
 
   const geometry = await new STLLoader().loadAsync(floorPlanSTL);
@@ -95,7 +125,11 @@ export const showFloorPlan = async (
   plan.position.copy(center).negate();
 
   const scene = new three.Scene();
-  scene.add(new three.Group().add(plan).rotateX(-Math.PI / 2));
+  scene.add(
+    new three.Group().add(plan).rotateX(-Math.PI / 2),
+    // only for people, the walls have the same color everywhere
+    new three.HemisphereLight('#ffffff', '#808080', 4),
+  );
   plan.updateWorldMatrix(true, false);
 
   const camera = new three.PerspectiveCamera(35, 1, 0.1, 200);
@@ -139,14 +173,107 @@ export const showFloorPlan = async (
   };
 
   /**
+   * PEOPLE
+   */
+
+  // standing at 0
+  const figure = new three.CapsuleGeometry(
+    PERSON_RADIUS,
+    PERSON_HEIGHT - 2 * PERSON_RADIUS,
+  )
+    .rotateX(Math.PI / 2)
+    .translate(0, 0, PERSON_HEIGHT / 2);
+
+  const createMarker = ({ kind, label }: PersonOnMap) => {
+    const mesh = new three.Mesh(
+      figure,
+      new three.MeshStandardNodeMaterial({ color: personColors[kind] }),
+    );
+    plan.add(mesh);
+
+    const name = document.createElement('span');
+    name.className = 'floor-plan-person';
+    name.textContent = label;
+    element.append(name);
+
+    return { mesh, name, target: new three.Vector3() };
+  };
+
+  const markers = new Map<string, ReturnType<typeof createMarker>>();
+
+  // names are above their heads
+  const placeNames = () => {
+    const { clientHeight, clientWidth } = element;
+
+    for (const { mesh, name } of markers.values()) {
+      const place = mesh
+        .localToWorld(new three.Vector3(0, 0, PERSON_HEIGHT + 0.15))
+        .project(camera);
+
+      name.style.left = `${((place.x + 1) / 2) * clientWidth}px`;
+      name.style.top = `${((1 - place.y) / 2) * clientHeight}px`;
+    }
+  };
+
+  /**
    * RENDERING, only as something has changed
    */
 
   const render = () => {
     cutWalls();
     renderer.render(scene, camera);
+    placeNames();
   };
   controls.addEventListener('change', render);
+
+  // people don't jump to where they are seen next
+  let frame: number | undefined;
+  const movePeople = () => {
+    let isMoving = false;
+
+    for (const { mesh, target } of markers.values()) {
+      if (mesh.position.distanceTo(target) < 0.01) continue;
+
+      mesh.position.lerp(target, 0.15);
+      isMoving = true;
+    }
+
+    render();
+    frame = isMoving ? requestAnimationFrame(movePeople) : undefined;
+  };
+
+  const removePerson = (key: string) => {
+    const marker = markers.get(key);
+    if (!marker) return;
+
+    marker.mesh.removeFromParent();
+    marker.mesh.material.dispose();
+    marker.name.remove();
+    markers.delete(key);
+  };
+
+  const setPeople = (people: PersonOnMap[]) => {
+    for (const key of markers.keys()) {
+      if (people.every((person) => person.key !== key)) removePerson(key);
+    }
+
+    for (const person of people) {
+      const place = getPlace(person);
+      const known = markers.get(person.key);
+
+      if (known) {
+        known.target.set(...place);
+        continue;
+      }
+
+      const marker = createMarker(person);
+      marker.target.set(...place);
+      marker.mesh.position.set(...place);
+      markers.set(person.key, marker);
+    }
+
+    frame ??= requestAnimationFrame(movePeople);
+  };
 
   let isFitted = false;
   const resizeObserver = new ResizeObserver(() => {
@@ -170,13 +297,16 @@ export const showFloorPlan = async (
   element.append(renderer.domElement);
 
   const remove = () => {
+    if (frame) cancelAnimationFrame(frame);
     resizeObserver.disconnect();
     controls.dispose();
+    for (const key of markers.keys()) removePerson(key);
     renderer.domElement.remove();
     renderer.dispose();
     geometry.dispose();
+    figure.dispose();
     material.dispose();
   };
 
-  return { remove };
+  return { remove, setPeople };
 };

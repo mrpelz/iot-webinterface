@@ -5,3 +5,17 @@
   inset: 0;
   inset-inline-start: var(--uikit-layout-inset-start, 0);
 }
+
+/* The name of someone on the map, above its place there. */
+.floor-plan-person {
+  position: absolute;
+  padding: 2px 8px;
+  border-radius: 100px;
+  background-color: var(--color-ui-system-background);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+  color: var(--color-ui-label);
+  font-size: var(--font-ui-caption1-size);
+  pointer-events: none;
+  translate: -50% -100%;
+  white-space: nowrap;
+}
