@@ -1,4 +1,10 @@
-import { Card, forwardClick, gridIcons, SymbolIcon } from '@mrpelz/uikit-ish';
+import {
+  Card,
+  forwardClick,
+  gridIcons,
+  SymbolIcon,
+  useCardAnchor,
+} from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useContext } from 'preact/hooks';
 
@@ -14,11 +20,10 @@ import { Layer } from '../layer.js';
 import { GroupList, useMembers } from './group.js';
 
 /**
- * For cards with nothing to be switched: a press on them opens the details. With
- * `data-opens-details`, the button in their corner is stretched over all of the
- * card (see main.css): iOS answers a tap on a button at once, on others not.
+ * For cards with nothing to be switched. The button in their corner takes the
+ * presses on all of the card (`fill`), with this the card shows it, too.
  */
-export const openDetails = forwardClick('.card-details, .card-warning');
+export const openDetails = forwardClick('[data-card-part=corner-button]');
 
 /**
  * Opens the details of what a card shows, unless the card is on their page.
@@ -26,8 +31,11 @@ export const openDetails = forwardClick('.card-details, .card-warning');
  */
 export const DetailsButton: FunctionComponent<{
   atTop?: boolean;
+  /** Whether it takes the presses on all of the card. */
+  fill?: boolean;
   object: object;
-}> = ({ atTop = false, object }) => {
+}> = ({ atTop = false, fill = atTop, object }) => {
+  const card = useCardAnchor();
   const { route } = useContext(RouteContext);
   const id = getId(object);
   const kind = getDetailsKind(object);
@@ -41,11 +49,12 @@ export const DetailsButton: FunctionComponent<{
   if (kind === 'layer' || members.length > 0) {
     return (
       <Layer
+        anchor={card}
         title={<ObjectName object={object} />}
         trigger={
           <Card.CornerButton
-            className="card-details"
             corner={corner}
+            fill={fill}
             icon={gridIcons.open}
             aria-label={t(
               ($) => $[members.length > 0 ? 'showMembers' : 'details'],
@@ -68,8 +77,8 @@ export const DetailsButton: FunctionComponent<{
   return (
     <Card.CornerButton
       aria-label={t(($) => $.details)}
-      className="card-details"
       corner={corner}
+      fill={fill}
       icon={gridIcons.drillIn}
       onClick={() => pushRoute(id)}
     />
@@ -83,9 +92,11 @@ export const WarningButton: FunctionComponent<{
   object: object;
 }> = ({ i18nKey, icon, object }) => (
   <Layer
+    anchor={useCardAnchor()}
     title={t(($) => $[i18nKey])}
     trigger={
       <Card.CornerButton
+        fill
         aria-label={t(($) => $[i18nKey])}
         className="card-warning"
         corner="top-trailing"

@@ -1,5 +1,6 @@
 import { sfArrowClockwise } from '@bradleyhodges/sfsymbols/sfArrowClockwise';
 import { sfStop } from '@bradleyhodges/sfsymbols/sfStop';
+import { epochs } from '@mrpelz/modifiable-date';
 import { Card, cardSizes, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
@@ -29,7 +30,7 @@ const State: FunctionComponent<{
       max={duration}
       value={nextSecond(Math.min(remaining, duration))}
     >
-      <Card.ProgressBar className="smooth-progress">
+      <Card.ProgressBar duration={epochs.second}>
         <Card.ProgressLabel>{t(($) => $[state])}</Card.ProgressLabel>
         <Card.ProgressDetail>{label}</Card.ProgressDetail>
       </Card.ProgressBar>

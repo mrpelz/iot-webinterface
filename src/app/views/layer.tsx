@@ -11,22 +11,17 @@ import {
   useSizeClass,
   Viewport,
 } from '@mrpelz/uikit-ish';
-import { ComponentChildren, FunctionComponent, VNode } from 'preact';
+import {
+  ComponentChildren,
+  ComponentProps,
+  FunctionComponent,
+  VNode,
+} from 'preact';
 import { useCallback, useState } from 'preact/hooks';
 
 import { CloseLayerContext } from '../hooks/use-close-layer.js';
 import { theme$ } from '../state/theme.js';
 import { t } from '../state/translation.js';
-import { Stop, StopContext } from './stop.js';
-
-const createSheetStop = (name: string, children: ComponentChildren) => (
-  <Sheet.SnapGroup
-    className="stop"
-    value={name}
-  >
-    {children}
-  </Sheet.SnapGroup>
-);
 
 const Bar: FunctionComponent<{ close?: VNode; title: ComponentChildren }> = ({
   close,
@@ -43,19 +38,21 @@ const Bar: FunctionComponent<{ close?: VNode; title: ComponentChildren }> = ({
  * phone, a popover where there is more room.
  *
  * A sheet is as high as what's in it, as far as it fits on the screen. Only then
- * its content is scrolled. If there is a `Stop` in there, it's opened up to that.
+ * its content is scrolled. If there is a `Sheet.SnapGroup` in there, it's opened up
+ * to that.
  *
  * What it's opened from can be a card in a color scheme of its own (e.g. of a
  * light which is on), so it's given the one of the app.
  */
 export const Layer: FunctionComponent<{
+  /** What a popover belongs to, if that isn't the trigger. */
+  anchor?: ComponentProps<typeof Popover.Positioner>['anchor'];
   onOpenChange?: (isOpen: boolean) => void;
   title: ComponentChildren;
   trigger: VNode;
-}> = ({ children, onOpenChange, title, trigger }) => {
+}> = ({ anchor, children, onOpenChange, title, trigger }) => {
   const isCompact = useSizeClass() === 'compact';
   const [isOpen, setIsOpen] = useState(false);
-  const [card, setCard] = useState<Element | null>();
 
   const setOpen = useCallback(
     (open: boolean) => {
@@ -109,12 +106,10 @@ export const Layer: FunctionComponent<{
               />
             </Sheet.Header>
             <Sheet.Content>
-              <StopContext.Provider value={createSheetStop}>
+              <Sheet.SnapGroup value="all">
                 {content}
-                <Stop name="all">
-                  <Viewport.Padding edge="block-end" />
-                </Stop>
-              </StopContext.Provider>
+                <Viewport.Padding edge="block-end" />
+              </Sheet.SnapGroup>
             </Sheet.Content>
           </Sheet.Popup>
         </Settings.Provider>
@@ -125,10 +120,7 @@ export const Layer: FunctionComponent<{
   return (
     <Popover.Root
       open={isOpen}
-      onOpenChange={(open, { trigger: opener }) => {
-        if (open) setCard(opener?.closest('.uikit-card-root'));
-        setOpen(open);
-      }}
+      onOpenChange={(open) => setOpen(open)}
     >
       <Popover.Trigger render={trigger} />
       <Settings.Provider
@@ -136,8 +128,7 @@ export const Layer: FunctionComponent<{
         render={<span hidden />}
       >
         <Popover.Portal>
-          {/* it belongs to all of the card, not just to the button in its corner */}
-          <Popover.Positioner anchor={card ?? undefined}>
+          <Popover.Positioner anchor={anchor}>
             <Popover.Popup className="layer-popover">
               <Popover.Arrow />
               <Popover.Header>

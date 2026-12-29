@@ -1,4 +1,4 @@
-import { List } from '@mrpelz/uikit-ish';
+import { List, Sheet } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { serialized } from '../../api.js';
@@ -7,7 +7,6 @@ import { useMeasurement, useTrend } from '../../hooks/use-sensor.js';
 import { TNumericSensor } from '../../objects.js';
 import { t } from '../../state/translation.js';
 import { DetailItem, TimeItem } from '../items.js';
-import { Stop } from '../stop.js';
 import { History } from './history.js';
 
 type Measurement = Pick<TNumericSensor, 'main' | 'metricStaleness'>;
@@ -62,7 +61,7 @@ export const NumericSensor: FunctionComponent<{
 
   return (
     <>
-      <Stop name="summary">
+      <Sheet.SnapGroup value="summary">
         <List.Root>
           <List.Section>
             <List.Group>
@@ -83,7 +82,7 @@ export const NumericSensor: FunctionComponent<{
             </List.Group>
           </List.Section>
         </List.Root>
-      </Stop>
+      </Sheet.SnapGroup>
       <List.Root>
         <List.Section>
           <List.Header prominence="nested">

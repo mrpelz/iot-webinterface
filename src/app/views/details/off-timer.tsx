@@ -49,11 +49,13 @@ const RemainingItem: FunctionComponent<{
           </Typography>
           <Progress.Root
             aria-label={t(($) => $.remainingTime)}
+            // steadily, not in steps
+            duration={epochs.second}
             max={end - start}
             value={nextSecond(remaining)}
           >
             <Progress.Track>
-              <Progress.Indicator className="smooth-progress" />
+              <Progress.Indicator />
             </Progress.Track>
           </Progress.Root>
           <Typography

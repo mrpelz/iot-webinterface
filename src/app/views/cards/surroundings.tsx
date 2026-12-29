@@ -24,7 +24,6 @@ export const OccupancyCard: FunctionComponent<{ tracking: TRoomTracking }> = ({
     >
       <ControlCards.State
         {...useCardProps(tracking)}
-        data-opens-details
         active={isOccupied}
         states={states}
         onClick={openDetails}
@@ -50,7 +49,6 @@ export const SunCard: FunctionComponent<{ sun: TSun }> = ({ sun }) => {
     >
       <ControlCards.Value
         {...useCardProps(sun)}
-        data-opens-details
         icon={sunIcons[phase]}
         value={
           isKnown ? `${t(($) => $[phase])} · ${Math.round(elevation)}°` : '—'

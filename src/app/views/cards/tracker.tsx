@@ -28,7 +28,6 @@ const TrackerCard: FunctionComponent<{
   >
     <ControlCards.State
       {...useCardProps(object)}
-      data-opens-details
       active={isActive}
       states={states}
       onClick={openDetails}

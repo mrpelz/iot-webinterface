@@ -27,39 +27,8 @@
   margin-block-start: 24px;
 }
 
-/* Above a progress bar, there is only room for one line. */
-.cards .uikit-control-cards-progress:has(.uikit-card-progress-bar) .uikit-card-title {
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-}
-
-/* An old value is still shown, but not as if it was measured just now. (By its
-   color: iOS can't scroll what has an `opacity` as smoothly.) */
-.cards [data-outdated] .uikit-card-value {
-  color: color-mix(in srgb, var(--uikit-glass-content-secondary) 60%, transparent);
-}
-
 .cards .card-warning {
   color: var(--color-ui-system-orange);
-}
-
-/* The first button in the corners takes the presses on all of the card, below
-   any other one (see `openDetails`). */
-.cards [data-opens-details] :nth-child(1 of .uikit-card-corner-button)::before {
-  position: absolute;
-  z-index: -1;
-  width: 100cqw;
-  height: 100cqh;
-  content: '';
-  inset-inline-end: 0;
-}
-
-.cards [data-opens-details] [data-grid-corner^='top']::before {
-  inset-block-start: 0;
-}
-
-.cards [data-opens-details] [data-grid-corner^='bottom']::before {
-  inset-block-end: 0;
 }
 
 /* The trigger of a menu is all of the card. */

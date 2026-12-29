@@ -42,6 +42,8 @@ export const ApplianceCard: FunctionComponent<{
     return t(($) => $[state]);
   })();
 
+  const hasWarning = isFilterDirty || isFilterPresent === false;
+
   // there is no room for more than a title above the stages
   const props = useCardProps(appliance);
 
@@ -53,7 +55,6 @@ export const ApplianceCard: FunctionComponent<{
     >
       <ControlCards.Stages
         {...props}
-        data-opens-details
         active={isRunning}
         label={isRunning ? `${props.label} · ${label}` : props.label}
         onClick={openDetails}
@@ -72,7 +73,7 @@ export const ApplianceCard: FunctionComponent<{
         ) : (
           <Card.Value>{label}</Card.Value>
         )}
-        {isFilterDirty || isFilterPresent === false ? (
+        {hasWarning ? (
           <WarningButton
             icon={warningIcons.maintenance}
             object={appliance}
@@ -83,7 +84,10 @@ export const ApplianceCard: FunctionComponent<{
             }
           />
         ) : null}
-        <DetailsButton object={appliance} />
+        <DetailsButton
+          fill={!hasWarning}
+          object={appliance}
+        />
       </ControlCards.Stages>
     </CardItem>
   );

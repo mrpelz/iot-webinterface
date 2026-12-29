@@ -60,7 +60,8 @@ export const msToNextDay = (increaseDays: number): number => {
 
 /**
  * For bars of what is updated each second: where it is with the next update.
- * They move there in the meantime (see `.smooth-progress`), so don't jump.
+ * With a `duration` of a second, they move there in the meantime instead of
+ * jumping.
  */
 export const nextSecond = (remaining: number): number =>
   Math.max(0, remaining - epochs.second);
