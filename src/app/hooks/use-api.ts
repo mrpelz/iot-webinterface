@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 import {
   DEFAULT_MATCH_DEPTH,
   Match,
@@ -29,7 +28,6 @@ export const useEmitter = <
   object?: T | undefined,
 ): ReadonlySignal<unknown> => api.emitter$(object?.reference);
 
-// @ts-ignore
 export const useMatch = <
   P extends object,
   E,

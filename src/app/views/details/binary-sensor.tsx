@@ -13,8 +13,6 @@ import { Members } from './members.js';
 
 /** How often motion has to be told in a row until it counts, 0 for once. */
 const Threshold: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   sensor: TGuardedMotion;
 }> = ({
   sensor: {
@@ -57,8 +55,6 @@ const isGuarded = (sensor: object): sensor is TGuardedMotion =>
   'triggerAfterCumulativeHMMDTriggers' in sensor;
 
 export const BinarySensor: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   sensor: TBinarySensor;
 }> = ({ sensor }) => {
   const { lastChange, lastSeen } = sensor;

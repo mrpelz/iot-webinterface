@@ -10,8 +10,6 @@ import { CheckItem, DetailItem, TimeItem } from '../items.js';
 import { ButtonsSection } from './origin.js';
 
 export const Media: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   device: TMediaDevice;
 }> = ({ device }) => {
   const { isConnected, isMasked, isOn, states } = useMedia(device);

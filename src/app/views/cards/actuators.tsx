@@ -36,8 +36,6 @@ const getTint = (actuator: TBinaryActuator | TBrightnessActuator) =>
     : undefined;
 
 export const SwitchCard: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   actuator: TBinaryActuator;
 }> = ({ actuator }) => (
   <CardItem
@@ -55,8 +53,6 @@ export const SwitchCard: FunctionComponent<{
 );
 
 export const BrightnessCard: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   actuator: TBrightnessActuator;
 }> = ({ actuator }) => {
   const { isOn, states, ...switchProps } = useActuator(actuator);
@@ -117,8 +113,6 @@ export const BrightnessCard: FunctionComponent<{
 };
 
 export const TriggerCard: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   trigger: TTrigger;
 }> = ({ trigger }) => {
   const setTrigger = useTypedCollector(serialized(trigger.main));

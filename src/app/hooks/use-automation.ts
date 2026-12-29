@@ -11,8 +11,6 @@ import { useOffTimer } from './use-off-timer.js';
  * hand disables the automation until `timerAutomation` has run out.
  */
 export const useAutomation = (
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   automation: TAutomatedInputLogic,
 ): {
   cancel: () => void;

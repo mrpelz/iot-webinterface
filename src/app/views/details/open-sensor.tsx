@@ -8,8 +8,6 @@ import { t } from '../../state/translation.js';
 import { DetailItem, TimeItem } from '../items.js';
 
 export const OpenSensor: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   sensor: TOpenSensor;
 }> = ({ sensor }) => {
   const {

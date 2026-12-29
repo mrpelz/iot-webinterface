@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 import './sidebar.css';
 
 import { sfInsetFilledLeadinghalfArrowLeadingRectangle } from '@bradleyhodges/sfsymbols/sfInsetFilledLeadinghalfArrowLeadingRectangle';
@@ -61,7 +60,6 @@ const openPage = (page: string) => {
   setMenuVisible(false);
 };
 
-// @ts-ignore
 const AllLightState: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
   room,
 }) => {
@@ -93,7 +91,6 @@ const AllWindowsState: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
 const DoorState: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
   room,
 }) => {
-  // @ts-ignore
   const door = 'door' in room ? room.door.open.main : undefined;
   const { value: isOpen } = useTypedEmitter(serialized(door));
 
@@ -193,7 +190,6 @@ const PageItem: FunctionComponent<{
 };
 
 const Floor: FunctionComponent<{
-  // @ts-ignore
   floor: LevelObject[Level.FLOOR];
 }> = ({ floor }) => {
   const rooms = useMemo(

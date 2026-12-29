@@ -16,8 +16,6 @@ import { getCardProps } from './props.js';
 const WIDE_KINDS: string[] = ['humidity', 'pressure'];
 
 export const BinarySensorCard: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   sensor: TBinarySensor | TOpenSensor;
 }> = ({ sensor }) => {
   const { isOn, isTampered, states } = useBinarySensor(sensor);
@@ -50,8 +48,6 @@ export const BinarySensorCard: FunctionComponent<{
 };
 
 export const NumericSensorCard: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   sensor: TNumericSensor;
 }> = ({ sensor }) => {
   const { isOutdated, label } = useMeasurement(sensor, sensor.$);

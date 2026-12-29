@@ -14,8 +14,6 @@ import { getCardProps } from './props.js';
 
 /** A washer or dryer: while it runs, a wide card with its stages. */
 export const ApplianceCard: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   appliance: TAppliance;
 }> = ({ appliance }) => {
   const { isRunning, remainingMinutes, stage, stages, state } =

@@ -31,8 +31,6 @@ import { OccupancyCard, SunCard } from './surroundings.js';
 import { AutomationCard, OffTimerCard } from './timers.js';
 import { CamerasCard, HomeCard, PersonCard } from './tracker.js';
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
 // eslint-disable-next-line complexity
 const getCard = (object: AnyObject): VNode | null => {
   const key = getId(object);

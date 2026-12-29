@@ -14,8 +14,6 @@ const getTransition = (state?: string | null) => {
 };
 
 /** What switches a media device, each has another name for that. */
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
 export const getPower = (device: TMediaDevice): TActuator =>
   'on' in device ? device.on : device.power;
 
@@ -24,8 +22,6 @@ export const getPower = (device: TMediaDevice): TActuator =>
  * about it. Each only tells some of these.
  */
 export const useMedia = (
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   device: TMediaDevice,
 ): ReturnType<typeof useActuator> & {
   isConnected?: boolean | null;

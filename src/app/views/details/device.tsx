@@ -29,8 +29,6 @@ import { DeviceActionSection } from './device-actions.js';
 import { FunctionItem } from './function-item.js';
 
 type Hello = Exclude<
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   Extract<TDevice, { $: 'ipDevice' }>['hello'],
   undefined
 >['fields'];

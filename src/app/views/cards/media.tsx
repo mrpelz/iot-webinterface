@@ -9,8 +9,6 @@ import { getCardProps } from './props.js';
 import { SwitchedCard } from './switched.js';
 
 export const MediaCard: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   device: TMediaDevice;
 }> = ({ device }) => (
   <CardItem

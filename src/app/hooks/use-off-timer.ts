@@ -11,8 +11,6 @@ import {
 
 /** A timer, if there is one: `running` is only set while it is, times are in milliseconds. */
 export const useOffTimer = (
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   timer?: TOffTimer,
 ): {
   cancel: () => void;

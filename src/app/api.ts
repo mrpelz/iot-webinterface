@@ -29,8 +29,6 @@ const OBSERVE_NOTIFIER = 'c3a428eb-544e-4d11-927d-4aefcd81210c';
 const NO_VALUE = signal(undefined) as ReadonlySignal<undefined>;
 
 export type LevelObject = {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   [Level.AREA]: Match<{ level: Level.AREA }, TExclude, TSystem>;
   [Level.BUILDING]: Match<{ level: Level.BUILDING }, TExclude, TSystem>;
   [Level.DEVICE]: Match<{ level: Level.DEVICE }, TExclude, TSystem>;

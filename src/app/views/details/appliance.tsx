@@ -29,8 +29,6 @@ type Selection = {
 };
 
 const SelectionSection: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   appliance: TAppliance;
 }> = ({ appliance }) => {
   const { value } = useTypedEmitter(serialized(appliance.selectionReadable));
@@ -103,8 +101,6 @@ const EndItem: FunctionComponent<{ remainingMinutes: number }> = ({
 };
 
 export const Appliance: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   appliance: TAppliance;
 }> = ({ appliance }) => {
   const { isDoorOpen, isFinished, isSocketConnected } = appliance;

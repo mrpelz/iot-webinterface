@@ -56,8 +56,6 @@ export const OriginSection: FunctionComponent<{ object: object }> = ({
   );
 };
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
 const ButtonItem: FunctionComponent<{ button: TButton }> = ({ button }) => {
   const { value } = useTypedEmitter(serialized(button.lastSeen.main));
 

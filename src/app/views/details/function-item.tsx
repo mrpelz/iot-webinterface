@@ -36,8 +36,6 @@ import { getDetailsKind } from './kind.js';
 import { Details } from './main.js';
 
 const ActuatorState: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   actuator: TActuator;
   name: string;
 }> = ({ actuator, name }) => {
@@ -62,8 +60,6 @@ const ActuatorState: FunctionComponent<{
   );
 };
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
 const ButtonState: FunctionComponent<{
   button: TButton | TRFReadout;
 }> = ({ button }) => {
@@ -84,8 +80,6 @@ const ButtonState: FunctionComponent<{
 };
 
 const BinarySensorState: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   sensor: TBinarySensor | TOpenSensor;
 }> = ({ sensor }) => {
   const { isOn, states } = useBinarySensor(sensor);
@@ -94,8 +88,6 @@ const BinarySensorState: FunctionComponent<{
 };
 
 const NumericSensorState: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   sensor: TNumericSensor;
 }> = ({ sensor }) => (
   <List.Detail>{useMeasurement(sensor, sensor.$).label}</List.Detail>
@@ -124,8 +116,6 @@ const OutputState: FunctionComponent<{ output: TBuzzer | TRGBLight }> = ({
 };
 
 const OffTimerState: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   timer: TOffTimer;
 }> = ({ timer }) => {
   const { isEnabled, running } = useOffTimer(timer);
@@ -173,8 +163,6 @@ const OtherState: FunctionComponent<{
 
 const FunctionState: FunctionComponent<{
   name: string;
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   object: AnyObject;
 }> = ({ name, object }) => {
   if (!('$' in object)) return null;
@@ -237,8 +225,6 @@ const FunctionState: FunctionComponent<{
  * channel it is, its name what a room uses that for.
  */
 export const FunctionItem: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   object: AnyObject;
   objectKey: string;
 }> = ({ object, objectKey }) => {

@@ -21,8 +21,6 @@ import { isVisible$ } from './visibility.js';
  * ROOT
  */
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
 export const root$ = promisedSignal(api.isInit.then(() => api.hierarchy));
 
 /**

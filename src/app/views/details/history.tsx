@@ -210,8 +210,6 @@ const Chart: FunctionComponent<{
 
 /** What a sensor measured within the last hour, and where that is heading. */
 export const History: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   sensor: TNumericSensor;
 }> = ({ sensor }) => {
   const {

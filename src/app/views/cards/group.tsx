@@ -28,8 +28,6 @@ export const useMembers = (object: object): TActuator[] => {
 };
 
 const ActuatorItem: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   actuator: TActuator;
   name: string;
 }> = ({ actuator, name }) => {

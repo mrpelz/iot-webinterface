@@ -13,8 +13,6 @@ import {
 } from '../../icons.js';
 import { t } from '../../state/translation.js';
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
 export type TDevice = LevelObject[Level.DEVICE];
 
 // not in `TDevice` as long as no room has such a device

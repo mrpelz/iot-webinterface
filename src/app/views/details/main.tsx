@@ -31,8 +31,6 @@ import { TrackedCameras, TrackedHome, TrackedPerson } from './tracker.js';
 import { Trigger } from './trigger.js';
 
 const DetailsByKind: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   object: AnyObject;
   // eslint-disable-next-line complexity
 }> = ({ object }) => {
@@ -120,8 +118,6 @@ const DetailsByKind: FunctionComponent<{
 };
 
 /** The page of an object, or what is shown of it in a `Layer`. */
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
 export const Details: FunctionComponent<{ object: AnyObject }> = ({
   object,
 }) => (

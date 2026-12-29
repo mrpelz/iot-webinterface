@@ -23,8 +23,6 @@ const descriptions = {
 
 /** Whether the automation does something, and if not, until when. */
 const Mode: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   automation: TAutomatedInputLogic;
 }> = ({ automation }) => {
   const { automationEnable } = automation;
@@ -91,8 +89,6 @@ const Mode: FunctionComponent<{
 };
 
 export const Automation: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   automation: TAutomatedInputLogic;
 }> = ({ automation }) => {
   const {

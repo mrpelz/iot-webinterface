@@ -40,8 +40,6 @@ const State: FunctionComponent<{
 
 /** Cancels the timer while it is running, otherwise enables or disables it. */
 export const OffTimerCard: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   timer: TOffTimer;
 }> = ({ timer }) => {
   const { cancel, flip, isEnabled, restart, running } = useOffTimer(timer);
@@ -98,8 +96,6 @@ export const OffTimerCard: FunctionComponent<{
  * enables or disables the automation.
  */
 export const AutomationCard: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   automation: TAutomatedInputLogic;
 }> = ({ automation }) => {
   const { cancel, flip, isEnabled, isRunning, running, state } =

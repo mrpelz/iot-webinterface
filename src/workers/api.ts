@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 import { computed, effect, signal } from '@preact/signals';
 import { expose } from 'comlink';
 import { clear, createStore, set, setMany } from 'idb-keyval';
@@ -102,7 +101,6 @@ class Api implements API_WORKER_API {
     );
   }
 
-  // @ts-ignore
   private async _getHierarchy(): Promise<void> {
     const { debug, apiBaseUrl } = await getFlags();
 
@@ -111,7 +109,6 @@ class Api implements API_WORKER_API {
     await set(
       'hierarchy',
       await Api._retry(async () => {
-        // @ts-ignore
         const hierarchy = await fetch(
           new URL(PATH_HIERARCHY, apiBaseUrl ?? self.location.href),
         ).then((response) => response.json() as Promise<TSystem>);

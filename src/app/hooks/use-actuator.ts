@@ -14,8 +14,6 @@ import {
 import { useOffTimer } from './use-off-timer.js';
 import { useSettable } from './use-settable.js';
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
 type TDevice = LevelObject[Level.DEVICE];
 
 /**
@@ -24,8 +22,6 @@ type TDevice = LevelObject[Level.DEVICE];
  * group are on. What it `isSet` to differs from that while it `isPending`.
  */
 export const useActuator = (
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   actuator: TActuator,
 ): {
   flip: () => void;

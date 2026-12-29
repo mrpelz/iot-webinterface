@@ -28,8 +28,6 @@ const MeasurementItem: FunctionComponent<{
 );
 
 export const NumericSensor: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   sensor: TNumericSensor;
 }> = ({ sensor }) => {
   const {

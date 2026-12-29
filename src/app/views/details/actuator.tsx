@@ -56,8 +56,6 @@ const RampTimeItem: FunctionComponent<{
 
 /** Its state in words, as on its card, and how bright it is. */
 const StateItems: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   actuator: TActuator;
 }> = ({ actuator }) => {
   const { isOn, states } = useActuator(actuator);
@@ -78,8 +76,6 @@ const isRGBLight = (actuator: object): actuator is TRGBLight =>
   '$' in actuator && actuator.$ === 'ledRGB';
 
 export const Actuator: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   actuator: TActuator | TBuzzer | TRGBLight;
 }> = ({ actuator }) => {
   // not all outputs have a timer or tell times, only groups have members

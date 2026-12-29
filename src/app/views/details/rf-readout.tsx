@@ -16,8 +16,6 @@ const sections = [
 
 /** What the RF bridge received last, e.g. to find out a button's code. */
 export const RFReadout: FunctionComponent<{
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   readout: TRFReadout;
 }> = ({ readout }) => {
   const { value } = useTypedEmitter(serialized(readout.main));

@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 import { Level, Match, TExclude, ValueType } from '@iot/iot-monolith/tree';
 import {
   InteractionReference,
@@ -145,7 +144,6 @@ export const emitInteractionReferenceRenderer = makeExpandingRenderer<
 );
 
 export const getterRenderer: Renderer<
-  // @ts-ignore
   Match<{ $: 'getter' }, TExclude, TSystem>
 > = {
   RenderValue: (props) => {
@@ -155,7 +153,6 @@ export const getterRenderer: Renderer<
       useExpandingRendererUtils(props);
     const isParentOpen = useTruthy(useIsOpen() ?? initiallyOpen);
 
-    // @ts-ignore
     const { unit, valueType } = value;
     const isDate = unit === 'date';
 
@@ -186,7 +183,6 @@ export const getterRenderer: Renderer<
       [isDate, liveValue, path, type],
     );
 
-    // @ts-ignore
     const children = useGetObjectChildren(
       path,
       isParentOpen ? value : undefined,
@@ -226,11 +222,9 @@ export const getterRenderer: Renderer<
       </Details>
     );
   },
-  // @ts-ignore
   is: (_path, input): input is Match<{ $: 'getter' }, TExclude, TSystem> => {
     if (!isPlainObject(input)) return false;
     const { $, state, level, valueType } = ensureKeys(
-      // @ts-ignore
       input as Record<PropertyKey, unknown>,
       '$',
       'state',
@@ -251,11 +245,9 @@ export const getterRenderer: Renderer<
   },
 };
 
-// @ts-ignore
 export const setterRenderer: Renderer<
   Match<{ $: 'setter' }, TExclude, TSystem>
 > = {
-  // @ts-ignore
   RenderValue: (props) => {
     const { value } = props;
 
@@ -263,7 +255,6 @@ export const setterRenderer: Renderer<
       useExpandingRendererUtils(props);
     const isParentOpen = useTruthy(useIsOpen() ?? initiallyOpen);
 
-    // @ts-ignore
     const { valueType } = value;
     const type = useMemo(() => valueTypeDescription[valueType], [valueType]);
 
@@ -277,7 +268,6 @@ export const setterRenderer: Renderer<
     );
     const setLiveValue = computed(() => JSON.stringify(setEmitter.value));
 
-    // @ts-ignore
     const collector = useTypedCollector(serialized(value));
 
     const [inputValue, setInputValue] = useState('');
@@ -363,7 +353,6 @@ export const setterRenderer: Renderer<
       [input, liveValue, path, setLiveValue, type],
     );
 
-    // @ts-ignore
     const children = useGetObjectChildren(
       path,
       isParentOpen ? value : undefined,
@@ -403,7 +392,6 @@ export const setterRenderer: Renderer<
       </Details>
     );
   },
-  // @ts-ignore
   is: (_path, input): input is Match<{ $: 'setter' }, TExclude, TSystem> => {
     if (!isPlainObject(input)) return false;
     const { $, setState, state, level, valueType } = ensureKeys(
@@ -433,7 +421,6 @@ export const setterRenderer: Renderer<
 };
 
 export const triggerRenderer: Renderer<
-  // @ts-ignore
   Match<{ $: 'trigger' }, TExclude, TSystem>
 > = {
   RenderValue: (props) => {
@@ -443,7 +430,6 @@ export const triggerRenderer: Renderer<
       useExpandingRendererUtils(props);
     const isParentOpen = useTruthy(useIsOpen() ?? initiallyOpen);
 
-    // @ts-ignore
     const collector = useTypedCollector(serialized(value));
 
     const input = useMemo(
@@ -473,7 +459,6 @@ export const triggerRenderer: Renderer<
       [input, path],
     );
 
-    // @ts-ignore
     const children = useGetObjectChildren(
       path,
       isParentOpen ? value : undefined,
@@ -513,7 +498,6 @@ export const triggerRenderer: Renderer<
       </Details>
     );
   },
-  // @ts-ignore
   is: (_path, input): input is Match<{ $: 'trigger' }, TExclude, TSystem> => {
     if (!isPlainObject(input)) return false;
     const { $, setState, level, valueType } = ensureKeys(

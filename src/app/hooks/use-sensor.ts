@@ -17,8 +17,6 @@ import { useDateFromEpoch, useElapsedLabel } from './use-time-label.js';
  * windows also tell since when they are open, motion sensors how far away.
  */
 export const useBinarySensor = (
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   sensor: TBinarySensor | TOpenSensor,
 ): {
   isOn: boolean;

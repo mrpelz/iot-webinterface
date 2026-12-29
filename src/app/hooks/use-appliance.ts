@@ -20,8 +20,6 @@ const getStages = ($: keyof typeof STAGES) =>
 
 /** What a washer or dryer does: its state, its stages, how long it takes. */
 export const useAppliance = (
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   appliance: TAppliance,
 ): {
   isRunning: boolean;
