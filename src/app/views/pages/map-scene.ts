@@ -75,6 +75,9 @@ const GLASS_COLOR = '#eaf4ff';
 // less so from close by, where the walls of a room hide what's in it.
 const MAX_POLAR_ANGLE = { far: 80, near: 45 };
 
+// how far in front of the inside of a wall its cut is, in m
+const CUT_DEPTH = 0.3;
+
 // then a room fills the screen, in m
 const MIN_DISTANCE = 6;
 
@@ -177,8 +180,19 @@ export const showMap = async (
     toPlan.mul(tsl.vec4(tsl.positionWorld, 1)).xyz,
     toPlan.mul(tsl.vec4(tsl.normalWorld, 0)).xyz,
   ] as const;
-  const daylight = getDaylight(...surface);
-  const lamplight = lampLight.getLampLight(...surface);
+  const [spot, facing] = surface;
+
+  // Where a solid wall ends at one of glass, its inside is seen. That is lit as
+  // if there was a wall which faces the camera, so it looks like a clean cut.
+  const isCut = tsl.frontFacing.not().and(spot.z.greaterThan(0.02));
+  const viewer = toPlan.mul(tsl.vec4(tsl.cameraPosition, 1)).xyz;
+  const toViewer = tsl.vec3(viewer.xy.sub(spot.xy).normalize(), 0);
+  const lit = [
+    spot.add(tsl.select(isCut, toViewer.mul(CUT_DEPTH), tsl.vec3(0))),
+    tsl.select(isCut, toViewer, facing),
+  ] as const;
+  const daylight = getDaylight(...lit);
+  const lamplight = lampLight.getLampLight(...lit);
 
   // What all things are made of. The light of the sky comes from everywhere, but
   // less of it gets to some places. That of the lamps is added to it.
@@ -191,7 +205,7 @@ export const showMap = async (
     return material;
   };
 
-  const surfaces = createSurfaces(tsl, surface[0]);
+  const surfaces = createSurfaces(tsl, spot);
   const { createSolid, createSolidMaterials, setSeen } = createSolids(
     three,
     tsl,

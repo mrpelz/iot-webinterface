@@ -46,7 +46,19 @@ export type CreateSolid = (
 ) => Group;
 
 /** A side of a room, and the wall behind it up to the next room. */
-type Side = { edge: [Point, Point]; outwards: Point; wall: Outline };
+type Side = {
+  edge: [Point, Point];
+  outwards: Point;
+  /** How thick the wall is where it begins and ends. */
+  thickness: [number, number];
+  wall: Outline;
+};
+
+/**
+ * Where two walls meet, there is a piece of them which is next to no room. It
+ * only turns to glass if both do, or else one of them would have a gap.
+ */
+type Joint = { between: [Side, Side]; piece: Outline };
 
 // what turns to glass still has a bit of a color, in particular at its edges and
 // its upper side
@@ -60,7 +72,7 @@ export const WALL_HEIGHT = 2.75;
 const HIDDEN = { glass: 1.2, solid: 0.35 };
 
 // how thick a wall is at most, between two rooms and to the outside
-const MAX_THICKNESS = { inside: 0.7, outside: 0.45 };
+const MAX_THICKNESS = { inside: 0.8, outside: 0.45 };
 
 // in how small steps the walls are looked for
 const STEP = 0.05;
@@ -136,10 +148,69 @@ const getSides = (room: Outline, rooms: Outline[]): Side[] =>
     return {
       edge: [start, end],
       outwards,
+      thickness: [getThickness(STEP), getThickness(length - STEP)],
       // a bit into the room, as what's drawn has soft edges
       wall: [getSpot(0, -STEP), ...back, getSpot(length, -STEP)],
     };
   });
+
+/** From a point, some way into a direction. */
+const move = ([x, y]: Point, [toX, toY]: Point, way: number): Point => [
+  x + toX * way,
+  y + toY * way,
+];
+
+/** The corners of a room: from the end of each side to the start of the next. */
+const getCorners = (sides: Side[]): Joint[] =>
+  sides.map((side, index) => {
+    const next = sides[(index + 1) % sides.length] as Side;
+    const corner = side.edge[1];
+    const out = move(corner, side.outwards, side.thickness[1]);
+
+    return {
+      between: [side, next],
+      piece: [
+        corner,
+        out,
+        move(out, next.outwards, next.thickness[0]),
+        move(corner, next.outwards, next.thickness[0]),
+      ],
+    };
+  });
+
+/** Where a wall goes on in the next room, behind the one between both rooms. */
+const getPassages = (sides: Side[]): Joint[] =>
+  sides.flatMap((side) =>
+    sides.flatMap((next): Joint[] => {
+      const isParallel =
+        side.outwards[0] * next.outwards[0] +
+          side.outwards[1] * next.outwards[1] >
+        0.99;
+      if (side === next || !isParallel) return [];
+
+      // the rooms are drawn in both directions
+      return ([0, 1] as const).flatMap((at) => {
+        const other = at === 0 ? 1 : 0;
+        const [from, to] = [side.edge[at], next.edge[other]];
+        const away = move(from, side.edge[other], -1);
+        const gap: Point = [to[0] - from[0], to[1] - from[1]];
+
+        // not back along the side itself
+        const isAhead = gap[0] * away[0] + gap[1] * away[1] > 0;
+        if (!isAhead || Math.hypot(...gap) > MAX_THICKNESS.inside) return [];
+
+        return {
+          between: [side, next],
+          piece: [
+            from,
+            move(from, side.outwards, side.thickness[at]),
+            move(to, next.outwards, next.thickness[other]),
+            to,
+          ],
+        };
+      });
+    }),
+  );
 
 /**
  * Everything solid: walls and doors, later also the furniture. Whatever is in
@@ -172,6 +243,10 @@ export const createSolids = (
   map.flipY = false;
 
   const sides = new Map(rooms.map((room) => [room, getSides(room, rooms)]));
+  const joints = [
+    ...Array.from(sides.values()).flatMap((ofRoom) => getCorners(ofRoom)),
+    ...getPassages(Array.from(sides.values()).flat()),
+  ];
 
   const paint = (outline: Outline) => {
     context?.beginPath();
@@ -209,7 +284,14 @@ export const createSolids = (
       ? (sides.get(seenRoom) ?? [])
       : Array.from(sides.values()).flat();
 
-    for (const { edge, outwards, wall } of seenSides) {
+    const setGlassiness = (glassiness: number) => {
+      context.fillStyle = `rgb(${255 * glassiness} 0 0)`;
+      context.strokeStyle = context.fillStyle;
+    };
+
+    const glass = new Map<Side, number>();
+    for (const side of seenSides) {
+      const { edge, outwards, wall } = side;
       const [start, end] = edge;
       const distance =
         (eye.x - start[0]) * outwards[0] + (eye.y - start[1]) * outwards[1];
@@ -220,11 +302,16 @@ export const createSolids = (
       );
       if (glassiness === 0) continue;
 
-      context.fillStyle = `rgb(${255 * glassiness} 0 0)`;
-      context.strokeStyle = context.fillStyle;
+      glass.set(side, glassiness);
+      setGlassiness(glassiness);
       paint(wall);
       // also other walls in front of it
       if (seenRoom) paint([start, end, getNearest(end), getNearest(start)]);
+    }
+
+    for (const { between, piece } of joints) {
+      setGlassiness(Math.min(...between.map((side) => glass.get(side) ?? 0)));
+      paint(piece);
     }
 
     map.needsUpdate = true;
