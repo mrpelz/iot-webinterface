@@ -1,5 +1,3 @@
-import './screen.css';
-
 import { sfArrowUturnBackward } from '@bradleyhodges/sfsymbols/sfArrowUturnBackward';
 import { sfChevronBackward } from '@bradleyhodges/sfsymbols/sfChevronBackward';
 import { sfInsetFilledLeadingthirdRectangle } from '@bradleyhodges/sfsymbols/sfInsetFilledLeadingthirdRectangle';
@@ -152,8 +150,7 @@ export const Screen: FunctionComponent<{
           <Page.Root
             // pulled down, it shows what's behind it (see `Viewport.Overscroll`)
             followsBounce
-            className="screen-page"
-            data-on-picture={isOnPicture ? '' : undefined}
+            background={isOnPicture ? 'none' : undefined}
             fill={isFilling}
           >
             {isFilling ? (
