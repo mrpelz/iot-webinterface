@@ -46,13 +46,22 @@ export const createSurfaces = (
     [balcony.max[0] + 0.005, balcony.max[1] - 0.001],
   );
 
+  // covered with metal, from the windows on
+  const isStep = isWithin(
+    [balcony.step.min[0] - 0.08, balcony.step.min[1]],
+    [balcony.step.max[0] + 0.001, balcony.step.max[1]],
+  );
+
   const ground = tsl.select(
     isTerrace,
     terrace.floor,
     tsl.select(isBalcony, balcony.floor, 0),
   );
-  // the ground below the walls is like them
-  const isFloor = z.lessThan(ground.add(0.01)).and(tsl.frontFacing);
+  // the ground below the walls is like them, and so is the edge of the floor
+  const isFloor = z
+    .lessThan(ground.add(0.01))
+    .and(tsl.frontFacing)
+    .and(tsl.normalGeometry.z.greaterThan(0.5).or(isTerrace).or(isBalcony));
 
   // From afar, a joint is narrower than a pixel. Then it's drawn as wide as one,
   // but fainter.
@@ -93,7 +102,11 @@ export const createSurfaces = (
   const floor = tsl.select(
     isTerrace,
     withJoints(colors.slabs, JOINTS.slabs),
-    tsl.select(isBalcony, paint(colors.paint), inside),
+    tsl.select(
+      isBalcony,
+      paint(colors.paint),
+      tsl.select(isStep, paint(colors.steel), inside),
+    ),
   );
   const wall = tsl.select(
     isTerrace,

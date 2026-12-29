@@ -26,6 +26,8 @@ export const balcony = {
   floor: -0.15,
   max: [14.43, 13.44],
   min: [12.79, 9.376],
+  /** From the floor of the flat down to its own, as wide as the windows. */
+  step: { max: [12.79, 12.838], min: [12.664, 9.709] },
   /** Of concrete, `height` is from its floor on. */
   wall: { depth: 0.29, height: 0.94 },
 } as const;

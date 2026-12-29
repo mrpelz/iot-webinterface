@@ -145,6 +145,10 @@ const createOutside = (/** @type {boolean} */ hasBars) =>
         )
       : [],
     createFloor(balcony),
+    createBox(
+      [balcony.step.min[0], balcony.step.min[1], balcony.floor],
+      [balcony.step.max[0], balcony.step.max[1], 0],
+    ),
     // the wall of the balcony, on its floor
     createBox(
       [balcony.max[0] - balcony.wall.depth, balcony.min[1], balcony.floor],
