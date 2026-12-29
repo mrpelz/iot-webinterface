@@ -27,7 +27,6 @@ type SolidMaterials = {
   /** Only how far away it is, for the glass. */
   depth: Material;
   glass: Material;
-  order: number;
   solid: Material;
 };
 
@@ -37,10 +36,6 @@ export type CreateSolidMaterials = (
   options?: {
     /** Where it is: then all of it is either solid or glass, as the wall there. */
     at?: Node<'vec2'>;
-    /** From solid (0) to glass (1). By default as much as it's in the way. */
-    glassiness?: Node<'float'>;
-    /** What is glass is seen through all glass with a higher one. */
-    order?: number;
   },
 ) => SolidMaterials;
 
@@ -246,14 +241,13 @@ export const createSolids = (
 
   const createSolidMaterials: CreateSolidMaterials = (
     color,
-    { at = place.xy, glassiness, order = 2 } = {},
+    { at = place.xy } = {},
   ) => {
-    const inTheWay = tsl
+    const glassiness = tsl
       .texture(map, at.sub(AREA.start).div(AREA.size))
       // the floor never is
       .r.mul(tsl.step(0.01, place.z));
-    const share = glassiness ?? inTheWay;
-    const isGlass = share.greaterThan(0.01);
+    const isGlass = glassiness.greaterThan(0.01);
 
     // also from inside, for the ground below a wall of glass
     const solid = createMaterial(color, { side: three.DoubleSide });
@@ -273,18 +267,18 @@ export const createSolids = (
     depth.maskNode = isGlass;
 
     const glass = createMaterial(
-      tsl.mix(color, tsl.color(GLASS_COLOR), share),
+      tsl.mix(color, tsl.color(GLASS_COLOR), glassiness),
       { depthWrite: false, transparent: true },
     );
     glass.maskNode = isGlass;
-    glass.opacityNode = tsl.mix(1, opacity, share);
+    glass.opacityNode = tsl.mix(1, opacity, glassiness);
 
-    return { depth, glass, order, solid };
+    return { depth, glass, solid };
   };
 
   const createSolid: CreateSolid = (
     geometry,
-    { depth, glass, order, solid },
+    { depth, glass, solid },
     castShadow = true,
   ) => {
     const group = new three.Group();
@@ -298,8 +292,8 @@ export const createSolids = (
     };
 
     add(solid, 0).castShadow = castShadow;
-    add(depth, order);
-    add(glass, order + 0.5);
+    add(depth, 2);
+    add(glass, 2.5);
 
     return group;
   };

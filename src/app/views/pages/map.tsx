@@ -43,7 +43,10 @@ const getFreePlace = (room: MapRoom, index: number): Point => {
 
 type Position = { x: number; y: number };
 
-/** Everyone whose room is known, those out of sight just somewhere in there. */
+/**
+ * Everyone whose room is known. Those out of sight are where they were seen last,
+ * if that was in the same room, or just somewhere in there.
+ */
 const usePeopleOnMap = (): (NamedPerson & PersonOnMap)[] => {
   const people = usePeople();
 
@@ -56,24 +59,45 @@ const usePeopleOnMap = (): (NamedPerson & PersonOnMap)[] => {
     ),
   );
 
-  return people.flatMap((person) => {
-    const { key, kind, seen } = person;
-    const room = person.room && mapRooms[person.room];
+  const lastPlaces = useRef(
+    new Map<string, { place: Point; room: RoomName }>(),
+  );
+
+  const located = people.flatMap((person) => {
+    const { kind, name, room: roomName } = person;
+    const room = roomName && mapRooms[roomName];
     if (!room) return [];
 
-    const position = positions.get(key);
-    const outOfSight = people.filter(
-      (other) => other.room === person.room && !positions.get(other.key),
-    );
+    // The tracker's key is made up for someone it isn't sure about, and changes
+    // once it is. So those with a name are told apart by that.
+    const key = name ?? person.key;
+
+    const position = positions.get(person.key);
+    if (position) {
+      const place = getPlace(room, position);
+      lastPlaces.current.set(key, { place, room: roomName });
+    }
+    const last = lastPlaces.current.get(key);
 
     return {
-      isSeen: seen,
+      isSeen: Boolean(position),
       key,
       kind,
       label: getPersonName(person),
-      place: position
-        ? getPlace(room, position)
-        : getFreePlace(room, outOfSight.indexOf(person)),
+      place: last?.room === roomName ? last.place : undefined,
+      room,
+    };
+  });
+
+  return located.map((person) => {
+    const { place, room } = person;
+    const others = located.filter(
+      (other) => !other.place && other.room === room,
+    );
+
+    return {
+      ...person,
+      place: place ?? getFreePlace(room, others.indexOf(person)),
     };
   });
 };

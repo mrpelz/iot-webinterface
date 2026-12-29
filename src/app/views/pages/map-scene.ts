@@ -633,16 +633,12 @@ export const showMap = async (
    */
 
   const createMarker = ({ key, place }: PersonOnMap): Marker => {
-    const { figure, setSeen: setPersonSeen } = createFigure(
-      key,
-      createSolid,
-      createSolidMaterials,
-    );
+    const person = createFigure(key, createMaterial);
     const target = new three.Vector3(...place, 0);
-    figure.position.copy(target);
-    plan.add(figure);
+    person.figure.position.copy(target);
+    plan.add(person.figure);
 
-    return { figure, setSeen: setPersonSeen, target };
+    return { ...person, target };
   };
 
   const setPeople = (people: PersonOnMap[]) => {
@@ -747,7 +743,8 @@ export const showMap = async (
   const movePeople = () => {
     let isMoving = false;
 
-    for (const { figure, target } of markers.values()) {
+    for (const { fade, figure, target } of markers.values()) {
+      if (fade()) isMoving = true;
       if (figure.position.distanceTo(target) < 0.01) continue;
 
       // looking to where they go
