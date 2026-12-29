@@ -18,8 +18,8 @@ import { useLabel } from './map-labels.js';
 import type { MapScene } from './map-scene.js';
 
 // what is also shown from afar while it's on
-const isSeenFromAfar = (object?: object) => {
-  const { $, topic } = (object ?? {}) as { $?: string; topic?: string };
+const isSeenFromAfar = (object: object = {}) => {
+  const { $, topic } = object as { $?: string; topic?: string };
 
   return topic === 'lighting' || $ === 'window';
 };

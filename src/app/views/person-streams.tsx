@@ -14,6 +14,7 @@ import { useDateFromEpoch, useElapsedLabel } from '../hooks/use-time-label.js';
 import { TTrackedPerson } from '../objects.js';
 import { building$ } from '../state/navigation.js';
 import { getName, locale$, t } from '../state/translation.js';
+import { NBSP } from '../util/string.js';
 import { Key, ObjectName } from './key.js';
 import { Stream } from './stream.js';
 
@@ -35,7 +36,7 @@ type Sighting = {
 };
 
 export const getHeightLabel = (heightM: number): string =>
-  `${heightM.toLocaleString(locale$.value, { maximumFractionDigits: 2 })}\u00A0m`;
+  `${heightM.toLocaleString(locale$.value, { maximumFractionDigits: 2 })}${NBSP}m`;
 
 /** Someone followed through all cameras, and what is known about them. */
 const PersonPicture: FunctionComponent<{

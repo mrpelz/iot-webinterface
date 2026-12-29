@@ -8,6 +8,7 @@ import {
 } from '../i18n/mapping.js';
 import { TBinarySensor, TNumericSensor, TOpenSensor } from '../objects.js';
 import { getName, locale$, t } from '../state/translation.js';
+import { NBSP } from '../util/string.js';
 import { useTypedEmitter } from './use-api.js';
 import { useDateFromEpoch, useElapsedLabel } from './use-time-label.js';
 
@@ -75,7 +76,7 @@ export const getValueLabel = (
     ...options,
   }).format(value);
 
-  return [label, unit ? getName(unit) : []].flat().join('\u00A0');
+  return [label, unit ? getName(unit) : []].flat().join(NBSP);
 };
 
 type Measurement = Pick<TNumericSensor, 'main' | 'metricStaleness'>;

@@ -22,7 +22,7 @@ const wrapSw = (sw: ServiceWorker) => {
     // the `ServiceWorkerContainer`, never at the `ServiceWorker` itself
     addEventListener: (...args) =>
       navigator.serviceWorker.addEventListener(...args),
-    postMessage: (message, transfer) => sw.postMessage(message, transfer ?? []),
+    postMessage: (message, transfer = []) => sw.postMessage(message, transfer),
     removeEventListener: (...args) =>
       navigator.serviceWorker.removeEventListener(...args),
   });

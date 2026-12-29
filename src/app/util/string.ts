@@ -1,3 +1,5 @@
+export const NBSP = '\u00A0';
+
 export const capitalize = (input: string): string => {
   const [firstLetter, ...rest] = input.split('');
   if (!firstLetter) return '';
@@ -27,4 +29,4 @@ export const camelCaseToWords = (input: string): string[] => {
 
 // the space doesn't break
 export const getPercentage = (share: number): string =>
-  `${Math.round(share * 100)}\u00A0%`;
+  `${Math.round(share * 100)}${NBSP}%`;

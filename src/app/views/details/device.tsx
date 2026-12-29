@@ -133,8 +133,8 @@ const FunctionsSection: FunctionComponent<{ device: TDevice }> = ({
 
     const result: [string, AnyObject][] = [];
 
-    for (const [prefix, container] of containers) {
-      for (const [key, object] of Object.entries(container ?? {})) {
+    for (const [prefix, container = {}] of containers) {
+      for (const [key, object] of Object.entries(container)) {
         if (object?.level !== Level.PROPERTY) continue;
 
         result.push([`${prefix}${key}`, object]);

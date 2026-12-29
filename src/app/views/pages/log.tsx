@@ -222,8 +222,8 @@ export const Log: FunctionComponent<{
 
   // what is chosen is remembered, unless a source was asked for
   const [storedSource, storeSource] = useLocalStorage<string>(`${path}-source`);
-  const [chosenSource, chooseSource] = useState(givenSource);
-  const source = chosenSource ?? storedSource ?? ALL_SOURCES;
+  const [chosenSource = storedSource, chooseSource] = useState(givenSource);
+  const source = chosenSource ?? ALL_SOURCES;
   const setSource = givenSource ? chooseSource : storeSource;
   const sources = useMemo(
     () =>
