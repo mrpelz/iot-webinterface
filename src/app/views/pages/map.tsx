@@ -1,20 +1,21 @@
 import './map.css';
 
 import { sfViewfinder } from '@bradleyhodges/sfsymbols/sfViewfinder';
-import { Button, Symbol, useAnchorSize, useSizeClass } from '@mrpelz/uikit-ish';
-import { FunctionComponent } from 'preact';
+import { Button, Symbol, useAnchorSize } from '@mrpelz/uikit-ish';
+import { FunctionComponent, RefObject } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
 import { useTypedEmitter, useTypedEmitters } from '../../hooks/use-api.js';
 import { getPersonName, usePeople } from '../../hooks/use-people.js';
 import { useIsShown } from '../../hooks/use-route.js';
+import { useWidth } from '../../hooks/use-width.js';
 import { TOpenSensor, TRoomTracking } from '../../objects.js';
 import { select, selection$ } from '../../state/map.js';
 import { building$, RoomName, rooms$ } from '../../state/navigation.js';
 import { getName, t } from '../../state/translation.js';
 import { getMember } from './map-elements.js';
-import { ISLAND_WIDTH } from './map-island.js';
+import { ISLAND_WIDTH, isTooNarrow } from './map-island.js';
 import { SunOnMap } from './map-light.js';
 import { Markers } from './map-markers.js';
 import { openings } from './map-openings.js';
@@ -174,16 +175,14 @@ export const RotatingMap: FunctionComponent = () => (
 );
 
 /** How much of the map the island covers, see `MapIsland`. */
-const useCover = () => {
-  const isCompact = useSizeClass() === 'compact';
+const useCover = (map: RefObject<Element | null>) => {
+  const isBelow = isTooNarrow(useWidth(map));
   const height = useAnchorSize('block-end');
 
   return useMemo(
     () =>
-      isCompact
-        ? { bottom: height, left: 0 }
-        : { bottom: 0, left: ISLAND_WIDTH },
-    [height, isCompact],
+      isBelow ? { bottom: height, left: 0 } : { bottom: 0, left: ISLAND_WIDTH },
+    [height, isBelow],
   );
 };
 
@@ -195,7 +194,8 @@ export const HomeMap: FunctionComponent = () => {
   const { key, room } = selection$.value;
   useEffect(() => scene?.focus(room), [room, scene]);
 
-  const cover = useCover();
+  const ref = useRef<HTMLDivElement>(null);
+  const cover = useCover(ref);
   useEffect(() => scene?.setInsets(cover), [cover, scene]);
 
   return (
@@ -212,19 +212,24 @@ export const HomeMap: FunctionComponent = () => {
         )}
         onLoad={setScene}
       />
-      {scene ? (
-        <Markers
-          room={room}
-          scene={scene}
-          selected={key}
-        />
-      ) : null}
+      <div
+        ref={ref}
+        className="map-markers"
+      >
+        {scene ? (
+          <Markers
+            room={room}
+            scene={scene}
+            selected={key}
+          />
+        ) : null}
+      </div>
       {isTurned ? (
         <Button.Root
           aria-label={t(($) => $.resetView)}
           className="map-reset"
           shape="circle"
-          // above the island on a phone, as far as there is room
+          // above the island, as far as there is room
           style={{ insetBlockEnd: `min(${cover.bottom + 16}px, 50%)` }}
           variant="glass"
           onClick={() => scene?.focus(room)}

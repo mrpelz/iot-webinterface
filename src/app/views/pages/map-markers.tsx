@@ -94,7 +94,7 @@ export const Markers: FunctionComponent<{
   scene: MapScene;
   selected?: string;
 }> = ({ room, scene, selected }) => (
-  <div className="map-markers">
+  <>
     {elements$.value.map((element) => (
       <ElementMarker
         key={element.key}
@@ -104,5 +104,5 @@ export const Markers: FunctionComponent<{
         scene={scene}
       />
     ))}
-  </div>
+  </>
 );

@@ -9,10 +9,11 @@ import {
   Viewport,
 } from '@mrpelz/uikit-ish';
 import { ComponentChildren, FunctionComponent } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 
 import { AnyObject, getId } from '../../api.js';
 import { EditingContext, notEditing } from '../../hooks/use-card-layout.js';
+import { useWidth } from '../../hooks/use-width.js';
 import { TextKey } from '../../i18n/main.js';
 import { selection$, selectLess } from '../../state/map.js';
 import { building$, RoomName, rooms$, root$ } from '../../state/navigation.js';
@@ -28,6 +29,9 @@ import { findElement, MapElement } from './map-elements.js';
 
 /** With its distance to the edge, where it's a panel at the side. */
 export const ISLAND_WIDTH = 385;
+
+/** Whether there is hardly any map left next to it, so it's at the bottom. */
+export const isTooNarrow = (width: number): boolean => width < 2 * ISLAND_WIDTH;
 
 const HeaderButton: FunctionComponent<{
   i18nKey: TextKey;
@@ -90,8 +94,8 @@ const ElementName: FunctionComponent<{ element: MapElement }> = ({
 );
 
 /**
- * Tells about what is selected on the map, or about all of it. On a phone it's
- * at the bottom, elsewhere at the side.
+ * Tells about what is selected on the map, or about all of it: at the bottom, or
+ * at the side where there is enough room.
  */
 export const MapIsland: FunctionComponent = () => {
   const { key, room } = selection$.value;
@@ -104,14 +108,20 @@ export const MapIsland: FunctionComponent = () => {
   const page = thing && getDetailsKind(thing) === 'page' && getId(thing);
   const route = element ? page : (room ?? 'global');
 
+  const ref = useRef<HTMLDivElement>(null);
+
   // something else is to be seen at once
   const firstStop = cards.length > 0 ? 'cards' : 'all';
   const [stop, setStop] = useState(firstStop);
   useEffect(() => setStop(firstStop), [firstStop, key, room]);
 
   return (
-    <Viewport.BlockEnd edgeEffect="none">
+    <Viewport.BlockEnd
+      ref={ref}
+      edgeEffect="none"
+    >
       <Island.Root
+        compact={isTooNarrow(useWidth(ref))}
         snapPoint={stop}
         onSnapPointChange={setStop}
       >

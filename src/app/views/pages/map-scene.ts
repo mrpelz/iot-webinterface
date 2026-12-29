@@ -886,10 +886,14 @@ export const showMap = async (
     aim();
   };
 
+  let areInsetsKnown = false;
   // what covers more than half of it is to be read, not to look at the map
   const setInsets = ({ bottom, left }: Insets) => {
     insets = { bottom: Math.min(bottom, element.clientHeight / 2), left };
     aim();
+    // at first, nothing was seen yet
+    if (!areInsetsKnown) fly(1);
+    areInsetsKnown = true;
   };
 
   let isFitted = false;
