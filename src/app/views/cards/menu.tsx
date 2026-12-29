@@ -41,7 +41,7 @@ export const CardMenu: FunctionComponent<{
   items?: ComponentChildren;
   object: object;
 }> = ({ children, items, object }) => {
-  const { isEditing, setEditing } = useContext(EditingContext);
+  const { hasCards, isEditing, setEditing } = useContext(EditingContext);
   const { route } = useContext(RouteContext);
 
   const id = getId(object);
@@ -96,12 +96,16 @@ export const CardMenu: FunctionComponent<{
                 onClick={() => pushRoute(getHierarchyRoute(path))}
               />
             ) : null}
-            <ContextualMenu.Separator />
-            <MenuItem
-              i18nKey="editCards"
-              icon={sfPencil}
-              onClick={() => setEditing(true)}
-            />
+            {hasCards ? (
+              <>
+                <ContextualMenu.Separator />
+                <MenuItem
+                  i18nKey="editCards"
+                  icon={sfPencil}
+                  onClick={() => setEditing(true)}
+                />
+              </>
+            ) : null}
           </ContextualMenu.Popup>
         </ContextualMenu.Positioner>
       </ContextualMenu.Portal>

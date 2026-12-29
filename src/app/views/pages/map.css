@@ -1,19 +1,24 @@
 /* Fills the page next to the sidebar. Its title is below, but visible: only the
    model is opaque. */
-.map {
+.map,
+.map-markers {
   position: absolute;
   inset: 0;
   inset-inline-start: var(--uikit-layout-inset-start, 0);
 }
 
-/* The name of someone on the map, above its place there. */
+/* The name of someone on the map, above its place there. As for all labels,
+   a press goes to the map, which finds what's closest: so it can also be turned
+   from there. */
 .map-person {
   position: absolute;
   padding: 2px 8px;
+  border: none;
   border-radius: 100px;
   background-color: var(--color-ui-system-background);
   box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
   color: var(--color-ui-label);
+  font-family: inherit;
   font-size: var(--font-ui-caption1-size);
   pointer-events: none;
   translate: -50% -100%;
@@ -24,9 +29,8 @@
   opacity: 0.6;
 }
 
-/* The name of a room, in the middle of it. A press goes to the map, which finds
-   the room by itself: so it can also be turned from there. One word
-   per line, as some rooms are narrow. */
+/* The name of a room, in the middle of it. One word per line, as some rooms are
+   narrow. */
 .map-room {
   position: absolute;
   width: min-content;
@@ -43,8 +47,47 @@
   translate: -50% -50%;
 }
 
+.map-markers {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A thing on the map. From afar, there is only a small one of what's on. */
+.map-marker {
+  position: absolute;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 6px;
+  border: none;
+  border-radius: 50%;
+  background-color: rgb(58 58 60 / 85%);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+  color: white;
+  place-items: center;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+.map-marker[data-small] {
+  width: 18px;
+  height: 18px;
+  padding: 3px;
+}
+
+.map-marker[data-on] {
+  background-color: white;
+  color: black;
+}
+
+.map-marker[aria-pressed='true'] {
+  z-index: 1;
+  outline: 3px solid var(--color-ui-system-blue);
+  outline-offset: 2px;
+}
+
 .map-reset {
   position: absolute;
-  inset-block-end: calc(16px + env(safe-area-inset-bottom));
   inset-inline-end: 16px;
 }

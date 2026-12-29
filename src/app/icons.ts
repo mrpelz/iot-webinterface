@@ -210,6 +210,9 @@ export const cardIcons = {
   },
 } satisfies Record<string, CardIcon>;
 
+/** For devices which only have buttons. */
+export const buttonIcon = cardIcons.triggerElement.icon;
+
 /** Outputs and groups are told apart by what they are for (`topic`). */
 export const topicIcons: Record<string, CardIcon> = {
   lighting: { emphasizedIcon: sfLightbulbFill, icon: sfLightbulb },

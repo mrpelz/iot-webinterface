@@ -1,22 +1,25 @@
 import './map.css';
 
 import { sfViewfinder } from '@bradleyhodges/sfsymbols/sfViewfinder';
-import { Button, Symbol } from '@mrpelz/uikit-ish';
+import { Button, Symbol, useAnchorSize, useSizeClass } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
 import { useTypedEmitter, useTypedEmitters } from '../../hooks/use-api.js';
 import { getPersonName, usePeople } from '../../hooks/use-people.js';
 import { useIsShown } from '../../hooks/use-route.js';
 import { TOpenSensor, TRoomTracking } from '../../objects.js';
+import { select, selection$ } from '../../state/map.js';
 import { building$, RoomName, rooms$ } from '../../state/navigation.js';
-import { pushRoute } from '../../state/stacks.js';
 import { getName, t } from '../../state/translation.js';
+import { getMember } from './map-elements.js';
+import { ISLAND_WIDTH } from './map-island.js';
 import { SunOnMap } from './map-light.js';
+import { Markers } from './map-markers.js';
 import { openings } from './map-openings.js';
 import { getCenter, getPlace, MapRoom, mapRooms, Point } from './map-rooms.js';
-import { PersonOnMap, RoomOnMap, showMap } from './map-scene.js';
+import { MapScene, PersonOnMap, RoomOnMap, showMap } from './map-scene.js';
 
 // next to each other, if there are several
 const getFreePlace = (room: MapRoom, index: number): Point => {
@@ -51,6 +54,7 @@ const usePeopleOnMap = (): PersonOnMap[] => {
     );
 
     return {
+      canBePressed: Boolean(getMember(key)),
       isSeen: seen,
       key,
       kind,
@@ -120,29 +124,31 @@ const useSunOnMap = (): SunOnMap => {
     : DEFAULT_SUN;
 };
 
-export const HomeMap: FunctionComponent<{ isRotating?: boolean }> = ({
-  isRotating = false,
-}) => {
+type MapOptions = Parameters<typeof showMap>[1];
+
+const ROTATING: MapOptions = { isRotating: true };
+
+const LiveMap: FunctionComponent<{
+  onLoad?: (scene: MapScene) => void;
+  options: MapOptions;
+}> = ({ onLoad, options }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const [scene, setScene] = useState<Awaited<ReturnType<typeof showMap>>>();
-  const [isTurned, setTurned] = useState(false);
+  const [scene, setScene] = useState<MapScene>();
 
   useEffect(() => {
     const { current: element } = ref;
     if (!element) return undefined;
 
-    const showing = showMap(
-      element,
-      isRotating
-        ? { isRotating }
-        : { onRoomClick: pushRoute, onTurn: () => setTurned(true) },
-    );
-    showing.then(setScene);
+    const showing = showMap(element, options);
+    showing.then((next) => {
+      setScene(next);
+      onLoad?.(next);
+    });
 
     return () => {
       showing.then(({ remove }) => remove());
     };
-  }, [isRotating]);
+  }, [onLoad, options]);
 
   const people = usePeopleOnMap();
   const rooms = useRoomsOnMap();
@@ -155,21 +161,73 @@ export const HomeMap: FunctionComponent<{ isRotating?: boolean }> = ({
   });
 
   return (
+    <div
+      ref={ref}
+      className="map"
+    />
+  );
+};
+
+/** The map turning by itself, only to be looked at. */
+export const RotatingMap: FunctionComponent = () => (
+  <LiveMap options={ROTATING} />
+);
+
+/** How much of the map the island covers, see `MapIsland`. */
+const useCover = () => {
+  const isCompact = useSizeClass() === 'compact';
+  const height = useAnchorSize('block-end');
+
+  return useMemo(
+    () =>
+      isCompact
+        ? { bottom: height, left: 0 }
+        : { bottom: 0, left: ISLAND_WIDTH },
+    [height, isCompact],
+  );
+};
+
+/** The map as a page: what is pressed there gets selected, for the island. */
+export const HomeMap: FunctionComponent = () => {
+  const [scene, setScene] = useState<MapScene>();
+  const [isTurned, setTurned] = useState(false);
+
+  const { key, room } = selection$.value;
+  useEffect(() => scene?.focus(room), [room, scene]);
+
+  const cover = useCover();
+  useEffect(() => scene?.setInsets(cover), [cover, scene]);
+
+  return (
     <>
-      <div
-        ref={ref}
-        className="map"
+      <LiveMap
+        options={useMemo(
+          () => ({
+            onPersonClick: (person) =>
+              select({ ...selection$.peek(), key: person }),
+            onRoomClick: (name) => select({ room: name }),
+            onTurn: setTurned,
+          }),
+          [],
+        )}
+        onLoad={setScene}
       />
+      {scene ? (
+        <Markers
+          room={room}
+          scene={scene}
+          selected={key}
+        />
+      ) : null}
       {isTurned ? (
         <Button.Root
           aria-label={t(($) => $.resetView)}
           className="map-reset"
           shape="circle"
+          // above the island on a phone, as far as there is room
+          style={{ insetBlockEnd: `min(${cover.bottom + 16}px, 50%)` }}
           variant="glass"
-          onClick={() => {
-            scene?.reset();
-            setTurned(false);
-          }}
+          onClick={() => scene?.focus(room)}
         >
           <Button.Icon>
             <Symbol icon={sfViewfinder} />

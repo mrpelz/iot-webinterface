@@ -93,10 +93,12 @@ const MapButton: FunctionComponent = () => {
 };
 
 export const Screen: FunctionComponent<{
+  /** Stays above the page, at its bottom. */
+  bottom?: ComponentChildren;
   isOnPicture?: boolean;
   overscroll?: ComponentChildren;
   title: ComponentChildren;
-}> = ({ children, isOnPicture = false, overscroll, title }) => {
+}> = ({ bottom, children, isOnPicture = false, overscroll, title }) => {
   const isRoot = useContext(RouteContext).index === 0;
   const isOnline = api.isWebsocketOnline$.value;
 
@@ -151,6 +153,7 @@ export const Screen: FunctionComponent<{
             {children}
             <Viewport.Padding edge="block-end" />
           </Page.Root>
+          {bottom}
         </Header.Root>
       </PageLayoutContext.Provider>
     </EditingContext.Provider>

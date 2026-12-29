@@ -13,7 +13,7 @@ import {
   setScreensaverActive,
 } from '../state/screensaver.js';
 import { locale$ } from '../state/translation.js';
-import { HomeMap } from './pages/map.js';
+import { RotatingMap } from './pages/map.js';
 
 const TimeCard: FunctionComponent = () => {
   const locale = locale$.value;
@@ -55,7 +55,7 @@ export const Screensaver: FunctionComponent = () => {
     >
       {isActive ? (
         <>
-          <HomeMap isRotating />
+          <RotatingMap />
           <TimeCard />
         </>
       ) : null}

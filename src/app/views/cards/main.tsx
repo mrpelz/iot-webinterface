@@ -1,7 +1,7 @@
 import './main.css';
 
 import { Grid, Typography, useTextActionsPrevention } from '@mrpelz/uikit-ish';
-import { FunctionComponent, VNode } from 'preact';
+import { createContext, FunctionComponent, VNode } from 'preact';
 import { useContext, useId, useRef } from 'preact/hooks';
 
 import { AnyObject, getId } from '../../api.js';
@@ -230,6 +230,9 @@ export const Cards: FunctionComponent = ({ children }) => {
   );
 };
 
+/** What there are cards of already, right above some details. */
+export const ShownCardsContext = createContext<readonly object[]>([]);
+
 /** The cards of some objects, what there is no card for is left out. */
 export const CardSection: FunctionComponent<{
   /** What they are, a text or a room. */
@@ -237,12 +240,15 @@ export const CardSection: FunctionComponent<{
   objects: object[];
 }> = ({ i18nKey, objects }) => {
   const { isEditing } = useContext(EditingContext);
+  const shownBefore = useContext(ShownCardsContext);
   const titleId = useId();
 
   const cards = new Map(
     objects.map((object) => [getId(object), getCard(object as AnyObject)]),
   );
-  const withCard = objects.filter((object) => cards.get(getId(object)));
+  const withCard = objects.filter(
+    (object) => cards.get(getId(object)) && !shownBefore.includes(object),
+  );
 
   const layout = useSectionLayout(
     i18nKey ?? 'main',

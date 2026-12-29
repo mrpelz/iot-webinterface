@@ -61,13 +61,16 @@ export const getGapKind = (id: string): GapKind | undefined => {
   return kind === 'break' || kind === 'spacer' ? kind : undefined;
 };
 
-/** Whether the cards of a page are being edited. */
-export const EditingContext = createContext<Editing>({
+/** For cards which can't be edited. */
+export const notEditing: Editing = {
   hasCards: false,
   isEditing: false,
   setEditing: () => undefined,
   setHasCards: () => undefined,
-});
+};
+
+/** Whether the cards of a page are being edited. */
+export const EditingContext = createContext<Editing>(notEditing);
 
 /** Kept by the screen: what starts and ends it is in the toolbar. */
 export const useEditing = (): Editing => {

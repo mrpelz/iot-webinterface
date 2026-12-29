@@ -26,6 +26,7 @@ import { FloorPlan } from '../pages/floor-plan.js';
 import { Hierarchy } from '../pages/hierarchy.js';
 import { Log } from '../pages/log.js';
 import { HomeMap } from '../pages/map.js';
+import { MapIsland } from '../pages/map-island.js';
 import { Test } from '../pages/navigation-test.js';
 import { Quote } from '../pages/quote.js';
 import { Global, Room } from '../pages/room.js';
@@ -123,6 +124,7 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
 
   return (
     <Screen
+      bottom={route === 'map' ? <MapIsland /> : undefined}
       isOnPicture={isKnownPage && isLoaded(getBackground(route))}
       overscroll={route === 'global' ? <Quote /> : undefined}
       title={getName(route)}

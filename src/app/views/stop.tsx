@@ -3,7 +3,7 @@ import './stop.css';
 import { ComponentChildren, createContext, FunctionComponent } from 'preact';
 import { useContext } from 'preact/hooks';
 
-type Name = 'all' | 'summary';
+type Name = 'all' | 'cards' | 'summary';
 
 type CreateStop = (
   name: Name,

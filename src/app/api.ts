@@ -221,6 +221,13 @@ export class Api {
     );
   }
 
+  /** Whether an object can be found somewhere in a place of the hierarchy. */
+  isWithin(id: string, place: PropertyKey[]): boolean {
+    return this._findPaths(id).some((path) =>
+      place.every((segment, index) => segment === path[index]),
+    );
+  }
+
   match<
     P extends object,
     E,

@@ -5,6 +5,8 @@ import type {
   MeshLambertNodeMaterialParameters,
   Node,
   Object3D,
+  Vector2,
+  Vector3,
 } from 'three/webgpu';
 
 import floorPlanSTL from '../../../common/assets/floor-plan/floor-plan_no_ceilings.stl';
@@ -56,8 +58,18 @@ const groundHeights = { area: 0.04, room: 0.02 };
 // a finger moving further than that (in px) turns the map, it's no press
 const PRESS_TOLERANCE = 5;
 
+// how far from a label (in px) a press still counts for it
+const LABEL_REACH = 8;
+
+// from how far above a room is looked at, the angle to straight down
+const ROOM_ANGLE = 35;
+
+// how much of the way is left out in each frame, so it gets slower at its end
+const SPEED = 0.15;
+
 /** Someone on the map, a bit transparent if no camera sees them. */
 export type PersonOnMap = Pick<Person, 'kind'> & {
+  canBePressed: boolean;
   isSeen: boolean;
   key: string;
   label: string;
@@ -70,6 +82,12 @@ export type RoomOnMap = {
   name: RoomName;
   occupiedAreas: string[];
 };
+
+/** What covers the map at its edges, in px. */
+export type Insets = { bottom: number; left: number };
+
+/** A place in the model, in m. */
+export type Place = readonly [x: number, y: number, height: number];
 
 /** What's on the map: the state of `openings` is in the same order as they are. */
 export type ShownOnMap = {
@@ -110,6 +128,17 @@ const loadThree = () =>
     ),
   ]);
 
+export type MapScene = {
+  /** Keeps an element at a place on the map, until what it returns is called. */
+  addLabel: (label: HTMLElement, place: Place) => () => void;
+  /** Flies to a room, or to where all of the map is seen. */
+  focus: (room?: RoomName) => void;
+  remove: () => void;
+  /** Keeps clear of what covers the map. */
+  setInsets: (insets: Insets) => void;
+  update: (shown: ShownOnMap) => void;
+};
+
 /**
  * Shows the map in an element, with its rooms and the people in there. It's
  * turned by hand, or by itself.
@@ -118,20 +147,18 @@ export const showMap = async (
   element: HTMLElement,
   {
     isRotating = false,
+    onPersonClick,
     onRoomClick,
     onTurn,
   }: {
     isRotating?: boolean;
-    onRoomClick?: (name: RoomName) => void;
-    /** After it was turned, moved or zoomed by hand. */
-    onTurn?: () => void;
+    onPersonClick?: (key: string) => void;
+    /** Without a name for a press next to the rooms. */
+    onRoomClick?: (name?: RoomName) => void;
+    /** Whether it was turned, moved or zoomed by hand since the last flight. */
+    onTurn?: (isTurned: boolean) => void;
   },
-): Promise<{
-  remove: () => void;
-  /** Back to how it was at first. */
-  reset: () => void;
-  update: (shown: ShownOnMap) => void;
-}> => {
+): Promise<MapScene> => {
   const [three, tsl, { OrbitControls }, { STLLoader }] = await loadThree();
 
   const loader = new STLLoader();
@@ -252,7 +279,7 @@ export const showMap = async (
   controls.screenSpacePanning = false;
   // towards the fingers, not the middle
   controls.zoomToCursor = true;
-  controls.maxTargetRadius = radius / 2;
+  controls.maxTargetRadius = radius;
 
   const limitAngle = () => {
     controls.maxPolarAngle = three.MathUtils.degToRad(
@@ -267,26 +294,129 @@ export const showMap = async (
   };
   controls.addEventListener('change', limitAngle);
 
-  // from as far away as needed to see all of it, whatever the screen's shape
-  const fitCamera = (aspect: number) => {
-    const height = Math.tan(three.MathUtils.degToRad(camera.fov / 2));
-    const angle = Math.atan(height * Math.min(1, aspect));
+  /**
+   * FLIGHT to what's to be seen, until a finger takes over
+   */
 
-    controls.maxDistance = radius / Math.sin(angle);
-    camera.position.setLength(controls.maxDistance);
-    limitAngle();
-    controls.update();
-    controls.saveState();
+  let insets: Insets = { bottom: 0, left: 0 };
+  let focused: RoomName | undefined;
+  let isTurned = false;
+
+  // `offset`: how far the middle of the map is from that of the screen, in px
+  type View = { offset: Vector2; position: Vector3; target: Vector3 };
+  let goal: View | undefined;
+
+  // from how far away a sphere fits into what isn't covered
+  const getFittingDistance = (sphereRadius: number) => {
+    const { clientHeight, clientWidth } = element;
+    const { bottom, left } = insets;
+
+    const free = Math.min(clientHeight - bottom, clientWidth - left);
+    const slope =
+      Math.tan(three.MathUtils.degToRad(camera.fov / 2)) *
+      Math.min(1, free / clientHeight);
+
+    return sphereRadius / Math.sin(Math.atan(slope));
   };
-  // also ends after just being pressed
+
+  // all of the flat, or a room as seen from the side where the camera is
+  const getView = (): View => {
+    const { bottom, left } = insets;
+    const offset = new three.Vector2(-left / 2, bottom / 2);
+
+    const room = focused && mapRooms[focused];
+    if (!room) {
+      return {
+        offset,
+        position: new three.Vector3(0, 3, 2).setLength(controls.maxDistance),
+        target: new three.Vector3(),
+      };
+    }
+
+    const target = plan.localToWorld(
+      new three.Vector3(...getCenter(room), WALL_HEIGHT / 2),
+    );
+    const outline = new three.Box2().setFromPoints(
+      room.outline.map((point) => new three.Vector2(...point)),
+    );
+    const distance = getFittingDistance(
+      outline.getSize(new three.Vector2()).length() / 2,
+    );
+    const direction = new three.Spherical(
+      three.MathUtils.clamp(
+        distance,
+        controls.minDistance,
+        controls.maxDistance,
+      ),
+      three.MathUtils.degToRad(ROOM_ANGLE),
+      controls.getAzimuthalAngle(),
+    );
+
+    return {
+      offset,
+      position: new three.Vector3().setFromSpherical(direction).add(target),
+      target,
+    };
+  };
+
+  const setOffset = ({ x: offsetX, y: offsetY }: Vector2) => {
+    const { clientHeight, clientWidth } = element;
+
+    camera.setViewOffset(
+      clientWidth,
+      clientHeight,
+      offsetX,
+      offsetY,
+      clientWidth,
+      clientHeight,
+    );
+  };
+
+  const shownOffset = new three.Vector2();
+
+  const setTurned = (next: boolean) => {
+    if (next !== isTurned) onTurn?.(next);
+    isTurned = next;
+  };
+
+  // while there is a finger on it, or a button of the mouse is held
+  let isHeld = false;
+
+  // `share` is how much it gets closer, 1 to be there at once
+  const fly = (share: number) => {
+    if (!goal) return false;
+    if (isHeld) return true;
+
+    const lastPosition = camera.position.clone();
+    const lastOffset = shownOffset.clone();
+
+    setOffset(shownOffset.lerp(goal.offset, share));
+    // what covers the map also counts after it was turned by hand
+    if (!isTurned) {
+      camera.position.lerp(goal.position, share);
+      controls.target.lerp(goal.target, share);
+      controls.update();
+    }
+
+    const isMoving =
+      camera.position.distanceTo(lastPosition) > 0.001 ||
+      shownOffset.distanceTo(lastOffset) > 0.1;
+    if (!isMoving || share === 1) goal = undefined;
+
+    return isMoving;
+  };
+
+  // a press only pauses the flight, anything else ends it
+  controls.addEventListener('start', () => {
+    isHeld = true;
+  });
+  controls.addEventListener('change', () => {
+    if (isHeld) setTurned(true);
+  });
   controls.addEventListener('end', () => {
     // it may just have come closer
     controls.update();
-
-    const { position0, target, target0 } = controls;
-    const isSame = camera.position.equals(position0) && target.equals(target0);
-
-    if (!isSame) onTurn?.();
+    isHeld = false;
   });
 
   // Seen from outside, a wall hides what's behind it: the more it faces the
@@ -317,17 +447,20 @@ export const showMap = async (
 
   const labels = new Map<HTMLElement, Object3D>();
 
-  const addLabel = (label: HTMLElement, parent: Object3D, height: number) => {
+  const addLabel = (
+    label: HTMLElement,
+    parent: Object3D,
+    [x_, y_, height]: Place,
+  ) => {
     const place = new three.Object3D();
-    place.position.z = height;
+    place.position.set(x_, y_, height);
     parent.add(place);
 
     labels.set(label, place);
-    element.append(label);
   };
 
   const removeLabel = (label: HTMLElement) => {
-    label.remove();
+    labels.get(label)?.removeFromParent();
     labels.delete(label);
   };
 
@@ -378,10 +511,8 @@ export const showMap = async (
     label.disabled = !onRoomClick;
     label.addEventListener('click', () => onRoomClick?.(name));
 
-    const middle = new three.Object3D();
-    middle.position.set(...getCenter(room), 0);
-    plan.add(middle);
-    addLabel(label, middle, 0);
+    addLabel(label, plan, [...getCenter(room), 0]);
+    element.append(label);
 
     return {
       areas: Object.entries(room.areas ?? {}).map(
@@ -427,6 +558,25 @@ export const showMap = async (
     )?.name;
   };
 
+  // what a press is meant for, as labels are too small to be hit
+  const getLabelAt = ({ clientX, clientY }: MouseEvent) => {
+    const distances = Array.from(labels.keys())
+      .filter((label) => label.matches('button:enabled:not(.map-room)'))
+      .map((label) => {
+        const { bottom, left, right, top } = label.getBoundingClientRect();
+        const distance = Math.hypot(
+          Math.max(left - clientX, 0, clientX - right),
+          Math.max(top - clientY, 0, clientY - bottom),
+        );
+
+        return { distance, label };
+      })
+      .filter(({ distance }) => distance < LABEL_REACH)
+      .toSorted((a, b) => a.distance - b.distance);
+
+    return distances.at(0)?.label;
+  };
+
   if (onRoomClick) {
     let pressed = { x: 0, y: 0 };
     const { domElement } = renderer;
@@ -439,9 +589,11 @@ export const showMap = async (
         event.clientX - pressed.x,
         event.clientY - pressed.y,
       );
-      const room = getRoomAt(event);
+      if (distance > PRESS_TOLERANCE) return;
 
-      if (room && distance < PRESS_TOLERANCE) onRoomClick(room);
+      const label = getLabelAt(event);
+      if (label) label.click();
+      else onRoomClick(getRoomAt(event));
     });
   }
 
@@ -457,7 +609,7 @@ export const showMap = async (
     .rotateX(Math.PI / 2)
     .translate(0, 0, PERSON_HEIGHT / 2);
 
-  const createMarker = ({ place }: PersonOnMap) => {
+  const createMarker = ({ canBePressed, key, place }: PersonOnMap) => {
     // it may only turn out later who someone is
     const color = new three.Color();
     const figureMaterial = createMaterial(tsl.uniform(color), {
@@ -471,10 +623,14 @@ export const showMap = async (
     mesh.position.copy(target);
     plan.add(mesh);
 
-    const name = document.createElement('span');
+    const name = document.createElement('button');
     name.className = 'map-person';
+    name.type = 'button';
+    name.disabled = !canBePressed || !onPersonClick;
+    name.addEventListener('click', () => onPersonClick?.(key));
     // above their head
-    addLabel(name, mesh, PERSON_HEIGHT + 0.15);
+    addLabel(name, mesh, [0, 0, PERSON_HEIGHT + 0.15]);
+    element.append(name);
 
     return { color, mesh, name, target };
   };
@@ -488,6 +644,7 @@ export const showMap = async (
       mesh.removeFromParent();
       mesh.material.dispose();
       removeLabel(name);
+      name.remove();
       markers.delete(key);
     }
 
@@ -608,7 +765,7 @@ export const showMap = async (
       const angle = targetAngle - leaf.rotation.z;
       if (Math.abs(angle) < 0.01) continue;
 
-      leaf.rotation.z += angle * 0.15;
+      leaf.rotation.z += angle * SPEED;
       isMoving = true;
     }
 
@@ -626,7 +783,6 @@ export const showMap = async (
     renderer.render(scene, camera);
     placeLabels();
   };
-  if (!isRotating) controls.addEventListener('change', render);
 
   // people don't jump to where they are seen next
   const movePeople = () => {
@@ -635,7 +791,7 @@ export const showMap = async (
     for (const { mesh, target } of markers.values()) {
       if (mesh.position.distanceTo(target) < 0.01) continue;
 
-      mesh.position.lerp(target, 0.15);
+      mesh.position.lerp(target, SPEED);
       isMoving = true;
     }
 
@@ -646,15 +802,23 @@ export const showMap = async (
   let lastTime: number | undefined;
 
   const animate = (time: number) => {
-    const isMoving = [movePeople(), moveLeaves()].some(Boolean);
-    if (isRotating) controls.update((time - (lastTime ?? time)) / 1000);
+    const isMoving = [fly(SPEED), movePeople(), moveLeaves()].some(Boolean);
+    const isGliding = controls.update((time - (lastTime ?? time)) / 1000);
     lastTime = time;
 
     render();
-    frame = isMoving || isRotating ? requestAnimationFrame(animate) : undefined;
+    frame =
+      isMoving || isGliding || isRotating
+        ? requestAnimationFrame(animate)
+        : undefined;
   };
 
   if (isRotating) frame = requestAnimationFrame(animate);
+
+  const requestRender = () => {
+    frame ??= requestAnimationFrame(animate);
+  };
+  controls.addEventListener('change', requestRender);
 
   let lastSun: SunOnMap | undefined;
   const update = ({ areOpen, people, rooms: shownRooms, sun }: ShownOnMap) => {
@@ -669,7 +833,31 @@ export const showMap = async (
     }
     lastSun = sun;
 
-    frame ??= requestAnimationFrame(animate);
+    requestRender();
+  };
+
+  // after what's to be seen, or how much room there is for it, has changed
+  const aim = () => {
+    controls.maxDistance = getFittingDistance(radius);
+    limitAngle();
+
+    goal = getView();
+    requestRender();
+  };
+
+  const focus = (room?: RoomName) => {
+    focused = room;
+    // it's told by what covers the map, and would only be in the way
+    for (const { label, name } of rooms) label.hidden = name === room;
+
+    setTurned(false);
+    aim();
+  };
+
+  // what covers more than half of it is to be read, not to look at the map
+  const setInsets = ({ bottom, left }: Insets) => {
+    insets = { bottom: Math.min(bottom, element.clientHeight / 2), left };
+    aim();
   };
 
   let isFitted = false;
@@ -677,15 +865,17 @@ export const showMap = async (
     const { clientHeight, clientWidth } = element;
     if (!clientHeight || !clientWidth) return;
 
-    const aspect = clientWidth / clientHeight;
-    if (!isFitted) fitCamera(aspect);
-    isFitted = true;
-
-    camera.aspect = aspect;
+    camera.aspect = clientWidth / clientHeight;
     camera.updateProjectionMatrix();
+    setOffset(shownOffset);
 
     renderer.setPixelRatio(devicePixelRatio);
     renderer.setSize(clientWidth, clientHeight);
+
+    aim();
+    // turning by itself, it doesn't fly
+    if (!isFitted || isRotating) fly(1);
+    isFitted = true;
 
     render();
   });
@@ -697,8 +887,7 @@ export const showMap = async (
     if (frame) cancelAnimationFrame(frame);
     resizeObserver.disconnect();
     controls.dispose();
-    for (const label of labels.keys()) removeLabel(label);
-    renderer.domElement.remove();
+    element.replaceChildren();
     renderer.dispose();
 
     plan.traverse((object) => {
@@ -709,5 +898,16 @@ export const showMap = async (
     });
   };
 
-  return { remove, reset: () => controls.reset(), update };
+  return {
+    addLabel: (label, place) => {
+      addLabel(label, plan, place);
+      requestRender();
+
+      return () => removeLabel(label);
+    },
+    focus,
+    remove,
+    setInsets,
+    update,
+  };
 };
