@@ -1,13 +1,14 @@
-import type { Object3D, Vector2, Vector3 } from 'three/webgpu';
+import type { Material, Object3D, Vector2, Vector3 } from 'three/webgpu';
 
 import floorPlanSTL from '../../../common/assets/floor-plan/floor-plan_no_ceilings.stl';
 import closedFloorPlanSTL from '../../../common/assets/floor-plan/floor-plan_with_ceilings.stl';
-import { Person, personColors } from '../../hooks/use-people.js';
+import { Person } from '../../hooks/use-people.js';
 import { RoomName } from '../../state/navigation.js';
 import { LampOnMap, loadLamps } from './map-lamps.js';
 import { createLeaves } from './map-leaves.js';
 import { createSun, loadDaylight, SunOnMap } from './map-light.js';
 import { openings } from './map-openings.js';
+import { loadFigures, PERSON_HEIGHT } from './map-people.js';
 import { getCenter, MapRoom, mapRooms, Point } from './map-rooms.js';
 import { CreateMaterial, createSolids } from './map-solid.js';
 import { handleTrackpad } from './map-trackpad.js';
@@ -16,10 +17,6 @@ const WALL_HEIGHT = 2.75;
 
 /** How often the plan turns by itself, per minute. */
 const ROTATION_SPEED = 0.5;
-
-const PERSON_HEIGHT = 1.7;
-
-const PERSON_RADIUS = 0.2;
 
 // of the ground where someone is
 const OCCUPIED_COLOR = '#34c759';
@@ -95,6 +92,9 @@ const loadThree = () =>
       /* webpackChunkName: "three-stlloader" */ 'three/addons/loaders/STLLoader.js'
     ),
     import(
+      /* webpackChunkName: "three-gltfloader" */ 'three/addons/loaders/GLTFLoader.js'
+    ),
+    import(
       /* webpackChunkName: "three-geometry" */ 'three/addons/utils/BufferGeometryUtils.js'
     ),
   ]);
@@ -130,16 +130,24 @@ export const showMap = async (
     onTurn?: (isTurned: boolean) => void;
   },
 ): Promise<MapScene> => {
-  const [three, tsl, { MapControls }, { STLLoader }, { mergeGeometries }] =
-    await loadThree();
+  const [
+    three,
+    tsl,
+    { MapControls },
+    { STLLoader },
+    { GLTFLoader },
+    { mergeGeometries },
+  ] = await loadThree();
 
   const loader = new STLLoader();
-  const [geometry, closedGeometry, getDaylight, lampLight] = await Promise.all([
-    loader.loadAsync(floorPlanSTL),
-    loader.loadAsync(closedFloorPlanSTL),
-    loadDaylight(three, tsl),
-    loadLamps(three, tsl),
-  ]);
+  const [geometry, closedGeometry, getDaylight, lampLight, createFigure] =
+    await Promise.all([
+      loader.loadAsync(floorPlanSTL),
+      loader.loadAsync(closedFloorPlanSTL),
+      loadDaylight(three, tsl),
+      loadLamps(three, tsl),
+      loadFigures(three, tsl, new GLTFLoader()),
+    ]);
   geometry.computeBoundingSphere();
   const { center, radius } = geometry.boundingSphere ?? new three.Sphere();
 
@@ -564,27 +572,11 @@ export const showMap = async (
    * PEOPLE
    */
 
-  // standing at 0
-  const figure = new three.CapsuleGeometry(
-    PERSON_RADIUS,
-    PERSON_HEIGHT - 2 * PERSON_RADIUS,
-  )
-    .rotateX(Math.PI / 2)
-    .translate(0, 0, PERSON_HEIGHT / 2);
-
   const createMarker = ({ canBePressed, key, place }: PersonOnMap) => {
-    // it may only turn out later who someone is
-    const color = new three.Color();
-    const figureMaterial = createMaterial(tsl.uniform(color), {
-      transparent: true,
-    });
-    // also to be found in the dark
-    figureMaterial.emissiveNode = tsl.uniform(color).mul(0.4);
-
-    const mesh = new three.Mesh(figure, figureMaterial);
+    const { figure, setSeen: setPersonSeen } = createFigure(key, createSolid);
     const target = new three.Vector3(...place, 0);
-    mesh.position.copy(target);
-    plan.add(mesh);
+    figure.position.copy(target);
+    plan.add(figure);
 
     const name = document.createElement('button');
     name.className = 'map-person';
@@ -592,20 +584,22 @@ export const showMap = async (
     name.disabled = !canBePressed || !onPersonClick;
     name.addEventListener('click', () => onPersonClick?.(key));
     // above their head
-    addLabel(name, mesh, [0, 0, PERSON_HEIGHT + 0.15]);
+    addLabel(name, figure, [0, 0, PERSON_HEIGHT + 0.15]);
     element.append(name);
 
-    return { color, mesh, name, target };
+    return { figure, name, setPersonSeen, target };
   };
 
   const markers = new Map<string, ReturnType<typeof createMarker>>();
 
   const setPeople = (people: PersonOnMap[]) => {
-    for (const [key, { mesh, name }] of markers) {
+    for (const [key, { figure, name }] of markers) {
       if (people.some((person) => person.key === key)) continue;
 
-      mesh.removeFromParent();
-      mesh.material.dispose();
+      figure.removeFromParent();
+      figure.traverse((part) => {
+        if (part instanceof three.Mesh) (part.material as Material).dispose();
+      });
       removeLabel(name);
       name.remove();
       markers.delete(key);
@@ -615,8 +609,7 @@ export const showMap = async (
       const marker = markers.get(person.key) ?? createMarker(person);
       markers.set(person.key, marker);
 
-      marker.color.set(personColors[person.kind]);
-      marker.mesh.material.opacity = person.isSeen ? 1 : 0.4;
+      marker.setPersonSeen(person.isSeen, person.kind);
       marker.target.set(...person.place, 0);
       marker.name.textContent = person.label;
       marker.name.toggleAttribute('data-out-of-sight', !person.isSeen);
@@ -695,10 +688,13 @@ export const showMap = async (
   const movePeople = () => {
     let isMoving = false;
 
-    for (const { mesh, target } of markers.values()) {
-      if (mesh.position.distanceTo(target) < 0.01) continue;
+    for (const { figure, target } of markers.values()) {
+      if (figure.position.distanceTo(target) < 0.01) continue;
 
-      mesh.position.lerp(target, SPEED);
+      // looking to where they go
+      const way = target.clone().sub(figure.position);
+      figure.rotation.z = Math.atan2(way.x, -way.y);
+      figure.position.lerp(target, SPEED);
       isMoving = true;
     }
 

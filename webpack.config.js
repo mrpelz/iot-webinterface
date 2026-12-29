@@ -172,7 +172,7 @@ if (config.module) {
       use: [MiniCssExtractPlugin.loader, 'css-loader'],
     },
     {
-      test: /\.(?:bin|png|stl)$/i,
+      test: /\.(?:bin|glb|png|stl)$/i,
       type: 'asset/resource',
     },
   ];
