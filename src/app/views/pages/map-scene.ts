@@ -54,7 +54,7 @@ export type RoomOnMap = {
 };
 
 /** What covers the map at its edges, in px. */
-export type Insets = { bottom: number; left: number };
+export type Insets = { bottom: number; right: number };
 
 /** A place in the model, in m. */
 export type Place = readonly [x: number, y: number, height: number];
@@ -288,7 +288,7 @@ export const showMap = async (
    * FLIGHT to what's to be seen, until a finger takes over
    */
 
-  let insets: Insets = { bottom: 0, left: 0 };
+  let insets: Insets = { bottom: 0, right: 0 };
   let focused: RoomName | undefined;
   let isTurned = false;
 
@@ -299,9 +299,9 @@ export const showMap = async (
   // from how far away a sphere fits into what isn't covered
   const getFittingDistance = (sphereRadius: number) => {
     const { clientHeight, clientWidth } = element;
-    const { bottom, left } = insets;
+    const { bottom, right } = insets;
 
-    const free = Math.min(clientHeight - bottom, clientWidth - left);
+    const free = Math.min(clientHeight - bottom, clientWidth - right);
     const slope =
       Math.tan(three.MathUtils.degToRad(camera.fov / 2)) *
       Math.min(1, free / clientHeight);
@@ -311,8 +311,8 @@ export const showMap = async (
 
   // all of the flat, or a room as seen from the side where the camera is
   const getView = (): View => {
-    const { bottom, left } = insets;
-    const offset = new three.Vector2(-left / 2, bottom / 2);
+    const { bottom, right } = insets;
+    const offset = new three.Vector2(right / 2, bottom / 2);
 
     const room = focused && mapRooms[focused];
     if (!room) {
@@ -806,10 +806,10 @@ export const showMap = async (
 
   let areInsetsKnown = false;
   // what covers more than half of it is to be read, not to look at the map
-  const setInsets = ({ bottom, left }: Insets) => {
+  const setInsets = ({ bottom, right }: Insets) => {
     insets = {
       bottom: Math.min(bottom, element.clientHeight / 2),
-      left,
+      right,
     };
     aim();
     // at first, nothing was seen yet

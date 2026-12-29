@@ -265,11 +265,14 @@ export const RotatingMap: FunctionComponent = () => (
 
 /** How much of the map the island covers, see `MapIsland`. */
 const useCover = (): Insets => {
-  const left = useAnchorSize('inline-start');
+  const right = useAnchorSize('inline-end');
   const height = useAnchorSize('block-end');
 
   // next to one at the side, all of the height is free
-  return useMemo(() => ({ bottom: left ? 0 : height, left }), [height, left]);
+  return useMemo(
+    () => ({ bottom: right ? 0 : height, right }),
+    [height, right],
+  );
 };
 
 /** The map as a page: a press on a room flies there, all else opens its details. */
