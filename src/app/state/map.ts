@@ -11,3 +11,13 @@ export const selectedRoom$ = readOnly(setSelectedRoom$);
 export const selectRoom = (name?: RoomName): void => {
   setSelectedRoom$.value = name;
 };
+
+const setIsTurned$ = signal(false);
+
+/** Whether the map was turned, moved or zoomed by hand. */
+export const isTurned$ = readOnly(setIsTurned$);
+
+/** With `false`, it flies back to where it was. */
+export const setTurned = (isTurned: boolean): void => {
+  setIsTurned$.value = isTurned;
+};

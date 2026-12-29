@@ -1,8 +1,7 @@
 import './map.css';
 
-import { sfViewfinder } from '@bradleyhodges/sfsymbols/sfViewfinder';
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
-import { Button, Symbol, useAnchorSize } from '@mrpelz/uikit-ish';
+import { useAnchorSize } from '@mrpelz/uikit-ish';
 import { FunctionComponent, RefObject } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
@@ -17,9 +16,14 @@ import {
   TOpenSensor,
   TRoomTracking,
 } from '../../objects.js';
-import { selectedRoom$, selectRoom } from '../../state/map.js';
+import {
+  isTurned$,
+  selectedRoom$,
+  selectRoom,
+  setTurned,
+} from '../../state/map.js';
 import { building$, RoomName, rooms$ } from '../../state/navigation.js';
-import { getName, t } from '../../state/translation.js';
+import { getName } from '../../state/translation.js';
 import { elements$ } from './map-elements.js';
 import { ISLAND_WIDTH, isTooNarrow } from './map-island.js';
 import { NamedPerson, PersonNames } from './map-labels.js';
@@ -238,10 +242,14 @@ const useCover = (map: RefObject<Element | null>) => {
 /** The map as a page: a press on a room flies there, all else opens its details. */
 export const HomeMap: FunctionComponent = () => {
   const [scene, setScene] = useState<MapScene>();
-  const [isTurned, setTurned] = useState(false);
 
   const { value: room } = selectedRoom$;
   useEffect(() => scene?.focus(room), [room, scene]);
+
+  const { value: isTurned } = isTurned$;
+  useEffect(() => {
+    if (!isTurned) scene?.focus(selectedRoom$.peek());
+  }, [isTurned, scene]);
 
   const ref = useRef<HTMLDivElement>(null);
   const cover = useCover(ref);
@@ -270,21 +278,6 @@ export const HomeMap: FunctionComponent = () => {
           />
         ) : null}
       </div>
-      {isTurned ? (
-        <Button.Root
-          aria-label={t(($) => $.resetView)}
-          className="map-reset"
-          shape="circle"
-          // above the island, as far as there is room
-          style={{ insetBlockEnd: `min(${cover.bottom + 16}px, 50%)` }}
-          variant="glass"
-          onClick={() => scene?.focus(room)}
-        >
-          <Button.Icon>
-            <Symbol icon={sfViewfinder} />
-          </Button.Icon>
-        </Button.Root>
-      ) : null}
     </>
   );
 };

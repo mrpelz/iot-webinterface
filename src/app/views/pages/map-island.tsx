@@ -1,4 +1,5 @@
 import { sfChevronForward } from '@bradleyhodges/sfsymbols/sfChevronForward';
+import { sfViewfinder } from '@bradleyhodges/sfsymbols/sfViewfinder';
 import { sfXmark } from '@bradleyhodges/sfsymbols/sfXmark';
 import {
   Button,
@@ -14,7 +15,12 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { EditingContext, notEditing } from '../../hooks/use-card-layout.js';
 import { useWidth } from '../../hooks/use-width.js';
 import { TextKey } from '../../i18n/main.js';
-import { selectedRoom$, selectRoom } from '../../state/map.js';
+import {
+  isTurned$,
+  selectedRoom$,
+  selectRoom,
+  setTurned,
+} from '../../state/map.js';
 import { building$, RoomName, rooms$, root$ } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getName, t } from '../../state/translation.js';
@@ -85,6 +91,7 @@ const createIslandStop = (name: string, children: ComponentChildren) => (
 export const MapIsland: FunctionComponent = () => {
   const { value: room } = selectedRoom$;
   const ref = useRef<HTMLDivElement>(null);
+  const isBelow = isTooNarrow(useWidth(ref));
 
   // something else is to be seen at once
   const [stop, setStop] = useState('cards');
@@ -96,7 +103,7 @@ export const MapIsland: FunctionComponent = () => {
       edgeEffect="none"
     >
       <Island.Root
-        compact={isTooNarrow(useWidth(ref))}
+        compact={isBelow}
         snapPoint={stop}
         onSnapPointChange={setStop}
       >
@@ -141,6 +148,21 @@ export const MapIsland: FunctionComponent = () => {
           </EditingContext.Provider>
         </Island.Content>
       </Island.Root>
+      {/* in here, as an island keeps some room above it for touches */}
+      {isTurned$.value ? (
+        <Button.Root
+          aria-label={t(($) => $.resetView)}
+          className="map-reset"
+          data-above={isBelow ? '' : undefined}
+          shape="circle"
+          variant="glass"
+          onClick={() => setTurned(false)}
+        >
+          <Button.Icon>
+            <Symbol icon={sfViewfinder} />
+          </Button.Icon>
+        </Button.Root>
+      ) : null}
     </Viewport.BlockEnd>
   );
 };
