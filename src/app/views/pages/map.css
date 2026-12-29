@@ -81,7 +81,7 @@
   color: black;
 }
 
-.map-marker[aria-pressed='true'] {
+.map-marker[aria-expanded='true'] {
   z-index: 1;
   outline: 3px solid var(--color-ui-system-blue);
   outline-offset: 2px;

@@ -49,14 +49,22 @@ const Bar: FunctionComponent<{ close?: VNode; title: ComponentChildren }> = ({
  * light which is on), so it's given the one of the app.
  */
 export const Layer: FunctionComponent<{
+  onOpenChange?: (isOpen: boolean) => void;
   title: ComponentChildren;
   trigger: VNode;
-}> = ({ children, title, trigger }) => {
+}> = ({ children, onOpenChange, title, trigger }) => {
   const isCompact = useSizeClass() === 'compact';
-  const [isOpen, setOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [card, setCard] = useState<Element | null>();
 
-  const close = useCallback(() => setOpen(false), []);
+  const setOpen = useCallback(
+    (open: boolean) => {
+      setIsOpen(open);
+      onOpenChange?.(open);
+    },
+    [onOpenChange],
+  );
+  const close = useCallback(() => setOpen(false), [setOpen]);
 
   const content = (
     <CloseLayerContext.Provider value={close}>

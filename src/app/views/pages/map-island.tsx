@@ -11,21 +11,16 @@ import {
 import { ComponentChildren, FunctionComponent } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
-import { AnyObject, getId } from '../../api.js';
 import { EditingContext, notEditing } from '../../hooks/use-card-layout.js';
 import { useWidth } from '../../hooks/use-width.js';
 import { TextKey } from '../../i18n/main.js';
-import { selection$, selectLess } from '../../state/map.js';
+import { selectedRoom$, selectRoom } from '../../state/map.js';
 import { building$, RoomName, rooms$, root$ } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getName, t } from '../../state/translation.js';
-import { Cards, CardSection, ShownCardsContext } from '../cards/main.js';
-import { getDetailsKind } from '../details/kind.js';
-import { Details } from '../details/main.js';
-import { ObjectName } from '../key.js';
+import { Cards, CardSection } from '../cards/main.js';
 import { Readable } from '../readable.js';
 import { Stop, StopContext } from '../stop.js';
-import { findElement, MapElement } from './map-elements.js';
 
 /** With its distance to the edge, where it's a panel at the side. */
 export const ISLAND_WIDTH = 385;
@@ -83,37 +78,17 @@ const createIslandStop = (name: string, children: ComponentChildren) => (
   </Island.SnapGroup>
 );
 
-/** What it's called, and how many others are at the same place. */
-const ElementName: FunctionComponent<{ element: MapElement }> = ({
-  element: { things },
-}) => (
-  <>
-    {things[0] ? <ObjectName object={things[0]} /> : null}
-    {things.length > 1 ? ` +${things.length - 1}` : null}
-  </>
-);
-
 /**
- * Tells about what is selected on the map, or about all of it: at the bottom, or
- * at the side where there is enough room.
+ * Tells the most important about what is seen on the map: at the bottom, or at
+ * the side where there is enough room.
  */
 export const MapIsland: FunctionComponent = () => {
-  const { key, room } = selection$.value;
-  const element = key ? findElement(key) : undefined;
-  const cards = element?.cards ?? getOverview(room);
-
-  // several have details of their own, behind their cards
-  const [thing] = element?.things.length === 1 ? element.things : [];
-  // where to read on, if there is such a page
-  const page = thing && getDetailsKind(thing) === 'page' && getId(thing);
-  const route = element ? page : (room ?? 'global');
-
+  const { value: room } = selectedRoom$;
   const ref = useRef<HTMLDivElement>(null);
 
   // something else is to be seen at once
-  const firstStop = cards.length > 0 ? 'cards' : 'all';
-  const [stop, setStop] = useState(firstStop);
-  useEffect(() => setStop(firstStop), [firstStop, key, room]);
+  const [stop, setStop] = useState('cards');
+  useEffect(() => setStop('cards'), [room]);
 
   return (
     <Viewport.BlockEnd
@@ -129,27 +104,21 @@ export const MapIsland: FunctionComponent = () => {
           <Island.Grabber />
           <Toolbar.Root placement="block-start">
             <Toolbar.Leading>
-              {route ? (
-                <HeaderButton
-                  i18nKey="details"
-                  icon={sfChevronForward}
-                  onClick={() => pushRoute(route)}
-                />
-              ) : null}
+              <HeaderButton
+                i18nKey="details"
+                icon={sfChevronForward}
+                onClick={() => pushRoute(room ?? 'global')}
+              />
             </Toolbar.Leading>
             <Toolbar.Title>
-              {element ? (
-                <ElementName element={element} />
-              ) : (
-                <Readable>{getName(room ?? 'home')}</Readable>
-              )}
+              <Readable>{getName(room ?? 'home')}</Readable>
             </Toolbar.Title>
             <Toolbar.Trailing>
-              {key || room ? (
+              {room ? (
                 <HeaderButton
                   i18nKey="close"
                   icon={sfXmark}
-                  onClick={selectLess}
+                  onClick={() => selectRoom()}
                 />
               ) : null}
             </Toolbar.Trailing>
@@ -160,29 +129,14 @@ export const MapIsland: FunctionComponent = () => {
           <Island.SnapGroup value="header" />
           <EditingContext.Provider value={notEditing}>
             <StopContext.Provider value={createIslandStop}>
-              {cards.length > 0 ? (
-                <Stop name="cards">
-                  <Cards>
-                    <CardSection
-                      key={key ?? room}
-                      objects={cards}
-                    />
-                  </Cards>
-                </Stop>
-              ) : null}
-              {thing ? (
-                <>
-                  <ShownCardsContext.Provider value={cards}>
-                    <Details
-                      key={key}
-                      object={thing as AnyObject}
-                    />
-                  </ShownCardsContext.Provider>
-                  <Stop name="all">
-                    <Viewport.Padding edge="block-end" />
-                  </Stop>
-                </>
-              ) : null}
+              <Stop name="cards">
+                <Cards>
+                  <CardSection
+                    key={room}
+                    objects={getOverview(room)}
+                  />
+                </Cards>
+              </Stop>
             </StopContext.Provider>
           </EditingContext.Provider>
         </Island.Content>

@@ -17,11 +17,12 @@ import {
   TOpenSensor,
   TRoomTracking,
 } from '../../objects.js';
-import { select, selection$ } from '../../state/map.js';
+import { selectedRoom$, selectRoom } from '../../state/map.js';
 import { building$, RoomName, rooms$ } from '../../state/navigation.js';
 import { getName, t } from '../../state/translation.js';
-import { elements$, getMember } from './map-elements.js';
+import { elements$ } from './map-elements.js';
 import { ISLAND_WIDTH, isTooNarrow } from './map-island.js';
+import { NamedPerson, PersonNames } from './map-labels.js';
 import { LampOnMap } from './map-lamps.js';
 import { SunOnMap } from './map-light.js';
 import { Markers } from './map-markers.js';
@@ -39,7 +40,7 @@ const getFreePlace = (room: MapRoom, index: number): Point => {
 type Position = { x: number; y: number };
 
 /** Everyone whose room is known, those out of sight just somewhere in there. */
-const usePeopleOnMap = (): PersonOnMap[] => {
+const usePeopleOnMap = (): (NamedPerson & PersonOnMap)[] => {
   const people = usePeople();
 
   const { value } = useTypedEmitter(
@@ -62,7 +63,6 @@ const usePeopleOnMap = (): PersonOnMap[] => {
     );
 
     return {
-      canBePressed: Boolean(getMember(key)),
       isSeen: seen,
       key,
       kind,
@@ -200,10 +200,21 @@ const LiveMap: FunctionComponent<{
   });
 
   return (
-    <div
-      ref={ref}
-      className="map"
-    />
+    <>
+      <div
+        ref={ref}
+        className="map"
+      />
+      <div className="map-markers">
+        {scene ? (
+          <PersonNames
+            canBePressed={!options.isRotating}
+            people={people}
+            scene={scene}
+          />
+        ) : null}
+      </div>
+    </>
   );
 };
 
@@ -224,12 +235,12 @@ const useCover = (map: RefObject<Element | null>) => {
   );
 };
 
-/** The map as a page: what is pressed there gets selected, for the island. */
+/** The map as a page: a press on a room flies there, all else opens its details. */
 export const HomeMap: FunctionComponent = () => {
   const [scene, setScene] = useState<MapScene>();
   const [isTurned, setTurned] = useState(false);
 
-  const { key, room } = selection$.value;
+  const { value: room } = selectedRoom$;
   useEffect(() => scene?.focus(room), [room, scene]);
 
   const ref = useRef<HTMLDivElement>(null);
@@ -241,9 +252,7 @@ export const HomeMap: FunctionComponent = () => {
       <LiveMap
         options={useMemo(
           () => ({
-            onPersonClick: (person) =>
-              select({ ...selection$.peek(), key: person }),
-            onRoomClick: (name) => select({ room: name }),
+            onRoomClick: selectRoom,
             onTurn: setTurned,
           }),
           [],
@@ -258,7 +267,6 @@ export const HomeMap: FunctionComponent = () => {
           <Markers
             room={room}
             scene={scene}
-            selected={key}
           />
         ) : null}
       </div>

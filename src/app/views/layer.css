@@ -1,5 +1,6 @@
+/* As wide as a sheet on a phone, so the same cards fit. */
 .layer-popover {
-  width: 340px;
+  width: 375px;
 }
 
 .layer-text {

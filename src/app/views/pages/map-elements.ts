@@ -8,8 +8,7 @@ import { openings } from './map-openings.js';
 import { getPlace, MapRoom, mapRooms } from './map-rooms.js';
 import type { Place } from './map-scene.js';
 
-/** What can be selected on the map. */
-export type MapElement = {
+type MapElement = {
   /** What there are cards of. */
   cards: object[];
   key: string;
@@ -17,6 +16,7 @@ export type MapElement = {
   things: object[];
 };
 
+/** Something on the map, whose details are opened there. */
 export type PlacedElement = MapElement & { place: Place; room: RoomName };
 
 type Room = Record<string, object | undefined> & {
@@ -137,15 +137,6 @@ export const getMember = (key: string): object | undefined => {
   const { mrpelz, tsia } = building$.value?.floorplanTracker.people ?? {};
 
   return { mrpelz, tsia }[key];
-};
-
-/** Something on the map or someone, by the `key`. */
-export const findElement = (key: string): MapElement | undefined => {
-  const member = getMember(key);
-
-  return member
-    ? { cards: [member], key, things: [member] }
-    : elements$.value.find((element) => element.key === key);
 };
 
 type StateObject = Record<

@@ -1,4 +1,4 @@
-import type { Material, Object3D, Vector2, Vector3 } from 'three/webgpu';
+import type { Material, Vector2, Vector3 } from 'three/webgpu';
 
 import floorPlanSTL from '../../../common/assets/floor-plan/floor-plan_no_ceilings.stl';
 import closedFloorPlanSTL from '../../../common/assets/floor-plan/floor-plan_with_ceilings.stl';
@@ -8,7 +8,7 @@ import { LampOnMap, loadLamps } from './map-lamps.js';
 import { createLeaves } from './map-leaves.js';
 import { createSun, loadDaylight, SunOnMap } from './map-light.js';
 import { openings } from './map-openings.js';
-import { loadFigures, PERSON_HEIGHT } from './map-people.js';
+import { Figure, loadFigures, PERSON_HEIGHT } from './map-people.js';
 import { getCenter, MapRoom, mapRooms, outside, Point } from './map-rooms.js';
 import { CreateMaterial, createSolids, WALL_HEIGHT } from './map-solid.js';
 import { handleTrackpad } from './map-trackpad.js';
@@ -36,12 +36,13 @@ const SPEED = 0.15;
 
 /** Someone on the map, a bit transparent if no camera sees them. */
 export type PersonOnMap = Pick<Person, 'kind'> & {
-  canBePressed: boolean;
   isSeen: boolean;
   key: string;
-  label: string;
   place: Point;
 };
+
+/** Someone in the model, and where they go. */
+type Marker = Figure & { target: Vector3 };
 
 export type RoomOnMap = {
   isOccupied: boolean;
@@ -116,8 +117,11 @@ const getOutline = ({ max, min }: { max: Point; min: Point }): Point[] => {
 };
 
 export type MapScene = {
-  /** Keeps an element at a place on the map, until what it returns is called. */
-  addLabel: (label: HTMLElement, place: Place) => () => void;
+  /**
+   * Keeps an element at a place on the map, or above someone (by their `key`),
+   * until what it returns is called.
+   */
+  addLabel: (label: HTMLElement, place: Place | string) => () => void;
   /** Flies to a room, or to where all of the map is seen. */
   focus: (room?: RoomName) => void;
   remove: () => void;
@@ -134,12 +138,10 @@ export const showMap = async (
   element: HTMLElement,
   {
     isRotating = false,
-    onPersonClick,
     onRoomClick,
     onTurn,
   }: {
     isRotating?: boolean;
-    onPersonClick?: (key: string) => void;
     /** Without a name for a press next to the rooms. */
     onRoomClick?: (name?: RoomName) => void;
     /** Whether it was turned, moved or zoomed by hand since the last flight. */
@@ -448,32 +450,28 @@ export const showMap = async (
    * LABELS, which belong to a place on the map
    */
 
-  const labels = new Map<HTMLElement, Object3D>();
+  // where they are: at a place, or above someone
+  const labels = new Map<HTMLElement, Place | string>();
 
-  const addLabel = (
-    label: HTMLElement,
-    parent: Object3D,
-    [x_, y_, height]: Place,
-  ) => {
-    const place = new three.Object3D();
-    place.position.set(x_, y_, height);
-    parent.add(place);
+  const markers = new Map<string, Marker>();
 
-    labels.set(label, place);
-  };
+  const getLabelPlace = (place: Place | string) => {
+    if (typeof place !== 'string') return new three.Vector3(...place);
 
-  const removeLabel = (label: HTMLElement) => {
-    labels.get(label)?.removeFromParent();
-    labels.delete(label);
+    return markers
+      .get(place)
+      ?.figure.position.clone()
+      .setZ(PERSON_HEIGHT + 0.15);
   };
 
   const placeLabels = () => {
     const { clientHeight, clientWidth } = element;
 
-    for (const [label, object] of labels) {
-      const place = object
-        .getWorldPosition(new three.Vector3())
-        .project(camera);
+    for (const [label, at] of labels) {
+      const place = getLabelPlace(at);
+      if (!place) continue;
+
+      plan.localToWorld(place).project(camera);
 
       label.style.left = `${((place.x + 1) / 2) * clientWidth}px`;
       label.style.top = `${((1 - place.y) / 2) * clientHeight}px`;
@@ -514,7 +512,7 @@ export const showMap = async (
     label.disabled = !onRoomClick;
     label.addEventListener('click', () => onRoomClick?.(name));
 
-    addLabel(label, plan, [...getCenter(room), 0]);
+    labels.set(label, [...getCenter(room), 0]);
     element.append(label);
 
     return {
@@ -564,7 +562,7 @@ export const showMap = async (
   // what a press is meant for, as labels are too small to be hit
   const getLabelAt = ({ clientX, clientY }: MouseEvent) => {
     const distances = Array.from(labels.keys())
-      .filter((label) => label.matches('button:enabled:not(.map-room)'))
+      .filter((label) => label.matches('button:not(.map-room)'))
       .map((label) => {
         const { bottom, left, right, top } = label.getBoundingClientRect();
         const distance = Math.hypot(
@@ -604,36 +602,23 @@ export const showMap = async (
    * PEOPLE
    */
 
-  const createMarker = ({ canBePressed, key, place }: PersonOnMap) => {
+  const createMarker = ({ key, place }: PersonOnMap): Marker => {
     const { figure, setSeen: setPersonSeen } = createFigure(key, createSolid);
     const target = new three.Vector3(...place, 0);
     figure.position.copy(target);
     plan.add(figure);
 
-    const name = document.createElement('button');
-    name.className = 'map-person';
-    name.type = 'button';
-    name.disabled = !canBePressed || !onPersonClick;
-    name.addEventListener('click', () => onPersonClick?.(key));
-    // above their head
-    addLabel(name, figure, [0, 0, PERSON_HEIGHT + 0.15]);
-    element.append(name);
-
-    return { figure, name, setPersonSeen, target };
+    return { figure, setSeen: setPersonSeen, target };
   };
 
-  const markers = new Map<string, ReturnType<typeof createMarker>>();
-
   const setPeople = (people: PersonOnMap[]) => {
-    for (const [key, { figure, name }] of markers) {
+    for (const [key, { figure }] of markers) {
       if (people.some((person) => person.key === key)) continue;
 
       figure.removeFromParent();
       figure.traverse((part) => {
         if (part instanceof three.Mesh) (part.material as Material).dispose();
       });
-      removeLabel(name);
-      name.remove();
       markers.delete(key);
     }
 
@@ -641,10 +626,8 @@ export const showMap = async (
       const marker = markers.get(person.key) ?? createMarker(person);
       markers.set(person.key, marker);
 
-      marker.setPersonSeen(person.isSeen, person.kind);
+      marker.setSeen(person.isSeen, person.kind);
       marker.target.set(...person.place, 0);
-      marker.name.textContent = person.label;
-      marker.name.toggleAttribute('data-out-of-sight', !person.isSeen);
     }
   };
 
@@ -862,10 +845,10 @@ export const showMap = async (
 
   return {
     addLabel: (label, place) => {
-      addLabel(label, plan, place);
+      labels.set(label, place);
       requestRender();
 
-      return () => removeLabel(label);
+      return () => labels.delete(label);
     },
     focus,
     remove,
