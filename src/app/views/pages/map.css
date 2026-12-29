@@ -90,7 +90,7 @@
 /* In the middle, until the map is there. */
 .map-loading {
   position: absolute;
-  margin: auto;
+  justify-content: center;
   inset: 0;
 }
 

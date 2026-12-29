@@ -30,7 +30,13 @@ import { SunOnMap } from './map-light.js';
 import { Markers } from './map-markers.js';
 import { openings } from './map-openings.js';
 import { getCenter, getPlace, MapRoom, mapRooms, Point } from './map-rooms.js';
-import { MapScene, PersonOnMap, RoomOnMap, showMap } from './map-scene.js';
+import {
+  Insets,
+  MapScene,
+  PersonOnMap,
+  RoomOnMap,
+  showMap,
+} from './map-scene.js';
 
 // next to each other, if there are several
 const getFreePlace = (room: MapRoom, index: number): Point => {
@@ -193,9 +199,10 @@ type MapOptions = Parameters<typeof showMap>[1];
 const ROTATING: MapOptions = { isRotating: true };
 
 const LiveMap: FunctionComponent<{
+  cover?: Insets;
   onLoad?: (scene: MapScene) => void;
   options: MapOptions;
-}> = ({ onLoad, options }) => {
+}> = ({ cover, onLoad, options }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState<MapScene>();
 
@@ -242,6 +249,11 @@ const LiveMap: FunctionComponent<{
           <ActivityIndicator
             className="map-loading"
             color="var(--color-ui-secondary-label)"
+            // in the middle of what is free, `left` includes the sidebar
+            style={{
+              bottom: cover?.bottom,
+              left: `max(0px, ${cover?.left ?? 0}px - var(--uikit-layout-inset-start, 0px))`,
+            }}
           />
         )}
       </div>
@@ -255,7 +267,7 @@ export const RotatingMap: FunctionComponent = () => (
 );
 
 /** How much of the map the island covers, see `MapIsland`. */
-const useCover = () => {
+const useCover = (): Insets => {
   const left = useAnchorSize('inline-start');
   const height = useAnchorSize('block-end');
 
@@ -281,6 +293,7 @@ export const HomeMap: FunctionComponent = () => {
   return (
     <>
       <LiveMap
+        cover={cover}
         options={useMemo(
           () => ({
             onRoomClick: selectRoom,
