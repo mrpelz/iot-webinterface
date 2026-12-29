@@ -128,12 +128,8 @@ export const Layer: FunctionComponent<{
         render={<span hidden />}
       >
         <Popover.Portal>
-          {/* it belongs to all of the card, not just to the button in its corner,
-              and stays next to it: what doesn't fit there is scrolled */}
-          <Popover.Positioner
-            anchor={card ?? undefined}
-            collisionAvoidance={{ fallbackAxisSide: 'none', side: 'flip' }}
-          >
+          {/* it belongs to all of the card, not just to the button in its corner */}
+          <Popover.Positioner anchor={card ?? undefined}>
             <Popover.Popup className="layer-popover">
               <Popover.Arrow />
               <Popover.Header>
