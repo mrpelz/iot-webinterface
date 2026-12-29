@@ -15,6 +15,7 @@ export
 .PHONY: .PHONY \
 	bake_light \
 	check_package_json_iot_monolith_dependency \
+	place \
 	util_mitmproxy \
 	util_slug \
 	watch_dev_proxy
@@ -38,6 +39,10 @@ check_package_json: \
 	check_package_json_name \
 	check_package_json_version \
 	check_package_json_iot_monolith_dependency
+
+# the certificates of the system, the backend may have one of its own
+place:
+	@node --use-system-ca scripts/place.js $(ROOM)
 
 util_mitmproxy:
 	clear; \
