@@ -94,14 +94,17 @@ const MapButton: FunctionComponent = () => {
   );
 };
 
+/** A page with its bar, and with its title large above what's scrolled. */
 export const Screen: FunctionComponent<{
   /** Stays above the page, at its bottom. */
   bottom?: ComponentChildren;
+  /** It fills the page below the bar, instead of being scrolled. */
+  isFilling?: boolean;
   overscroll?: ComponentChildren;
   /** The picture behind the page, if there is one. */
   picture?: string;
   title: ComponentChildren;
-}> = ({ bottom, children, overscroll, picture, title }) => {
+}> = ({ bottom, children, isFilling = false, overscroll, picture, title }) => {
   const isRoot = useContext(RouteContext).index === 0;
   const isOnPicture = picture ? isLoaded(picture) : false;
   const isOnline = api.isWebsocketOnline$.value;
@@ -150,13 +153,20 @@ export const Screen: FunctionComponent<{
           <Page.Root
             className="screen-page"
             data-on-picture={isOnPicture ? '' : undefined}
+            fill={isFilling}
           >
-            <Viewport.Padding edge="block-start" />
-            <Header.LargeTitle>
-              <Readable>{title}</Readable>
-            </Header.LargeTitle>
-            {children}
-            <Viewport.Padding edge="block-end" />
+            {isFilling ? (
+              <div>{children}</div>
+            ) : (
+              <>
+                <Viewport.Padding edge="block-start" />
+                <Header.LargeTitle>
+                  <Readable>{title}</Readable>
+                </Header.LargeTitle>
+                {children}
+                <Viewport.Padding edge="block-end" />
+              </>
+            )}
           </Page.Root>
           {bottom}
         </Header.Root>

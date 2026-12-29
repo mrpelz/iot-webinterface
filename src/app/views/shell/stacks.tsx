@@ -125,6 +125,7 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
   return (
     <Screen
       bottom={route === 'map' ? <MapIsland /> : undefined}
+      isFilling={route === 'map'}
       overscroll={route === 'global' ? <Quote /> : undefined}
       picture={isKnownPage ? getBackground(route) : undefined}
       title={getName(route)}
