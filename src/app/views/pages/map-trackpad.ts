@@ -23,7 +23,7 @@ const isTrackpad = (event: WheelEvent) => {
 };
 
 /**
- * Two fingers on a trackpad move the map, or turn it with the option key (Alt).
+ * Two fingers on a trackpad turn the map, or move it with the command key.
  * What isn't handled here zooms: spreading them (which counts as scrolling with
  * the control key) and the wheel of a mouse.
  */
@@ -40,8 +40,8 @@ export const handleTrackpad = (
       event.preventDefault();
       event.stopPropagation();
 
-      const { altKey, deltaX, deltaY } = event;
-      (altKey ? onTurn : onMove)(-deltaX, -deltaY);
+      const { deltaX, deltaY, metaKey } = event;
+      (metaKey ? onMove : onTurn)(-deltaX, -deltaY);
     },
     { capture: true, passive: false },
   );

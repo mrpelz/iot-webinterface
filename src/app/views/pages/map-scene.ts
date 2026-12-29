@@ -254,8 +254,11 @@ export const showMap = async (
   renderer.toneMapping = three.NeutralToneMapping;
   await renderer.init();
 
-  // the left button of a mouse moves the map, the right one turns it
   const controls = new MapControls(camera, renderer.domElement);
+  // the left button of a mouse turns the map, the right one moves it, with the
+  // command key it's the other way around
+  controls.mouseButtons.LEFT = three.MOUSE.ROTATE;
+  controls.mouseButtons.RIGHT = three.MOUSE.PAN;
   controls.cursorStyle = 'grab';
   // on a touchscreen one finger turns it, two move and zoom it
   controls.touches.ONE = three.TOUCH.ROTATE;
