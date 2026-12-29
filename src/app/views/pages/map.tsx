@@ -1,7 +1,7 @@
 import './map.css';
 
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
-import { useAnchorSize } from '@mrpelz/uikit-ish';
+import { ActivityIndicator, useAnchorSize } from '@mrpelz/uikit-ish';
 import { FunctionComponent, RefObject } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
@@ -216,7 +216,12 @@ const LiveMap: FunctionComponent<{
             people={people}
             scene={scene}
           />
-        ) : null}
+        ) : (
+          <ActivityIndicator
+            className="map-loading"
+            color="var(--color-ui-secondary-label)"
+          />
+        )}
       </div>
     </>
   );

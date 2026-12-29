@@ -116,6 +116,14 @@ const getOutline = ({ max, min }: { max: Point; min: Point }): Point[] => {
   ];
 };
 
+/**
+ * Gets the largest part of what the map needs, so it's shown sooner later. (Its
+ * files are kept by the service worker.)
+ */
+export const preloadMap = async (): Promise<void> => {
+  await loadThree();
+};
+
 export type MapScene = {
   /**
    * Keeps an element at a place on the map, or above someone (by their `key`),
@@ -203,7 +211,7 @@ export const showMap = async (
     return material;
   };
 
-  const { createSolid, setSeen } = createSolids(
+  const { createSolid, createSolidMaterials, setSeen } = createSolids(
     three,
     tsl,
     surface,
@@ -235,13 +243,15 @@ export const showMap = async (
   plan.add(
     createSolid(
       geometry,
-      // the terrace and the balcony have a floor of stone and a dark railing
-      isOutside.select(
-        isFloor.select(tsl.color(colors.ground), tsl.color(colors.railing)),
-        isFloor.select(tsl.color(colors.floor), tsl.color(colors.wall)),
+      createSolidMaterials(
+        // the terrace and the balcony have a floor of stone and a dark railing
+        isOutside.select(
+          isFloor.select(tsl.color(colors.ground), tsl.color(colors.railing)),
+          isFloor.select(tsl.color(colors.floor), tsl.color(colors.wall)),
+        ),
       ),
       // the one with ceilings does
-      { castShadow: false },
+      false,
     ),
   );
 
@@ -623,7 +633,11 @@ export const showMap = async (
    */
 
   const createMarker = ({ key, place }: PersonOnMap): Marker => {
-    const { figure, setSeen: setPersonSeen } = createFigure(key, createSolid);
+    const { figure, setSeen: setPersonSeen } = createFigure(
+      key,
+      createSolid,
+      createSolidMaterials,
+    );
     const target = new three.Vector3(...place, 0);
     figure.position.copy(target);
     plan.add(figure);
@@ -675,7 +689,7 @@ export const showMap = async (
     three,
     tsl,
     mergeGeometries,
-    createSolid,
+    { createSolid, createSolidMaterials },
     pane,
   );
 

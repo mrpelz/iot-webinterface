@@ -22,19 +22,32 @@ export type CreateMaterial = (
   parameters?: MeshLambertNodeMaterialParameters,
 ) => MeshLambertNodeMaterial;
 
-export type CreateSolid = (
-  geometry: BufferGeometry,
+/** Of something solid, which turns to glass where it's in the way. */
+type SolidMaterials = {
+  /** Only how far away it is, for the glass. */
+  depth: Material;
+  glass: Material;
+  order: number;
+  solid: Material;
+};
+
+/** Best only once for all things of a kind: it takes long to prepare them. */
+export type CreateSolidMaterials = (
   color: Color,
   options?: {
     /** Where it is: then all of it is either solid or glass, as the wall there. */
-    at?: Point;
-    /** By default it does. */
-    castShadow?: boolean;
+    at?: Node<'vec2'>;
     /** From solid (0) to glass (1). By default as much as it's in the way. */
     glassiness?: Node<'float'>;
     /** What is glass is seen through all glass with a higher one. */
     order?: number;
   },
+) => SolidMaterials;
+
+export type CreateSolid = (
+  geometry: BufferGeometry,
+  materials: SolidMaterials,
+  castShadow?: boolean,
 ) => Group;
 
 /** A side of a room, and the wall behind it up to the next room. */
@@ -56,6 +69,7 @@ const MAX_THICKNESS = { inside: 0.7, outside: 0.45 };
 
 // in how small steps the walls are looked for
 const STEP = 0.05;
+const STEP_ALONG = 0.2;
 
 // all of the flat in the model, with some room around it
 const AREA = { size: 18, start: -3 };
@@ -115,7 +129,7 @@ const getSides = (room: Outline, rooms: Outline[]): Side[] =>
       );
     };
 
-    const count = Math.ceil(length / STEP);
+    const count = Math.ceil(length / STEP_ALONG);
     const back = Array.from({ length: count }, (_, step) => {
       const from = (length * step) / count;
       const to = (length * (step + 1)) / count;
@@ -148,6 +162,7 @@ export const createSolids = (
   createMaterial: CreateMaterial,
 ): {
   createSolid: CreateSolid;
+  createSolidMaterials: CreateSolidMaterials;
   /** `eye` is where the camera is. Without a room, all of them are to be seen. */
   setSeen: (eye: Vector3, room?: Outline) => void;
 } => {
@@ -229,14 +244,12 @@ export const createSolids = (
     .mix(OPACITY.middle, OPACITY.edge, edge)
     .max(tsl.step(0.9, facing.z).mul(OPACITY.top));
 
-  const createSolid: CreateSolid = (
-    geometry,
+  const createSolidMaterials: CreateSolidMaterials = (
     color,
-    { at, castShadow = true, glassiness, order = 2 } = {},
+    { at = place.xy, glassiness, order = 2 } = {},
   ) => {
-    const spot = at ? tsl.vec2(...at) : place.xy;
     const inTheWay = tsl
-      .texture(map, spot.sub(AREA.start).div(AREA.size))
+      .texture(map, at.sub(AREA.start).div(AREA.size))
       // the floor never is
       .r.mul(tsl.step(0.01, place.z));
     const share = glassiness ?? inTheWay;
@@ -266,6 +279,14 @@ export const createSolids = (
     glass.maskNode = isGlass;
     glass.opacityNode = tsl.mix(1, opacity, share);
 
+    return { depth, glass, order, solid };
+  };
+
+  const createSolid: CreateSolid = (
+    geometry,
+    { depth, glass, order, solid },
+    castShadow = true,
+  ) => {
     const group = new three.Group();
     const add = (material: Material, renderOrder: number) => {
       const mesh = new three.Mesh(geometry, material);
@@ -283,5 +304,5 @@ export const createSolids = (
     return group;
   };
 
-  return { createSolid, setSeen };
+  return { createSolid, createSolidMaterials, setSeen };
 };

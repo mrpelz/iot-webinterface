@@ -3,7 +3,7 @@ import type { BufferGeometry, Group, Material, Mesh } from 'three/webgpu';
 import type { Three, TSL } from './map-light.js';
 import type { Opening } from './map-openings.js';
 import type { Point } from './map-rooms.js';
-import type { CreateSolid } from './map-solid.js';
+import type { CreateSolid, CreateSolidMaterials } from './map-solid.js';
 
 /** What it's made of, by its color. */
 type Part = [color: string, geometry: BufferGeometry];
@@ -65,9 +65,20 @@ export const createLeaves = (
   three: Three,
   tsl: TSL,
   mergeGeometries: Merge,
-  createSolid: CreateSolid,
+  {
+    createSolid,
+    createSolidMaterials,
+  }: {
+    createSolid: CreateSolid;
+    createSolidMaterials: CreateSolidMaterials;
+  },
   pane: Material,
 ): ((opening: Opening) => { leaf: Group; whole: Group }) => {
+  // the same for all of them, so the color and the place are in the geometry
+  const materials = createSolidMaterials(tsl.vertexColor().rgb, {
+    at: tsl.attribute<'vec2'>('place', 'vec2'),
+  });
+
   /** One piece out of several, each with a color of its own. */
   const createParts = (parts: Part[], at: Point) => {
     const painted = parts.map(([color, geometry]) => {
@@ -75,16 +86,18 @@ export const createLeaves = (
       const part = geometry.index ? geometry.toNonIndexed() : geometry;
       const count = part.getAttribute('position').count;
 
-      return part.setAttribute(
-        'color',
+      const fill = (values: readonly number[]) =>
         new three.Float32BufferAttribute(
-          Array.from({ length: count }).flatMap(() => [r, g, b]),
-          3,
-        ),
-      );
+          Array.from({ length: count }).flatMap(() => values),
+          values.length,
+        );
+
+      return part
+        .setAttribute('color', fill([r, g, b]))
+        .setAttribute('place', fill(at));
     });
 
-    return createSolid(mergeGeometries(painted), tsl.vertexColor().rgb, { at });
+    return createSolid(mergeGeometries(painted), materials);
   };
 
   /** From one corner to the opposite one. */

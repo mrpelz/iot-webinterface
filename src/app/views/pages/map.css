@@ -87,6 +87,13 @@
   outline-offset: 2px;
 }
 
+/* In the middle, until the map is there. */
+.map-loading {
+  position: absolute;
+  margin: auto;
+  inset: 0;
+}
+
 /* Next to the island, or above it. */
 .map-reset {
   position: absolute;

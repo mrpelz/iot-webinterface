@@ -20,6 +20,8 @@ import { useEffect } from 'preact/hooks';
 import { settings$ } from './state/settings.js';
 import { theme$ } from './state/theme.js';
 import { isVisible$ } from './state/visibility.js';
+import { whenIdle } from './util/idle.js';
+import { preloadMap } from './views/pages/map-scene.js';
 import { Screensaver } from './views/screensaver.js';
 import { App } from './views/shell/app.js';
 
@@ -52,4 +54,5 @@ export const Root: FunctionComponent = () => {
 
 export const render = (): void => {
   preactRender(<Root />, document.body);
+  whenIdle(preloadMap);
 };

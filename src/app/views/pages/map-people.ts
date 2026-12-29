@@ -5,7 +5,7 @@ import mrpelzFigure from '../../../common/assets/people/mrpelz.glb';
 import tsiaFigure from '../../../common/assets/people/tsia.glb';
 import { Person, personColors } from '../../hooks/use-people.js';
 import type { Three, TSL } from './map-light.js';
-import type { CreateSolid } from './map-solid.js';
+import type { CreateSolid, CreateSolidMaterials } from './map-solid.js';
 
 export const PERSON_HEIGHT = 1.8;
 
@@ -30,7 +30,13 @@ export const loadFigures = async (
   three: Three,
   tsl: TSL,
   loader: GLTFLoader,
-): Promise<(key: string, createSolid: CreateSolid) => Figure> => {
+): Promise<
+  (
+    key: string,
+    createSolid: CreateSolid,
+    createSolidMaterials: CreateSolidMaterials,
+  ) => Figure
+> => {
   const [mrpelz, tsia] = await Promise.all(
     [mrpelzFigure, tsiaFigure].map(async (url) => {
       const { scene } = await loader.loadAsync(url);
@@ -49,7 +55,7 @@ export const loadFigures = async (
     ['tsia', tsia],
   ]);
 
-  return (key, createSolid) => {
+  return (key, createSolid, createSolidMaterials) => {
     const member = members.get(key);
     const mesh = member ?? mrpelz;
     if (!mesh) throw new Error('no figure');
@@ -60,10 +66,11 @@ export const loadFigures = async (
       member && map ? tsl.texture(map).rgb : tsl.uniform(plainColor).rgb;
     const glassiness = tsl.uniform(0);
 
-    const solid = createSolid(mesh.geometry, color.mul(GLOW), {
+    const materials = createSolidMaterials(color.mul(GLOW), {
       glassiness,
       order: 1,
     });
+    const solid = createSolid(mesh.geometry, materials);
     // as in the file, whose height is `y`
     solid.applyMatrix4(mesh.matrixWorld);
 
