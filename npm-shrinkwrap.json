@@ -11,9 +11,9 @@
       "dependencies": {
         "@bradleyhodges/sfsymbols": "8.1.3",
         "@iot/iot-monolith": "latest",
-        "@mrpelz/misc-utils": "7.33.0",
-        "@mrpelz/modifiable-date": "7.33.0",
-        "@mrpelz/uikit-ish": "7.33.0",
+        "@mrpelz/misc-utils": "7.34.0",
+        "@mrpelz/modifiable-date": "7.34.0",
+        "@mrpelz/uikit-ish": "7.34.0",
         "@okikio/sharedworker": "1.1.0",
         "@preact/signals": "2.12.0",
         "@visx/axis": "4.0.0",
@@ -31,8 +31,8 @@
         "workbox-window": "7.4.1"
       },
       "devDependencies": {
-        "@mrpelz/boilerplate-common": "16.5.4",
-        "@mrpelz/boilerplate-preact": "16.5.4",
+        "@mrpelz/boilerplate-common": "16.5.6",
+        "@mrpelz/boilerplate-preact": "16.5.6",
         "@types/node": "26.6.12",
         "@types/semver": "7.8.0",
         "@types/three": "0.188.0",
@@ -2970,6 +2970,16 @@
         "ws": "8.23.4"
       }
     },
+    "node_modules/@iot/iot-monolith/node_modules/@mrpelz/misc-utils": {
+      "version": "7.33.0",
+      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/131/packages/npm/@mrpelz/misc-utils/-/@mrpelz/misc-utils-7.33.0.tgz",
+      "integrity": "sha1-AHLmGCd/WQbX4QTMvsCfZpyRaHs="
+    },
+    "node_modules/@iot/iot-monolith/node_modules/@mrpelz/modifiable-date": {
+      "version": "7.33.0",
+      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/131/packages/npm/@mrpelz/modifiable-date/-/@mrpelz/modifiable-date-7.33.0.tgz",
+      "integrity": "sha1-Y8r+uNteoo1Ru1gDq1YuWASkSbs="
+    },
     "node_modules/@iot/iot-monolith/node_modules/ws": {
       "version": "8.23.4",
       "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.4.tgz",
@@ -4134,9 +4144,9 @@
       "license": "MIT"
     },
     "node_modules/@mrpelz/boilerplate-common": {
-      "version": "16.5.4",
-      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/111/packages/npm/@mrpelz/boilerplate-common/-/@mrpelz/boilerplate-common-16.5.4.tgz",
-      "integrity": "sha1-xOfK76rbkfPIwtlcDZx9+gfl4Jk=",
+      "version": "16.5.6",
+      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/111/packages/npm/@mrpelz/boilerplate-common/-/@mrpelz/boilerplate-common-16.5.6.tgz",
+      "integrity": "sha1-9PPjj3sBrO3ak5hq50r2eIv1lRY=",
       "dev": true,
       "dependencies": {
         "@commitlint/cli": "21.3.0",
@@ -4491,9 +4501,9 @@
       }
     },
     "node_modules/@mrpelz/boilerplate-preact": {
-      "version": "16.5.4",
-      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/111/packages/npm/@mrpelz/boilerplate-preact/-/@mrpelz/boilerplate-preact-16.5.4.tgz",
-      "integrity": "sha1-sQr1gdpktCL16O3r/jT4bW4DB5o=",
+      "version": "16.5.6",
+      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/111/packages/npm/@mrpelz/boilerplate-preact/-/@mrpelz/boilerplate-preact-16.5.6.tgz",
+      "integrity": "sha1-WSa3FkxsOwwd9UrYq5LyGLhgK+E=",
       "dev": true,
       "dependencies": {
         "@mrpelz/boilerplate-dom": "*",
@@ -4524,14 +4534,14 @@
       }
     },
     "node_modules/@mrpelz/misc-utils": {
-      "version": "7.33.0",
-      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/131/packages/npm/@mrpelz/misc-utils/-/@mrpelz/misc-utils-7.33.0.tgz",
-      "integrity": "sha1-AHLmGCd/WQbX4QTMvsCfZpyRaHs="
+      "version": "7.34.0",
+      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/131/packages/npm/@mrpelz/misc-utils/-/@mrpelz/misc-utils-7.34.0.tgz",
+      "integrity": "sha1-CuKqX/Osa6IjcK7E1vD3HIO5eqc="
     },
     "node_modules/@mrpelz/modifiable-date": {
-      "version": "7.33.0",
-      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/131/packages/npm/@mrpelz/modifiable-date/-/@mrpelz/modifiable-date-7.33.0.tgz",
-      "integrity": "sha1-Y8r+uNteoo1Ru1gDq1YuWASkSbs="
+      "version": "7.34.0",
+      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/131/packages/npm/@mrpelz/modifiable-date/-/@mrpelz/modifiable-date-7.34.0.tgz",
+      "integrity": "sha1-Kv/SXLdbOg3RNvj7sI+69vphx8U="
     },
     "node_modules/@mrpelz/observable": {
       "version": "7.33.0",
@@ -4550,9 +4560,9 @@
       }
     },
     "node_modules/@mrpelz/uikit-ish": {
-      "version": "7.33.0",
-      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/131/packages/npm/@mrpelz/uikit-ish/-/@mrpelz/uikit-ish-7.33.0.tgz",
-      "integrity": "sha1-LsWnJcUgoOBz0DUU9j7d3rwi8PA=",
+      "version": "7.34.0",
+      "resolved": "https://git.i.wurstsalat.cloud/api/v4/projects/131/packages/npm/@mrpelz/uikit-ish/-/@mrpelz/uikit-ish-7.34.0.tgz",
+      "integrity": "sha1-Pihj3Gi+S2SkZUJkzZqiTVNgwYk=",
       "dependencies": {
         "@base-ui/react": "1.9.0",
         "colorjs.io": "0.7.1",
