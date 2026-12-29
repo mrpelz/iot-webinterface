@@ -1,5 +1,5 @@
 import { Level } from '@iot/iot-monolith/tree';
-import { List } from '@mrpelz/uikit-ish';
+import { List, Stack } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { AnyObject } from '../../api.js';
@@ -126,13 +126,15 @@ export const Details: FunctionComponent<{ object: AnyObject }> = ({
   object,
 }) => (
   <PageObjectContext.Provider value={object}>
-    <DetailsByKind object={object} />
-    <List.Root>
-      {/* devices have technical details of their own */}
-      {'level' in object && object.level === Level.DEVICE ? null : (
-        <MoreValues object={object} />
-      )}
-      <OriginSection object={object} />
-    </List.Root>
+    <Stack spacing="xLarge">
+      <DetailsByKind object={object} />
+      <List.Root>
+        {/* devices have technical details of their own */}
+        {'level' in object && object.level === Level.DEVICE ? null : (
+          <MoreValues object={object} />
+        )}
+        <OriginSection object={object} />
+      </List.Root>
+    </Stack>
   </PageObjectContext.Provider>
 );

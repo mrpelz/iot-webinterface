@@ -46,6 +46,7 @@ export const CameraCarousel: FunctionComponent = () => {
   return (
     <div className="stream-carousel">
       <Pager.Root
+        bleed
         aria-label={t(($) => $.cameras)}
         value={page}
         onValueChange={setPage}

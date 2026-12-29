@@ -2,7 +2,6 @@
   /* What's among the cards, but none of them: the picture shines through. */
   --cards-gap-color: color-mix(in srgb, var(--color-ui-system-background) 60%, transparent);
 
-  margin-block-end: 24px;
   margin-inline: 16px;
 }
 
@@ -21,10 +20,6 @@
 .cards[data-editing] .uikit-grid-break,
 .cards .uikit-grid-break-placeholder {
   --uikit-grid-break-color: var(--cards-gap-color);
-}
-
-.uikit-list-root + .cards {
-  margin-block-start: 24px;
 }
 
 .cards .card-warning {

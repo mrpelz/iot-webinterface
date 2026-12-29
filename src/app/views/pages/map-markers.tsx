@@ -1,4 +1,4 @@
-import { Sheet, Symbol } from '@mrpelz/uikit-ish';
+import { Sheet, Stack, Symbol } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useState } from 'preact/hooks';
 
@@ -36,18 +36,20 @@ const ElementDetails: FunctionComponent<{ element: PlacedElement }> = ({
 
   return (
     <EditingContext.Provider value={notEditing}>
-      {others.length > 0 ? (
-        <Sheet.SnapGroup value="cards">
-          <Cards>
-            <CardSection objects={others} />
-          </Cards>
-        </Sheet.SnapGroup>
-      ) : null}
-      {thing ? (
-        <ShownCardsContext.Provider value={others}>
-          <Details object={thing as AnyObject} />
-        </ShownCardsContext.Provider>
-      ) : null}
+      <Stack spacing="xLarge">
+        {others.length > 0 ? (
+          <Sheet.SnapGroup value="cards">
+            <Cards>
+              <CardSection objects={others} />
+            </Cards>
+          </Sheet.SnapGroup>
+        ) : null}
+        {thing ? (
+          <ShownCardsContext.Provider value={others}>
+            <Details object={thing as AnyObject} />
+          </ShownCardsContext.Provider>
+        ) : null}
+      </Stack>
     </EditingContext.Provider>
   );
 };

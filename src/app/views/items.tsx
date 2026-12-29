@@ -42,9 +42,7 @@ import { Key } from './key.js';
 const Description: FunctionComponent<{ i18nKey: TextKey }> = ({ i18nKey }) => {
   const description = getDescription(i18nKey);
 
-  return description ? (
-    <List.Subtitle className="item-description">{description}</List.Subtitle>
-  ) : null;
+  return description ? <List.Subtitle>{description}</List.Subtitle> : null;
 };
 
 // a value with its label
@@ -54,7 +52,7 @@ export const DetailItem: FunctionComponent<
   )
 > = ({ children, subtitle, ...label }) => (
   <List.Item>
-    <List.Content className="detail-item-label">
+    <List.Content className="detail-label">
       <List.Title>
         {'technicalKey' in label ? (
           <Key>{label.technicalKey}</Key>
@@ -65,8 +63,8 @@ export const DetailItem: FunctionComponent<
       {subtitle ? <List.Subtitle>{subtitle}</List.Subtitle> : null}
       {'i18nKey' in label ? <Description i18nKey={label.i18nKey} /> : null}
     </List.Content>
-    <List.Trailing className="detail-item-value">
-      <List.Detail className="detail-item-value">{children ?? '—'}</List.Detail>
+    <List.Trailing>
+      <List.Detail wrap>{children ?? '—'}</List.Detail>
     </List.Trailing>
   </List.Item>
 );
@@ -115,7 +113,7 @@ export const LinkItem: FunctionComponent<{
 
   return (
     <List.Item>
-      <List.Content className="detail-item-label">
+      <List.Content className={detail ? 'detail-label' : undefined}>
         <List.Title
           render={
             <button
@@ -130,10 +128,8 @@ export const LinkItem: FunctionComponent<{
           {t(($) => $[i18nKey])}
         </List.Title>
       </List.Content>
-      <List.Trailing className="link-item-detail">
-        {detail ? (
-          <List.Detail className="link-item-detail">{detail}</List.Detail>
-        ) : null}
+      <List.Trailing>
+        {detail ? <List.Detail wrap>{detail}</List.Detail> : null}
         <List.DrillIn />
       </List.Trailing>
     </List.Item>

@@ -7,7 +7,6 @@
   padding: 12px;
   border-radius: 24px;
   background-color: color-mix(in srgb, var(--color-ui-system-background) 75%, transparent);
-  margin-block-end: 24px;
   margin-inline: 16px;
 }
 

@@ -93,7 +93,6 @@
 .streams {
   display: grid;
   gap: 12px;
-  margin-block-end: 24px;
   margin-inline: 16px;
 }
 
@@ -111,13 +110,6 @@
 /* A stream is 640px high at most. */
 .stream-carousel {
   --stream-carousel-width: calc(640px * 16 / 9);
-}
-
-/* Those next to it come in from the edges of the screen, also from below the
-   sidebar. */
-.stream-carousel .uikit-pager-root {
-  inline-size: calc(100% + var(--uikit-layout-inset-start, 0px));
-  margin-inline-start: calc(-1 * var(--uikit-layout-inset-start, 0px));
 }
 
 .stream-carousel .stream {

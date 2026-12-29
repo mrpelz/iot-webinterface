@@ -11,6 +11,7 @@ import {
   Header,
   Navigation,
   Page,
+  Stack,
   Symbol,
   Toolbar,
   useSizeClass,
@@ -163,7 +164,7 @@ export const Screen: FunctionComponent<{
                 <Header.LargeTitle>
                   <Readable>{title}</Readable>
                 </Header.LargeTitle>
-                {children}
+                <Stack spacing="xLarge">{children}</Stack>
                 <Viewport.Padding edge="block-end" />
               </>
             )}

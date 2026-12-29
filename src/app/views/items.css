@@ -1,46 +1,11 @@
-/* One list after another is as far away as the sections in a list are. */
-.uikit-list-root + .uikit-list-root {
-  margin-block-start: 35px;
-}
-
-/* Values can be long (e.g. a git revision) and worth copying: they take the
-   room their label leaves, wrap in it, and can be selected. */
-.detail-item-label {
-  flex: none;
-}
-
-.detail-item-value,
-.link-item-detail {
-  min-width: 0;
-  flex: 1;
-  justify-content: end;
-  overflow-wrap: anywhere;
-  text-align: end;
-  white-space: normal;
-}
-
-.detail-item-value {
-  font-variant-numeric: tabular-nums;
-  pointer-events: auto;
-  user-select: text;
+/* A label isn't wider than it needs to be, all else is for its value. (By itself,
+   each gets half of the row.) */
+.detail-label {
+  flex: initial;
 }
 
 /* As digits come and go, the stepper stays where it is. */
 .stepper-value {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-/* A description wraps next to a short value, instead of pushing it away. Only
-   text fields would take as much as they get. */
-.uikit-list-content:has(> .item-description) {
-  flex: 1 1 0;
-
-  & ~ .uikit-list-trailing {
-    flex: none;
-
-    &:has(input) {
-      max-width: 50%;
-    }
-  }
 }
