@@ -8,6 +8,8 @@ import type { Point } from './map-rooms.js';
 export type Opening = {
   angle: number;
   bottom: number;
+  /** How thick the wall is. */
+  depth: number;
   /** The side opposite to the hinge, where it is when it's closed. */
   end: Point;
   hinge: Point;
@@ -17,8 +19,14 @@ export type Opening = {
   top: number;
 };
 
-const DOOR = { bottom: 0, kind: 'door', top: 2.16 } as const;
-const WINDOW = { angle: 40, bottom: 0.68, kind: 'window', top: 2.45 } as const;
+const DOOR = { bottom: 0, depth: 0.11, kind: 'door', top: 2.165 } as const;
+const WINDOW = {
+  angle: 40,
+  bottom: 0.68,
+  depth: 0.31,
+  kind: 'window',
+  top: 2.45,
+} as const;
 
 /** From the floor plan (the PDF), which also shows how they turn. */
 export const openings: readonly Opening[] = [
@@ -26,6 +34,7 @@ export const openings: readonly Opening[] = [
   {
     ...DOOR,
     angle: 80,
+    depth: 0.235,
     end: [4.71, 0.19],
     hinge: [3.72, 0.19],
     sensor: ['hallway', 'door'],

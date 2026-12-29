@@ -1,48 +1,18 @@
-import type {
-  BufferGeometry,
-  Group,
-  MeshLambertNodeMaterial,
-  MeshLambertNodeMaterialParameters,
-  Node,
-  Object3D,
-  Vector2,
-  Vector3,
-} from 'three/webgpu';
+import type { Object3D, Vector2, Vector3 } from 'three/webgpu';
 
 import floorPlanSTL from '../../../common/assets/floor-plan/floor-plan_no_ceilings.stl';
 import closedFloorPlanSTL from '../../../common/assets/floor-plan/floor-plan_with_ceilings.stl';
 import { Person, personColors } from '../../hooks/use-people.js';
 import { RoomName } from '../../state/navigation.js';
 import { LampOnMap, loadLamps } from './map-lamps.js';
+import { createLeaves } from './map-leaves.js';
 import { createSun, loadDaylight, SunOnMap } from './map-light.js';
-import { Opening, openings } from './map-openings.js';
+import { openings } from './map-openings.js';
 import { getCenter, MapRoom, mapRooms, Point } from './map-rooms.js';
+import { CreateMaterial, createSolids } from './map-solid.js';
 import { handleTrackpad } from './map-trackpad.js';
 
-/**
- * The outer walls in the model (in m, `x` to the right, `y` to the back), each
- * with the direction it faces outside. Where two meet, the corner is part of
- * both. Outside, it doesn't matter how far they go.
- */
-const outerWalls = [
-  // with the entry door, and around the bathrooms and the storage room
-  { facing: [0, -1], max: [5.7, 0.33], min: [-1, -1] },
-  { facing: [1, 0], max: [6, 1.8], min: [5.25, -1] },
-  { facing: [0, -1], max: [7.1, 1.97], min: [5.25, 1.4] },
-  { facing: [1, 0], max: [8, 8.87], min: [6.74, 1.6] },
-  // the living room, with the walls of its balcony
-  { facing: [0, -1], max: [15, 9.4], min: [6.74, 8.6] },
-  { facing: [1, 0], max: [15, 14], min: [12.38, 8.6] },
-  { facing: [0, 1], max: [15, 15], min: [-1, 13.3] },
-  // the windows at the other side
-  { facing: [-1, 0], max: [0.41, 14], min: [-1, -1] },
-] as const;
-
 const WALL_HEIGHT = 2.75;
-
-// a wall is gone once it's seen from at least this far outside (the sine of
-// the angle)
-const GONE_ANGLE = 0.3;
 
 /** How often the plan turns by itself, per minute. */
 const ROTATION_SPEED = 0.5;
@@ -102,10 +72,8 @@ export type ShownOnMap = {
 };
 
 const colors = {
-  cut: '#8e8e93',
   floor: '#e3cfb4',
-  frame: '#ffffff',
-  glass: '#a8d4ff',
+  glass: '#eaf4ff',
   wall: '#ffffff',
 };
 
@@ -116,10 +84,6 @@ const MAX_POLAR_ANGLE = { far: 80, near: 45 };
 // then a room fills the screen, in m
 const MIN_DISTANCE = 6;
 
-// of what turns, in m
-const LEAF_THICKNESS = 0.04;
-const FRAME_WIDTH = 0.07;
-
 const loadThree = () =>
   Promise.all([
     import(/* webpackChunkName: "three" */ 'three/webgpu'),
@@ -129,6 +93,9 @@ const loadThree = () =>
     ),
     import(
       /* webpackChunkName: "three-stlloader" */ 'three/addons/loaders/STLLoader.js'
+    ),
+    import(
+      /* webpackChunkName: "three-geometry" */ 'three/addons/utils/BufferGeometryUtils.js'
     ),
   ]);
 
@@ -163,7 +130,8 @@ export const showMap = async (
     onTurn?: (isTurned: boolean) => void;
   },
 ): Promise<MapScene> => {
-  const [three, tsl, { MapControls }, { STLLoader }] = await loadThree();
+  const [three, tsl, { MapControls }, { STLLoader }, { mergeGeometries }] =
+    await loadThree();
 
   const loader = new STLLoader();
   const [geometry, closedGeometry, getDaylight, lampLight] = await Promise.all([
@@ -200,10 +168,7 @@ export const showMap = async (
 
   // What all things are made of. The light of the sky comes from everywhere, but
   // less of it gets to some places. That of the lamps is added to it.
-  const createMaterial = (
-    color: Node<'color'>,
-    parameters?: MeshLambertNodeMaterialParameters,
-  ) => {
+  const createMaterial: CreateMaterial = (color, parameters) => {
     const material = new three.MeshLambertNodeMaterial(parameters);
     material.colorNode = color;
     material.aoNode = daylight;
@@ -212,50 +177,31 @@ export const showMap = async (
     return material;
   };
 
+  const { createSolid, setSeen } = createSolids(
+    three,
+    tsl,
+    {
+      eye: toPlan.mul(tsl.vec4(tsl.cameraPosition, 1)).xyz,
+      place: surface[0],
+    },
+    surface[1],
+    createMaterial,
+  );
+
   /**
    * WALLS
    */
 
-  // `height`: up to where a wall is shown
-  const walls = outerWalls.map((wall) => ({
-    ...wall,
-    height: tsl.uniform(WALL_HEIGHT),
-  }));
+  const isFloor = tsl.positionGeometry.z.lessThan(0.01);
 
-  // whether a point of the model is in a part of a wall which isn't shown
-  const { x, y, z } = tsl
-    .varying(tsl.positionGeometry)
-    // not beyond the edge of a triangle, where there may be no wall
-    .setInterpolation(
-      three.InterpolationSamplingType.PERSPECTIVE,
-      three.InterpolationSamplingMode.CENTROID,
-    );
-  let isCut: Node<'bool'> = tsl.bool(false);
-
-  for (const { height, max, min } of walls) {
-    isCut = isCut.or(
-      x
-        .greaterThan(min[0])
-        .and(x.lessThan(max[0]))
-        .and(y.greaterThan(min[1]))
-        .and(y.lessThan(max[1]))
-        .and(z.greaterThan(height)),
-    );
-  }
-
-  const material = createMaterial(
-    // where a wall was cut, its inside is seen
-    tsl.frontFacing.select(
-      z.lessThan(0.01).select(tsl.color(colors.floor), tsl.color(colors.wall)),
-      tsl.color(colors.cut),
+  plan.add(
+    createSolid(
+      geometry,
+      isFloor.select(tsl.color(colors.floor), tsl.color(colors.wall)),
+      // the one with ceilings does
+      { castShadow: false },
     ),
-    { side: three.DoubleSide },
   );
-  material.maskNode = isCut.not();
-
-  const flat = new three.Mesh(geometry, material);
-  flat.receiveShadow = true;
-  plan.add(flat);
 
   // not to be seen: with its ceilings, the sun only gets in by the windows
   const closedFlat = new three.Mesh(
@@ -457,28 +403,6 @@ export const showMap = async (
       },
     });
   }
-
-  // Seen from outside, a wall hides what's behind it: the more it faces the
-  // camera, the lower it is.
-  const cutWalls = () => {
-    const position = plan.worldToLocal(camera.position.clone());
-
-    for (const { facing, height, max, min } of walls) {
-      const middle = new three.Vector3(
-        (min[0] + max[0]) / 2,
-        (min[1] + max[1]) / 2,
-        WALL_HEIGHT / 2,
-      );
-      const angle = position
-        .clone()
-        .sub(middle)
-        .normalize()
-        .dot(new three.Vector3(...facing, 0));
-
-      height.value =
-        WALL_HEIGHT * (1 - three.MathUtils.clamp(angle / GONE_ANGLE, 0, 1));
-    }
-  };
 
   /**
    * LABELS, which belong to a place on the map
@@ -703,97 +627,42 @@ export const showMap = async (
    * DOORS AND WINDOWS
    */
 
-  const isInWall = (
-    [x_, y_]: Point,
-    { max, min }: (typeof outerWalls)[number],
-  ) => x_ > min[0] && x_ < max[0] && y_ > min[1] && y_ < max[1];
+  // A pane reflects the sky, the more the flatter it's looked at. The sun may be
+  // seen in it, too.
+  const pane = new three.MeshPhongNodeMaterial({
+    depthWrite: false,
+    shininess: 400,
+    side: three.DoubleSide,
+    specular: '#ffffff',
+    transparent: true,
+  });
+  pane.colorNode = tsl.color(colors.glass);
+  pane.opacityNode = tsl.mix(
+    0.12,
+    0.8,
+    tsl.normalView.dot(tsl.positionViewDirection).abs().oneMinus().pow(3),
+  );
 
-  // drawn as if it was closed, along `x` from its hinge on
-  const createLeaf = ({ bottom, end, hinge, kind, top }: Opening): Group => {
-    const width = Math.hypot(end[0] - hinge[0], end[1] - hinge[1]);
-    const height = top - bottom;
-
-    const shape = new three.Shape()
-      .lineTo(width, 0)
-      .lineTo(width, height)
-      .lineTo(0, height);
-
-    const leaf = new three.Group();
-    const addPart = (
-      partGeometry: BufferGeometry,
-      partMaterial: MeshLambertNodeMaterial,
-    ) => {
-      // the shape is flat on the ground at first
-      const part = new three.Mesh(
-        partGeometry.rotateX(Math.PI / 2).translate(0, 0, bottom),
-        partMaterial,
-      );
-      leaf.add(part);
-
-      // only as much of it as of the wall it's in
-      const wall = walls.find((outerWall) => isInWall(hinge, outerWall));
-      if (wall) {
-        partMaterial.maskNode = tsl.positionGeometry.z.lessThan(wall.height);
-      }
-
-      return part;
-    };
-
-    if (kind === 'window') {
-      const pane = new three.PlaneGeometry(width, height).translate(
-        width / 2,
-        height / 2,
-        0,
-      );
-      addPart(
-        pane,
-        createMaterial(tsl.color(colors.glass), {
-          depthWrite: false,
-          opacity: 0.25,
-          side: three.DoubleSide,
-          transparent: true,
-        }),
-      );
-
-      shape.holes.push(
-        new three.Path()
-          .moveTo(FRAME_WIDTH, FRAME_WIDTH)
-          .lineTo(FRAME_WIDTH, height - FRAME_WIDTH)
-          .lineTo(width - FRAME_WIDTH, height - FRAME_WIDTH)
-          .lineTo(width - FRAME_WIDTH, FRAME_WIDTH),
-      );
-    }
-
-    const frame = addPart(
-      new three.ExtrudeGeometry(shape, {
-        bevelEnabled: false,
-        depth: LEAF_THICKNESS,
-      }).translate(0, 0, -LEAF_THICKNESS / 2),
-      createMaterial(tsl.color(colors.frame)),
-    );
-    frame.castShadow = true;
-    frame.receiveShadow = true;
-
-    return leaf;
-  };
+  const createLeaf = createLeaves(
+    three,
+    tsl,
+    mergeGeometries,
+    createSolid,
+    pane,
+  );
 
   const leaves = openings.map((opening) => {
-    const { end, hinge } = opening;
-    const closedAngle = Math.atan2(end[1] - hinge[1], end[0] - hinge[0]);
+    const { leaf, whole } = createLeaf(opening);
+    plan.add(whole);
 
-    const leaf = createLeaf(opening);
-    leaf.position.set(...hinge, 0);
-    leaf.rotation.z = closedAngle;
-    plan.add(leaf);
-
-    return { closedAngle, leaf, opening, targetAngle: closedAngle };
+    return { leaf, opening, targetAngle: 0 };
   });
 
   const setOpen = (areOpen: boolean[]) => {
     for (const [index, leaf] of leaves.entries()) {
-      leaf.targetAngle =
-        leaf.closedAngle +
-        (areOpen[index] ? three.MathUtils.degToRad(leaf.opening.angle) : 0);
+      leaf.targetAngle = areOpen[index]
+        ? three.MathUtils.degToRad(Math.abs(leaf.opening.angle))
+        : 0;
     }
   };
 
@@ -818,7 +687,6 @@ export const showMap = async (
    */
 
   const render = () => {
-    cutWalls();
     renderer.render(scene, camera);
     placeLabels();
   };
@@ -896,10 +764,14 @@ export const showMap = async (
     requestRender();
   };
 
+  const outlines = Object.values(mapRooms).map(({ outline }) => outline);
+
   const focus = (room?: RoomName) => {
     focused = room;
     // it's told by what covers the map, and would only be in the way
     for (const { label, name } of rooms) label.hidden = name === room;
+    const seenRoom = room && mapRooms[room];
+    setSeen(seenRoom ? [seenRoom.outline] : outlines, outlines);
 
     setTurned(false);
     aim();
