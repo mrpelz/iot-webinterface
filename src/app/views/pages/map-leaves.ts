@@ -2,6 +2,7 @@ import type { BufferGeometry, Group, Material, Mesh } from 'three/webgpu';
 
 import type { Three, TSL } from './map-light.js';
 import type { Opening } from './map-openings.js';
+import type { Point } from './map-rooms.js';
 import type { CreateSolid } from './map-solid.js';
 
 /** What it's made of, by its color. */
@@ -68,7 +69,7 @@ export const createLeaves = (
   pane: Material,
 ): ((opening: Opening) => { leaf: Group; whole: Group }) => {
   /** One piece out of several, each with a color of its own. */
-  const createParts = (parts: Part[]) => {
+  const createParts = (parts: Part[], at: Point) => {
     const painted = parts.map(([color, geometry]) => {
       const { b, g, r } = new three.Color(color);
       const part = geometry.index ? geometry.toNonIndexed() : geometry;
@@ -83,7 +84,7 @@ export const createLeaves = (
       );
     });
 
-    return createSolid(mergeGeometries(painted), tsl.vertexColor().rgb);
+    return createSolid(mergeGeometries(painted), tsl.vertexColor().rgb, { at });
   };
 
   /** From one corner to the opposite one. */
@@ -262,12 +263,14 @@ export const createLeaves = (
         ? createDoor(opening, width)
         : createWindow(opening, width);
 
-    const leaf = createParts(parts.leaf);
+    // glass if the wall around it is
+    const middle: Point = [(hinge[0] + end[0]) / 2, (hinge[1] + end[1]) / 2];
+    const leaf = createParts(parts.leaf, middle);
     leaf.position.set(...parts.place);
     if (parts.glass) leaf.add(parts.glass);
 
     const whole = new three.Group();
-    whole.add(createParts(parts.frame), leaf);
+    whole.add(createParts(parts.frame, middle), leaf);
     whole.position.set(...hinge, 0);
     whole.rotation.z = Math.atan2(end[1] - hinge[1], end[0] - hinge[0]);
     // the other way round if it opens to the other side

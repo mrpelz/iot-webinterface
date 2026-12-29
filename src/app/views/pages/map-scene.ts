@@ -10,10 +10,8 @@ import { createSun, loadDaylight, SunOnMap } from './map-light.js';
 import { openings } from './map-openings.js';
 import { loadFigures, PERSON_HEIGHT } from './map-people.js';
 import { getCenter, MapRoom, mapRooms, outside, Point } from './map-rooms.js';
-import { CreateMaterial, createSolids } from './map-solid.js';
+import { CreateMaterial, createSolids, WALL_HEIGHT } from './map-solid.js';
 import { handleTrackpad } from './map-trackpad.js';
-
-const WALL_HEIGHT = 2.75;
 
 /** How often the plan turns by itself, per minute. */
 const ROTATION_SPEED = 0.5;
@@ -80,6 +78,9 @@ const colors = {
 // less so from close by, where the walls of a room hide what's in it.
 const MAX_POLAR_ANGLE = { far: 80, near: 45 };
 
+// in m, from the edge of what's outside
+const RAILING = 0.1;
+
 // then a room fills the screen, in m
 const MIN_DISTANCE = 6;
 
@@ -100,6 +101,19 @@ const loadThree = () =>
       /* webpackChunkName: "three-geometry" */ 'three/addons/utils/BufferGeometryUtils.js'
     ),
   ]);
+
+// what's within the railing
+const getOutline = ({ max, min }: { max: Point; min: Point }): Point[] => {
+  const [left, front] = min.map((value) => value + RAILING) as [number, number];
+  const [right, back] = max.map((value) => value - RAILING) as [number, number];
+
+  return [
+    [left, front],
+    [right, front],
+    [right, back],
+    [left, back],
+  ];
+};
 
 export type MapScene = {
   /** Keeps an element at a place on the map, until what it returns is called. */
@@ -190,11 +204,11 @@ export const showMap = async (
   const { createSolid, setSeen } = createSolids(
     three,
     tsl,
-    {
-      eye: toPlan.mul(tsl.vec4(tsl.cameraPosition, 1)).xyz,
-      place: surface[0],
-    },
-    surface[1],
+    surface,
+    [
+      ...Object.values(mapRooms).map(({ outline }) => outline),
+      ...outside.map((extent) => getOutline(extent)),
+    ],
     createMaterial,
   );
 
@@ -203,7 +217,8 @@ export const showMap = async (
    */
 
   const { x, y, z } = tsl.positionGeometry;
-  const isFloor = z.lessThan(0.01);
+  // the ground below the walls is like them
+  const isFloor = z.lessThan(0.01).and(tsl.frontFacing);
   const isOutside = outside
     .map(({ max, min }) =>
       x
@@ -696,7 +711,17 @@ export const showMap = async (
    * RENDERING, only as something has changed
    */
 
+  const lastEye = new three.Vector3();
+  let hasFocused = true;
+
   const render = () => {
+    const eye = plan.worldToLocal(camera.position.clone());
+    if (hasFocused || eye.distanceTo(lastEye) > 0.05) {
+      setSeen(eye, focused && mapRooms[focused]?.outline);
+      lastEye.copy(eye);
+      hasFocused = false;
+    }
+
     renderer.render(scene, camera);
     placeLabels();
   };
@@ -777,23 +802,11 @@ export const showMap = async (
     requestRender();
   };
 
-  // of all rooms and what's outside
-  const outlines = [
-    ...Object.values(mapRooms).map(({ outline }) => outline),
-    ...outside.map(({ max, min }): Point[] => [
-      min,
-      [max[0], min[1]],
-      max,
-      [min[0], max[1]],
-    ]),
-  ];
-
   const focus = (room?: RoomName) => {
     focused = room;
     // it's told by what covers the map, and would only be in the way
     for (const { label, name } of rooms) label.hidden = name === room;
-    const seenRoom = room && mapRooms[room];
-    setSeen(seenRoom ? [seenRoom.outline] : outlines, outlines);
+    hasFocused = true;
 
     setTurned(false);
     aim();
