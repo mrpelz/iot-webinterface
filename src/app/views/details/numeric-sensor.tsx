@@ -7,6 +7,7 @@ import { useMeasurement, useTrend } from '../../hooks/use-sensor.js';
 import { TNumericSensor } from '../../objects.js';
 import { t } from '../../state/translation.js';
 import { DetailItem, TimeItem } from '../items.js';
+import { Stop } from '../stop.js';
 import { History } from './history.js';
 
 type Measurement = Pick<TNumericSensor, 'main' | 'metricStaleness'>;
@@ -60,53 +61,59 @@ export const NumericSensor: FunctionComponent<{
   const { value } = useTypedEmitter(serialized(main));
 
   return (
-    <List.Root>
-      <List.Section>
-        <List.Group>
-          <DetailItem i18nKey="value">{label}</DetailItem>
-          {typeof value === 'number' ? (
-            <DetailItem i18nKey="upToDate">
-              {t(($) => $[isOutdated ? 'no' : 'yes'])}
-            </DetailItem>
-          ) : null}
-          <TimeItem
-            i18nKey="lastChange"
-            time={serialized(metricStaleness.lastChange.main)}
-          />
-          <TimeItem
-            i18nKey="lastSeen"
-            time={serialized(metricStaleness.lastSeen.main)}
-          />
-        </List.Group>
-      </List.Section>
-      <List.Section>
-        <List.Header prominence="nested">
-          <List.Title>{t(($) => $.lastHour)}</List.Title>
-        </List.Header>
-        <List.Group>
-          <History sensor={sensor} />
-          <DetailItem i18nKey="change">{trendLabel}</DetailItem>
-          <DetailItem i18nKey="mean">{meanLabel}</DetailItem>
-          <DetailItem i18nKey="median">{medianLabel}</DetailItem>
-        </List.Group>
-      </List.Section>
-      {others.length > 0 ? (
+    <>
+      <Stop name="summary">
+        <List.Root>
+          <List.Section>
+            <List.Group>
+              <DetailItem i18nKey="value">{label}</DetailItem>
+              {typeof value === 'number' ? (
+                <DetailItem i18nKey="upToDate">
+                  {t(($) => $[isOutdated ? 'no' : 'yes'])}
+                </DetailItem>
+              ) : null}
+              <TimeItem
+                i18nKey="lastChange"
+                time={serialized(metricStaleness.lastChange.main)}
+              />
+              <TimeItem
+                i18nKey="lastSeen"
+                time={serialized(metricStaleness.lastSeen.main)}
+              />
+            </List.Group>
+          </List.Section>
+        </List.Root>
+      </Stop>
+      <List.Root>
         <List.Section>
           <List.Header prominence="nested">
-            <List.Title>{t(($) => $.measurements)}</List.Title>
+            <List.Title>{t(($) => $.lastHour)}</List.Title>
           </List.Header>
           <List.Group>
-            {others.map(([name, measurement]) => (
-              <MeasurementItem
-                key={name}
-                kind={kind}
-                measurement={measurement as Measurement}
-                name={name}
-              />
-            ))}
+            <History sensor={sensor} />
+            <DetailItem i18nKey="change">{trendLabel}</DetailItem>
+            <DetailItem i18nKey="mean">{meanLabel}</DetailItem>
+            <DetailItem i18nKey="median">{medianLabel}</DetailItem>
           </List.Group>
         </List.Section>
-      ) : null}
-    </List.Root>
+        {others.length > 0 ? (
+          <List.Section>
+            <List.Header prominence="nested">
+              <List.Title>{t(($) => $.measurements)}</List.Title>
+            </List.Header>
+            <List.Group>
+              {others.map(([name, measurement]) => (
+                <MeasurementItem
+                  key={name}
+                  kind={kind}
+                  measurement={measurement as Measurement}
+                  name={name}
+                />
+              ))}
+            </List.Group>
+          </List.Section>
+        ) : null}
+      </List.Root>
+    </>
   );
 };

@@ -9,6 +9,7 @@ import { TRoomTracking } from '../../objects.js';
 import { t } from '../../state/translation.js';
 import { getPercentage } from '../../util/string.js';
 import { DetailItem, TimeItem } from '../items.js';
+import { Stop } from '../stop.js';
 import { PassingItem, PeopleSection } from './people.js';
 
 export const Occupancy: FunctionComponent<{ tracking: TRoomTracking }> = ({
@@ -23,38 +24,44 @@ export const Occupancy: FunctionComponent<{ tracking: TRoomTracking }> = ({
   const { value: lastExit } = useTypedEmitter(serialized(tracking.lastExit));
 
   return (
-    <List.Root>
-      <List.Section>
-        <List.Group>
-          <DetailItem i18nKey="state">
-            {isOccupied === undefined
-              ? undefined
-              : t(($) => $[isOccupied ? 'occupied' : 'empty'])}
-          </DetailItem>
-          <TimeItem
-            i18nKey="since"
-            time={serialized(tracking.since)}
-          />
-          {typeof confidence === 'number' ? (
-            <DetailItem i18nKey="confidence">
-              {getPercentage(confidence)}
-            </DetailItem>
-          ) : null}
-        </List.Group>
-      </List.Section>
-      <PeopleSection people={people} />
-      <List.Section>
-        <List.Group>
-          <PassingItem
-            i18nKey="lastEntry"
-            who={(lastEntry ?? undefined) as Person | undefined}
-          />
-          <PassingItem
-            i18nKey="lastExit"
-            who={(lastExit ?? undefined) as Person | undefined}
-          />
-        </List.Group>
-      </List.Section>
-    </List.Root>
+    <>
+      <Stop name="summary">
+        <List.Root>
+          <List.Section>
+            <List.Group>
+              <DetailItem i18nKey="state">
+                {isOccupied === undefined
+                  ? undefined
+                  : t(($) => $[isOccupied ? 'occupied' : 'empty'])}
+              </DetailItem>
+              <TimeItem
+                i18nKey="since"
+                time={serialized(tracking.since)}
+              />
+              {typeof confidence === 'number' ? (
+                <DetailItem i18nKey="confidence">
+                  {getPercentage(confidence)}
+                </DetailItem>
+              ) : null}
+            </List.Group>
+          </List.Section>
+          <PeopleSection people={people} />
+        </List.Root>
+      </Stop>
+      <List.Root>
+        <List.Section>
+          <List.Group>
+            <PassingItem
+              i18nKey="lastEntry"
+              who={(lastEntry ?? undefined) as Person | undefined}
+            />
+            <PassingItem
+              i18nKey="lastExit"
+              who={(lastExit ?? undefined) as Person | undefined}
+            />
+          </List.Group>
+        </List.Section>
+      </List.Root>
+    </>
   );
 };

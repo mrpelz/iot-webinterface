@@ -20,6 +20,7 @@ import { getPercentage } from '../../util/string.js';
 import { DetailItem, TimeItem } from '../items.js';
 import { Key } from '../key.js';
 import { getHeightLabel, usePersonStream } from '../person-streams.js';
+import { Stop } from '../stop.js';
 import { Stream, Streams } from '../stream.js';
 import { PassingItem, PeopleSection } from './people.js';
 
@@ -35,33 +36,39 @@ export const TrackedHome: FunctionComponent<{ home: TTrackedHome }> = ({
   );
 
   return (
-    <List.Root>
-      <List.Section>
-        <List.Group>
-          <DetailItem i18nKey="state">
-            {isOccupied === undefined
-              ? undefined
-              : t(($) => $[isOccupied ? 'occupied' : 'empty'])}
-          </DetailItem>
-        </List.Group>
-      </List.Section>
-      <PeopleSection
-        hasRoom
-        people={people}
-      />
-      <List.Section>
-        <List.Group>
-          <PassingItem
-            i18nKey="lastArrival"
-            who={(lastArrival ?? undefined) as Person | undefined}
+    <>
+      <Stop name="summary">
+        <List.Root>
+          <List.Section>
+            <List.Group>
+              <DetailItem i18nKey="state">
+                {isOccupied === undefined
+                  ? undefined
+                  : t(($) => $[isOccupied ? 'occupied' : 'empty'])}
+              </DetailItem>
+            </List.Group>
+          </List.Section>
+          <PeopleSection
+            hasRoom
+            people={people}
           />
-          <PassingItem
-            i18nKey="lastDeparture"
-            who={(lastDeparture ?? undefined) as Person | undefined}
-          />
-        </List.Group>
-      </List.Section>
-    </List.Root>
+        </List.Root>
+      </Stop>
+      <List.Root>
+        <List.Section>
+          <List.Group>
+            <PassingItem
+              i18nKey="lastArrival"
+              who={(lastArrival ?? undefined) as Person | undefined}
+            />
+            <PassingItem
+              i18nKey="lastDeparture"
+              who={(lastDeparture ?? undefined) as Person | undefined}
+            />
+          </List.Group>
+        </List.Section>
+      </List.Root>
+    </>
   );
 };
 
@@ -94,15 +101,17 @@ export const TrackedPerson: FunctionComponent<{ person: TTrackedPerson }> = ({
   return (
     <>
       {wasSeen ? (
-        <Streams>
-          {/* on iOS, whatever is above a running video in a sheet flickers, so
+        <Stop name="summary">
+          <Streams>
+            {/* on iOS, whatever is above a running video in a sheet flickers, so
               there is nothing: all that is known is in the list */}
-          <Stream
-            isPortrait
-            src={stream}
-            title={stream ? undefined : t(($) => $.outOfSight)}
-          />
-        </Streams>
+            <Stream
+              isPortrait
+              src={stream}
+              title={stream ? undefined : t(($) => $.outOfSight)}
+            />
+          </Streams>
+        </Stop>
       ) : null}
       <List.Root>
         <List.Section>
