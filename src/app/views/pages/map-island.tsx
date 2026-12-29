@@ -7,7 +7,6 @@ import {
   Symbol,
   SymbolIcon,
   Toolbar,
-  useAnchorSize,
   Viewport,
 } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
@@ -74,9 +73,6 @@ const getOverview = (name?: RoomName): object[] => {
 export const MapIsland: FunctionComponent = () => {
   const { value: room } = selectedRoom$;
 
-  // at the side, or else at the bottom
-  const isBeside = useAnchorSize('inline-start') > 0;
-
   // something else is to be seen at once
   const [stop, setStop] = useState('cards');
   useEffect(() => setStop('cards'), [room]);
@@ -87,15 +83,7 @@ export const MapIsland: FunctionComponent = () => {
         snapPoint={stop}
         onSnapPointChange={setStop}
       >
-        <Island.Header
-          // with a mouse, it does by itself
-          onPointerUp={({ pointerType, target }) => {
-            const isButton = (target as Element).closest('button');
-            if (pointerType !== 'touch' || isButton) return;
-
-            setStop(stop === 'cards' ? 'sliver' : 'cards');
-          }}
-        >
+        <Island.Header>
           <Island.Grabber />
           {/* down to that, to see all of the map */}
           <Island.SnapGroup value="sliver" />
@@ -119,6 +107,20 @@ export const MapIsland: FunctionComponent = () => {
             </Toolbar.Trailing>
           </Toolbar.Root>
         </Island.Header>
+        {isTurned$.value ? (
+          <Island.Accessory>
+            <Button.Root
+              aria-label={t(($) => $.resetView)}
+              shape="circle"
+              variant="glass"
+              onClick={() => setTurned(false)}
+            >
+              <Button.Icon>
+                <Symbol icon={sfViewfinder} />
+              </Button.Icon>
+            </Button.Root>
+          </Island.Accessory>
+        ) : null}
         <Island.Content>
           <Viewport.Padding edge="block-start" />
           <Island.SnapGroup value="header" />
@@ -135,21 +137,6 @@ export const MapIsland: FunctionComponent = () => {
           </EditingContext.Provider>
         </Island.Content>
       </Island.Root>
-      {/* in here, as an island keeps some room above it for touches */}
-      {isTurned$.value ? (
-        <Button.Root
-          aria-label={t(($) => $.resetView)}
-          className="map-reset"
-          data-above={isBeside ? undefined : ''}
-          shape="circle"
-          variant="glass"
-          onClick={() => setTurned(false)}
-        >
-          <Button.Icon>
-            <Symbol icon={sfViewfinder} />
-          </Button.Icon>
-        </Button.Root>
-      ) : null}
     </Viewport.BlockEnd>
   );
 };

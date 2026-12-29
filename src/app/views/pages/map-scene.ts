@@ -795,8 +795,7 @@ export const showMap = async (
   const setInsets = ({ bottom, left }: Insets) => {
     insets = {
       bottom: Math.min(bottom, element.clientHeight / 2),
-      // is told from the edge of the page, but the map begins after the sidebar
-      left: Math.max(0, left - element.offsetLeft),
+      left,
     };
     aim();
     // at first, nothing was seen yet

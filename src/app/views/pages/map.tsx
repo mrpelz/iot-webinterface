@@ -249,11 +249,8 @@ const LiveMap: FunctionComponent<{
           <ActivityIndicator
             className="map-loading"
             color="var(--color-ui-secondary-label)"
-            // in the middle of what is free, `left` includes the sidebar
-            style={{
-              bottom: cover?.bottom,
-              left: `max(0px, ${cover?.left ?? 0}px - var(--uikit-layout-inset-start, 0px))`,
-            }}
+            // in the middle of what is free
+            style={cover}
           />
         )}
       </div>

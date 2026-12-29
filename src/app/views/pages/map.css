@@ -93,15 +93,3 @@
   justify-content: center;
   inset: 0;
 }
-
-/* Next to the island, or above it. */
-.map-reset {
-  position: absolute;
-  inset-block-end: calc(16px + var(--uikit-viewport-safe-bottom, 0px));
-  inset-inline-end: 16px;
-  pointer-events: auto;
-}
-
-.map-reset[data-above] {
-  inset-block-end: calc(100% + 16px);
-}
