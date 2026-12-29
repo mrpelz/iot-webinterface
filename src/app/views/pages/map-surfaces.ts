@@ -2,20 +2,22 @@ import type { Node } from 'three/webgpu';
 
 import type { TSL } from './map-light.js';
 import { balcony, terrace } from './map-outside.js';
-import type { Point } from './map-rooms.js';
+import { getExtent, mapRooms, Point } from './map-rooms.js';
 
-// as described for the building: oak inside, slabs on the terrace
+// as described for the building: oak and tiles inside, slabs on the terrace
 const colors = {
+  bathroom: '#c3c3c1',
   concrete: '#b4b2ad',
   oak: '#e3cfb4',
   paint: '#96989a',
   slabs: '#cbc8c1',
   steel: '#9ba1a7',
+  storage: '#77797c',
   wall: '#ffffff',
 };
 
 /** From the middle of one joint to the next, and how wide it is: in m. */
-const JOINTS = { slabs: [0.4, 0.006] } as const;
+const JOINTS = { slabs: [0.4, 0.006], tiles: [0.3, 0.004] } as const;
 
 /**
  * What the model is made of, by where it is: there is only one of it, and it
@@ -72,10 +74,26 @@ export const createSurfaces = (
     return paint(color).mul(line.x.max(line.y).mul(0.35).oneMinus());
   };
 
+  const isIn = (name: 'mrpelzBathroom' | 'storageRoom' | 'tsiaBathroom') => {
+    const { max, min } = getExtent(mapRooms[name]?.outline ?? []);
+
+    return isWithin(min, max);
+  };
+
+  const inside = tsl.select(
+    isIn('storageRoom'),
+    withJoints(colors.storage, JOINTS.tiles),
+    tsl.select(
+      isIn('mrpelzBathroom').or(isIn('tsiaBathroom')),
+      withJoints(colors.bathroom, JOINTS.tiles),
+      paint(colors.oak),
+    ),
+  );
+
   const floor = tsl.select(
     isTerrace,
     withJoints(colors.slabs, JOINTS.slabs),
-    tsl.select(isBalcony, paint(colors.paint), paint(colors.oak)),
+    tsl.select(isBalcony, paint(colors.paint), inside),
   );
   const wall = tsl.select(
     isTerrace,

@@ -26,6 +26,7 @@ type Merge = (geometries: BufferGeometry[]) => BufferGeometry;
 const colors = {
   door: '#f4f2ec',
   frame: '#fbfbfa',
+  frameOutside: '#4b5056',
   hole: '#1c1c1e',
   steel: '#a9adb3',
 };
@@ -54,6 +55,8 @@ const DOOR = {
 const WINDOW = {
   frame: { depth: 0.07, width: 0.045 },
   handle: { height: 1.05, length: 0.12 },
+  /** How thick what's dark is, on the outer side of the frame and the sash. */
+  outside: 0.005,
   sash: { depth: 0.075, inset: 0.03, width: 0.075 },
 };
 
@@ -219,7 +222,7 @@ export const createLeaves = (
   };
 
   const createWindow = ({ bottom, top }: Opening, width: number): LeafParts => {
-    const { frame, handle, sash } = WINDOW;
+    const { frame, handle, outside, sash } = WINDOW;
 
     const height = top - bottom - 2 * sash.inset;
     const sashWidth = width - 2 * sash.inset;
@@ -228,6 +231,20 @@ export const createLeaves = (
     const x = sashWidth - sash.width / 2;
     // in the middle, or as high as at a door if it goes down to the floor
     const z = bottom < 0.3 ? handle.height - bottom : height / 2;
+
+    // white inside, dark outside
+    const createTwoColored = (
+      rectangle: Rectangle,
+      thickness: number,
+      [y1, y2]: [number, number],
+    ): Part[] => [
+      ...createFrame(rectangle, thickness, [y1, y1 + outside]).map(
+        (part): Part => [colors.frameOutside, part],
+      ),
+      ...createFrame(rectangle, thickness, [y1 + outside, y2]).map(
+        (part): Part => [colors.frame, part],
+      ),
+    ];
 
     const glass = new three.Mesh(
       new three.PlaneGeometry(
@@ -242,15 +259,14 @@ export const createLeaves = (
     glass.renderOrder = 1;
 
     return {
-      frame: createFrame({ bottom, left: 0, right: width, top }, frame.width, [
-        -frame.depth / 2,
-        frame.depth / 2,
-      ]).map((part): Part => [colors.frame, part]),
+      frame: createTwoColored(
+        { bottom, left: 0, right: width, top },
+        frame.width,
+        [-frame.depth / 2, frame.depth / 2],
+      ),
       glass,
       leaf: [
-        ...createFrame(outline, sash.width, [-sash.depth, 0]).map(
-          (part): Part => [colors.frame, part],
-        ),
+        ...createTwoColored(outline, sash.width, [-sash.depth, 0]),
         [
           colors.steel,
           createBox([x - 0.014, 0, z - 0.035], [x + 0.014, 0.01, z + 0.035]),

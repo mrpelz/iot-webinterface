@@ -105,11 +105,11 @@ export const openings: readonly Opening[] = [
   // to the back: doors to the balcony, and a window next to them
   {
     ...WINDOW,
-    bottom: 0,
+    bottom: 0.005,
     end: [12.55, 10.75],
     hinge: [12.55, 9.71],
     sensor: ['office', 'window'],
   },
-  { ...WINDOW, bottom: 0, end: [12.55, 10.75], hinge: [12.55, 11.79] },
-  { ...WINDOW, bottom: 0, end: [12.55, 11.79], hinge: [12.55, 12.83] },
+  { ...WINDOW, bottom: 0.005, end: [12.55, 10.75], hinge: [12.55, 11.79] },
+  { ...WINDOW, bottom: 0.005, end: [12.55, 11.79], hinge: [12.55, 12.83] },
 ];
