@@ -34,7 +34,9 @@ import {
 } from '../../state/menu.js';
 import { openStack, previousRoot$ } from '../../state/stacks.js';
 import { t } from '../../state/translation.js';
+import { isLoaded } from '../../util/background.js';
 import { Readable } from '../readable.js';
+import { PagePicture } from './background.js';
 import { EditButton, EditingButtons } from './edit-buttons.js';
 
 const MAP_PAGE = 'map';
@@ -95,11 +97,13 @@ const MapButton: FunctionComponent = () => {
 export const Screen: FunctionComponent<{
   /** Stays above the page, at its bottom. */
   bottom?: ComponentChildren;
-  isOnPicture?: boolean;
   overscroll?: ComponentChildren;
+  /** The picture behind the page, if there is one. */
+  picture?: string;
   title: ComponentChildren;
-}> = ({ bottom, children, isOnPicture = false, overscroll, title }) => {
+}> = ({ bottom, children, overscroll, picture, title }) => {
   const isRoot = useContext(RouteContext).index === 0;
+  const isOnPicture = picture ? isLoaded(picture) : false;
   const isOnline = api.isWebsocketOnline$.value;
 
   // the buttons for editing the cards of the page are in the toolbar
@@ -109,6 +113,7 @@ export const Screen: FunctionComponent<{
   return (
     <EditingContext.Provider value={editing}>
       <PageLayoutContext.Provider value={pageLayout}>
+        {picture && !isRoot ? <PagePicture src={picture} /> : null}
         <Header.Root>
           <Viewport.BlockStart
             edgeTint={isOnline ? undefined : 'var(--color-ui-system-red)'}

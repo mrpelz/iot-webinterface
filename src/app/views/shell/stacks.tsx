@@ -16,7 +16,7 @@ import {
 } from '../../state/navigation.js';
 import { activeRoot$, popRoute, stacks$ } from '../../state/stacks.js';
 import { getName, t } from '../../state/translation.js';
-import { getBackground, isLoaded } from '../../util/background.js';
+import { getBackground } from '../../util/background.js';
 import { getPath } from '../../util/path.js';
 import { Details } from '../details/main.js';
 import { ObjectName } from '../key.js';
@@ -125,8 +125,8 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
   return (
     <Screen
       bottom={route === 'map' ? <MapIsland /> : undefined}
-      isOnPicture={isKnownPage && isLoaded(getBackground(route))}
       overscroll={route === 'global' ? <Quote /> : undefined}
+      picture={isKnownPage ? getBackground(route) : undefined}
       title={getName(route)}
     >
       <Page page={route} />

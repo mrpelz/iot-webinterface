@@ -10,8 +10,8 @@ import { useRef } from 'preact/hooks';
 
 import { useCrossfade } from '../../hooks/use-crossfade.js';
 import { isPage } from '../../state/navigation.js';
-import { activeStack$ } from '../../state/stacks.js';
-import { getBackground, setLoaded } from '../../util/background.js';
+import { activeRoot$ } from '../../state/stacks.js';
+import { getBackground, isLoaded, setLoaded } from '../../util/background.js';
 
 const Picture: FunctionComponent<{
   isShown: boolean;
@@ -39,14 +39,13 @@ const Picture: FunctionComponent<{
 };
 
 /**
- * The picture of the page which is open. It's behind all of them, so it can
- * fade from one to the next while the pages are switched at once.
+ * The picture of the page at the bottom of the stack. It's behind all of them,
+ * so it can fade from one to the next while the stacks are switched at once.
  */
 export const Background: FunctionComponent = () => {
-  // what's above it (e.g. the page of a light) covers it
-  const page = activeStack$.value?.findLast((route) => isPage(route));
+  const { value: page } = activeRoot$;
   const { onError, onFaded, onLoad, pictures } = useCrossfade(
-    page && getBackground(page),
+    page && isPage(page) ? getBackground(page) : undefined,
   );
 
   return (
@@ -68,5 +67,25 @@ export const Background: FunctionComponent = () => {
         />
       ))}
     </Viewport.Background>
+  );
+};
+
+/** That of a page on top of others, which slides in and out together with it. */
+export const PagePicture: FunctionComponent<{ src: string }> = ({ src }) => {
+  const ref = useRef<HTMLImageElement>(null);
+  useImageBackdropMarker(ref);
+
+  return (
+    <img
+      ref={ref}
+      alt=""
+      className="page-picture"
+      hidden={!isLoaded(src)}
+      src={src}
+      onLoad={() => {
+        setLoaded(src);
+        resampleBackdrops();
+      }}
+    />
   );
 };
