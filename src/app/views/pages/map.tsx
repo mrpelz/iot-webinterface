@@ -2,7 +2,7 @@ import './map.css';
 
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
 import { ActivityIndicator, useAnchorSize } from '@mrpelz/uikit-ish';
-import { FunctionComponent, RefObject } from 'preact';
+import { FunctionComponent } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
@@ -10,7 +10,6 @@ import { getLampColor } from '../../colors.js';
 import { useTypedEmitter, useTypedEmitters } from '../../hooks/use-api.js';
 import { getPersonName, usePeople } from '../../hooks/use-people.js';
 import { useIsShown } from '../../hooks/use-route.js';
-import { useWidth } from '../../hooks/use-width.js';
 import {
   TBrightnessActuator,
   TOpenSensor,
@@ -25,7 +24,6 @@ import {
 import { building$, RoomName, rooms$ } from '../../state/navigation.js';
 import { getName } from '../../state/translation.js';
 import { elements$ } from './map-elements.js';
-import { ISLAND_WIDTH, isTooNarrow } from './map-island.js';
 import { NamedPerson, PersonNames } from './map-labels.js';
 import { LampOnMap } from './map-lamps.js';
 import { SunOnMap } from './map-light.js';
@@ -257,15 +255,12 @@ export const RotatingMap: FunctionComponent = () => (
 );
 
 /** How much of the map the island covers, see `MapIsland`. */
-const useCover = (map: RefObject<Element | null>) => {
-  const isBelow = isTooNarrow(useWidth(map));
+const useCover = () => {
+  const left = useAnchorSize('inline-start');
   const height = useAnchorSize('block-end');
 
-  return useMemo(
-    () =>
-      isBelow ? { bottom: height, left: 0 } : { bottom: 0, left: ISLAND_WIDTH },
-    [height, isBelow],
-  );
+  // next to one at the side, all of the height is free
+  return useMemo(() => ({ bottom: left ? 0 : height, left }), [height, left]);
 };
 
 /** The map as a page: a press on a room flies there, all else opens its details. */
@@ -280,8 +275,7 @@ export const HomeMap: FunctionComponent = () => {
     if (!isTurned) scene?.focus(selectedRoom$.peek());
   }, [isTurned, scene]);
 
-  const ref = useRef<HTMLDivElement>(null);
-  const cover = useCover(ref);
+  const cover = useCover();
   useEffect(() => scene?.setInsets(cover), [cover, scene]);
 
   return (
@@ -296,10 +290,7 @@ export const HomeMap: FunctionComponent = () => {
         )}
         onLoad={setScene}
       />
-      <div
-        ref={ref}
-        className="map-markers"
-      >
+      <div className="map-markers">
         {scene ? (
           <Markers
             room={room}

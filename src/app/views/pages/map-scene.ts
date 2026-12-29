@@ -829,7 +829,11 @@ export const showMap = async (
   let areInsetsKnown = false;
   // what covers more than half of it is to be read, not to look at the map
   const setInsets = ({ bottom, left }: Insets) => {
-    insets = { bottom: Math.min(bottom, element.clientHeight / 2), left };
+    insets = {
+      bottom: Math.min(bottom, element.clientHeight / 2),
+      // is told from the edge of the page, but the map begins after the sidebar
+      left: Math.max(0, left - element.offsetLeft),
+    };
     aim();
     // at first, nothing was seen yet
     if (!areInsetsKnown) fly(1);

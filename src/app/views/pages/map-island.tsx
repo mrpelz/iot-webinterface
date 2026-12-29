@@ -7,13 +7,13 @@ import {
   Symbol,
   SymbolIcon,
   Toolbar,
+  useAnchorSize,
   Viewport,
 } from '@mrpelz/uikit-ish';
-import { ComponentChildren, FunctionComponent } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { FunctionComponent } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 
 import { EditingContext, notEditing } from '../../hooks/use-card-layout.js';
-import { useWidth } from '../../hooks/use-width.js';
 import { TextKey } from '../../i18n/main.js';
 import {
   isTurned$,
@@ -25,14 +25,6 @@ import { building$, RoomName, rooms$, root$ } from '../../state/navigation.js';
 import { pushRoute } from '../../state/stacks.js';
 import { getName, t } from '../../state/translation.js';
 import { Cards, CardSection } from '../cards/main.js';
-import { Readable } from '../readable.js';
-import { Stop, StopContext } from '../stop.js';
-
-/** With its distance to the edge, where it's a panel at the side. */
-export const ISLAND_WIDTH = 385;
-
-/** Whether there is hardly any map left next to it, so it's at the bottom. */
-export const isTooNarrow = (width: number): boolean => width < 2 * ISLAND_WIDTH;
 
 const HeaderButton: FunctionComponent<{
   i18nKey: TextKey;
@@ -75,35 +67,23 @@ const getOverview = (name?: RoomName): object[] => {
   ].filter((object) => isObject(object));
 };
 
-const createIslandStop = (name: string, children: ComponentChildren) => (
-  <Island.SnapGroup
-    className="stop"
-    value={name}
-  >
-    {children}
-  </Island.SnapGroup>
-);
-
 /**
  * Tells the most important about what is seen on the map: at the bottom, or at
  * the side where there is enough room.
  */
 export const MapIsland: FunctionComponent = () => {
   const { value: room } = selectedRoom$;
-  const ref = useRef<HTMLDivElement>(null);
-  const isBelow = isTooNarrow(useWidth(ref));
+
+  // at the side, or else at the bottom
+  const isBeside = useAnchorSize('inline-start') > 0;
 
   // something else is to be seen at once
   const [stop, setStop] = useState('cards');
   useEffect(() => setStop('cards'), [room]);
 
   return (
-    <Viewport.BlockEnd
-      ref={ref}
-      edgeEffect="none"
-    >
+    <Viewport.BlockEnd edgeEffect="none">
       <Island.Root
-        compact={isBelow}
         snapPoint={stop}
         onSnapPointChange={setStop}
       >
@@ -127,9 +107,7 @@ export const MapIsland: FunctionComponent = () => {
                 onClick={() => pushRoute(room ?? 'global')}
               />
             </Toolbar.Leading>
-            <Toolbar.Title>
-              <Readable>{getName(room ?? 'home')}</Readable>
-            </Toolbar.Title>
+            <Toolbar.Title>{getName(room ?? 'home')}</Toolbar.Title>
             <Toolbar.Trailing>
               {room ? (
                 <HeaderButton
@@ -145,16 +123,15 @@ export const MapIsland: FunctionComponent = () => {
           <Viewport.Padding edge="block-start" />
           <Island.SnapGroup value="header" />
           <EditingContext.Provider value={notEditing}>
-            <StopContext.Provider value={createIslandStop}>
-              <Stop name="cards">
-                <Cards>
-                  <CardSection
-                    key={room}
-                    objects={getOverview(room)}
-                  />
-                </Cards>
-              </Stop>
-            </StopContext.Provider>
+            <Island.SnapGroup value="cards">
+              <Cards>
+                <CardSection
+                  key={room}
+                  objects={getOverview(room)}
+                />
+              </Cards>
+              <Viewport.Padding edge="block-end" />
+            </Island.SnapGroup>
           </EditingContext.Provider>
         </Island.Content>
       </Island.Root>
@@ -163,7 +140,7 @@ export const MapIsland: FunctionComponent = () => {
         <Button.Root
           aria-label={t(($) => $.resetView)}
           className="map-reset"
-          data-above={isBelow ? '' : undefined}
+          data-above={isBeside ? undefined : ''}
           shape="circle"
           variant="glass"
           onClick={() => setTurned(false)}
