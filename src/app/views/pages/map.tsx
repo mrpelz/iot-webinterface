@@ -1,21 +1,28 @@
 import './map.css';
 
 import { sfViewfinder } from '@bradleyhodges/sfsymbols/sfViewfinder';
+import { ensureKeys } from '@mrpelz/misc-utils/oop';
 import { Button, Symbol, useAnchorSize } from '@mrpelz/uikit-ish';
 import { FunctionComponent, RefObject } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
+import { getLampColor } from '../../colors.js';
 import { useTypedEmitter, useTypedEmitters } from '../../hooks/use-api.js';
 import { getPersonName, usePeople } from '../../hooks/use-people.js';
 import { useIsShown } from '../../hooks/use-route.js';
 import { useWidth } from '../../hooks/use-width.js';
-import { TOpenSensor, TRoomTracking } from '../../objects.js';
+import {
+  TBrightnessActuator,
+  TOpenSensor,
+  TRoomTracking,
+} from '../../objects.js';
 import { select, selection$ } from '../../state/map.js';
 import { building$, RoomName, rooms$ } from '../../state/navigation.js';
 import { getName, t } from '../../state/translation.js';
-import { getMember } from './map-elements.js';
+import { elements$, getMember } from './map-elements.js';
 import { ISLAND_WIDTH, isTooNarrow } from './map-island.js';
+import { LampOnMap } from './map-lamps.js';
 import { SunOnMap } from './map-light.js';
 import { Markers } from './map-markers.js';
 import { openings } from './map-openings.js';
@@ -93,6 +100,36 @@ const useRoomsOnMap = (): RoomOnMap[] => {
   }));
 };
 
+/** The lamps which are on, as far as they have a place. */
+const useLampsOnMap = (): LampOnMap[] => {
+  const lamps = elements$.value.flatMap(({ room, things }) =>
+    things
+      .map((thing) => serialized(thing as TBrightnessActuator))
+      .filter(({ topic }) => topic === 'lighting')
+      .map((lamp) => ({ lamp, name: String(lamp.$path?.at(-1)), room })),
+  );
+
+  const areOn = useTypedEmitters(
+    lamps.map(({ lamp }) => serialized(lamp.main)),
+  );
+  // most can only be on or off
+  const brightnesses = useTypedEmitters(
+    lamps.map(({ lamp }) =>
+      serialized(ensureKeys(lamp, 'brightness').brightness),
+    ),
+  ) as (number | null | undefined)[];
+
+  return lamps.flatMap(({ name, room }, index) =>
+    areOn[index]
+      ? {
+          brightness: brightnesses[index] ?? 1,
+          color: getLampColor(name),
+          key: [room, name].join('.'),
+        }
+      : [],
+  );
+};
+
 /** Which of the `openings` are open, as far as there is a sensor. */
 const useAreOpen = (): boolean[] => {
   const sensors = openings.map(({ sensor }) => {
@@ -154,11 +191,12 @@ const LiveMap: FunctionComponent<{
   const people = usePeopleOnMap();
   const rooms = useRoomsOnMap();
   const areOpen = useAreOpen();
+  const lamps = useLampsOnMap();
   const sun = useSunOnMap();
   const isShown = useIsShown();
 
   useEffect(() => {
-    if (isShown) scene?.update({ areOpen, people, rooms, sun });
+    if (isShown) scene?.update({ areOpen, lamps, people, rooms, sun });
   });
 
   return (

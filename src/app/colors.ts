@@ -10,6 +10,20 @@ const lightColors = [
   [/wwhite/iu, 'hsl(30deg 100% 70%)'],
 ] as const;
 
+/** The light itself, as it's added up on the map. */
+const lampColors = [
+  [/red|^r$/iu, '#ff2a12'],
+  [/green|^g$/iu, '#2aff3c'],
+  [/blue|^b$/iu, '#2a4dff'],
+  [/cwhite/iu, '#dcecff'],
+] as const;
+
+// most lamps are warm white
+const defaultLampColor = '#ffd6a1';
+
+export const getLampColor = (name: string): string =>
+  lampColors.find(([pattern]) => pattern.test(name))?.[1] ?? defaultLampColor;
+
 const defaultLightColor = 'var(--color-ui-system-yellow)';
 
 export const getLightColor = (name: string): string =>

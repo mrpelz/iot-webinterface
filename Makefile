@@ -13,12 +13,17 @@ GIT_BRANCH := $(shell git symbolic-ref --short HEAD)
 export
 
 .PHONY: .PHONY \
+	bake_lamps \
 	bake_light \
 	check_package_json_iot_monolith_dependency \
 	place \
 	util_mitmproxy \
 	util_slug \
 	watch_dev_proxy
+
+# after `place`, or once a lamp is somewhere else
+bake_lamps:
+	@node --use-system-ca scripts/bake-lamps.js
 
 bake_light:
 	scripts/bake-light.js

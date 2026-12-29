@@ -13,6 +13,7 @@ import floorPlanSTL from '../../../common/assets/floor-plan/floor-plan_no_ceilin
 import closedFloorPlanSTL from '../../../common/assets/floor-plan/floor-plan_with_ceilings.stl';
 import { Person, personColors } from '../../hooks/use-people.js';
 import { RoomName } from '../../state/navigation.js';
+import { LampOnMap, loadLamps } from './map-lamps.js';
 import { createSun, loadDaylight, SunOnMap } from './map-light.js';
 import { Opening, openings } from './map-openings.js';
 import { getCenter, MapRoom, mapRooms, Point } from './map-rooms.js';
@@ -93,6 +94,8 @@ export type Place = readonly [x: number, y: number, height: number];
 /** What's on the map: the state of `openings` is in the same order as they are. */
 export type ShownOnMap = {
   areOpen: boolean[];
+  /** Only those which are on. */
+  lamps: LampOnMap[];
   people: PersonOnMap[];
   rooms: RoomOnMap[];
   sun: SunOnMap;
@@ -163,10 +166,11 @@ export const showMap = async (
   const [three, tsl, { MapControls }, { STLLoader }] = await loadThree();
 
   const loader = new STLLoader();
-  const [geometry, closedGeometry, getDaylight] = await Promise.all([
+  const [geometry, closedGeometry, getDaylight, lampLight] = await Promise.all([
     loader.loadAsync(floorPlanSTL),
     loader.loadAsync(closedFloorPlanSTL),
     loadDaylight(three, tsl),
+    loadLamps(three, tsl),
   ]);
   geometry.computeBoundingSphere();
   const { center, radius } = geometry.boundingSphere ?? new three.Sphere();
@@ -187,13 +191,15 @@ export const showMap = async (
 
   // also for what isn't placed directly in the plan
   const toPlan = tsl.uniform(plan.matrixWorld.clone().invert());
-  const daylight = getDaylight(
+  const surface = [
     toPlan.mul(tsl.vec4(tsl.positionWorld, 1)).xyz,
     toPlan.mul(tsl.vec4(tsl.normalWorld, 0)).xyz,
-  );
+  ] as const;
+  const daylight = getDaylight(...surface);
+  const lamplight = lampLight.getLampLight(...surface);
 
   // What all things are made of. The light of the sky comes from everywhere, but
-  // less of it gets to some places.
+  // less of it gets to some places. That of the lamps is added to it.
   const createMaterial = (
     color: Node<'color'>,
     parameters?: MeshLambertNodeMaterialParameters,
@@ -201,6 +207,7 @@ export const showMap = async (
     const material = new three.MeshLambertNodeMaterial(parameters);
     material.colorNode = color;
     material.aoNode = daylight;
+    material.emissiveNode = color.rgb.mul(lamplight);
 
     return material;
   };
@@ -853,7 +860,14 @@ export const showMap = async (
   controls.addEventListener('change', requestRender);
 
   let lastSun: SunOnMap | undefined;
-  const update = ({ areOpen, people, rooms: shownRooms, sun }: ShownOnMap) => {
+  let lastLamps = '';
+  const update = ({
+    areOpen,
+    lamps,
+    people,
+    rooms: shownRooms,
+    sun,
+  }: ShownOnMap) => {
     setOpen(areOpen);
     setPeople(people);
     setRooms(shownRooms);
@@ -862,8 +876,13 @@ export const showMap = async (
       sun.elevation !== lastSun.elevation
     ) {
       setSun(sun);
+      lampLight.setSun(sun);
     }
     lastSun = sun;
+
+    const shownLamps = JSON.stringify(lamps);
+    if (shownLamps !== lastLamps) lampLight.setLamps(lamps);
+    lastLamps = shownLamps;
 
     requestRender();
   };

@@ -14,6 +14,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
 
+import { fetchRooms, getNodes, isNode } from './hierarchy.js';
+
 const ELEMENTS = new URL(
   '../src/app/views/pages/map-elements.json',
   import.meta.url,
@@ -68,26 +70,9 @@ const TOLERANCE = 0.3;
 /** @typedef {[x: number, y: number, height: number]} Place */
 /** @typedef {{ max: number[], min: number[] }} Extent */
 /** @typedef {Record<string, Record<string, Place[]>>} Elements */
-/** @typedef {{ $?: string, $id?: string } & Record<string, unknown>} Node */
+/** @typedef {import('./hierarchy.js').Node} Node */
 
 const { mapRooms } = await import(ROOMS.href);
-
-/** @returns {node is Node} */
-const isNode = (/** @type {unknown} */ node) =>
-  typeof node === 'object' && node !== null && !Array.isArray(node);
-
-/** All there is in a node, at any depth. */
-const getNodes = (/** @type {unknown} */ node) => {
-  if (!isNode(node)) return [];
-
-  /** @type {Node[]} */
-  const nodes = [
-    node,
-    ...Object.values(node).flatMap((child) => getNodes(child)),
-  ];
-
-  return nodes;
-};
 
 /** The names of all that needs a place in a room. */
 const getNames = (/** @type {Node} */ room) => {
@@ -200,14 +185,8 @@ const save = () => {
   return writeFile(ELEMENTS, `{\n${lines.join(',\n')}\n}\n`);
 };
 
-const url = new URL('/api/hierarchy', process.env.API_PROXY);
-const response = await fetch(url);
-if (!response.ok) throw new Error(`${url.href}: ${response.status}`);
-
-const all = getNodes(await response.json()).flatMap((node) =>
-  node.$ && node.$ in mapRooms && node.devices
-    ? getNames(node).map((name) => ({ name, room: String(node.$) }))
-    : [],
+const all = Object.entries(await fetchRooms()).flatMap(([room, node]) =>
+  room in mapRooms ? getNames(node).map((name) => ({ name, room })) : [],
 );
 
 const onlyRoom = process.argv[2];
@@ -335,3 +314,4 @@ while (queue.length > 0) {
 }
 
 terminal.close();
+print('\nFor the light of new or moved lamps: make bake_lamps');
