@@ -582,10 +582,7 @@ export const showMap = async (
     let pressed = { x: 0, y: 0 };
     const { domElement } = renderer;
 
-    domElement.addEventListener('pointerdown', (event) => {
-      pressed = { x: event.clientX, y: event.clientY };
-    });
-    domElement.addEventListener('click', (event) => {
+    const onPress = (event: MouseEvent) => {
       const distance = Math.hypot(
         event.clientX - pressed.x,
         event.clientY - pressed.y,
@@ -595,7 +592,30 @@ export const showMap = async (
       const label = getLabelAt(event);
       if (label) label.click();
       else onRoomClick(getRoomAt(event));
+    };
+
+    // there is no click after two fingers, but both are told to be lifted
+    let isOneFinger = true;
+    domElement.addEventListener('pointerdown', (event) => {
+      pressed = { x: event.clientX, y: event.clientY };
+      isOneFinger = event.isPrimary;
     });
+    domElement.addEventListener('pointerup', (event) => {
+      if (event.pointerType === 'touch' && isOneFinger) onPress(event);
+    });
+    domElement.addEventListener('click', onPress);
+
+    // iOS moves the page along with what's touched, `touch-action` or not. As
+    // that is prevented, there is no click from a finger, either.
+    for (const type of ['touchmove', 'touchend']) {
+      domElement.addEventListener(
+        type,
+        (event) => {
+          if (event.cancelable) event.preventDefault();
+        },
+        { passive: false },
+      );
+    }
   }
 
   /**

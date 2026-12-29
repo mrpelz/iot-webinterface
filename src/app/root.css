@@ -10,6 +10,12 @@ body {
   }
 }
 
+/* All pages scroll by themselves. If one doesn't, like the map, iOS would drag
+   this instead. */
+.uikit-viewport-content {
+  overflow: hidden;
+}
+
 /* Nothing scrolls sideways here. Without this, two fingers on a trackpad would
    just pull the page to the side, instead of going back in the browser. */
 .uikit-viewport-content,
