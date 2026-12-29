@@ -20,6 +20,14 @@ export type MapRoom = {
   tracked: { max: Point; min: Point };
 };
 
+/** What is outside, up to its walls (see `add-outside.js`). */
+export const outside = [
+  // the balcony
+  { max: [14.44, 13.43], min: [12.8, 9.38] },
+  // the terrace
+  { max: [-0.01, 13.57], min: [-2.39, 0.35] },
+] as const;
+
 /** Where there is no wall between two rooms, they share an edge. */
 export const mapRooms: Partial<Record<RoomName, MapRoom>> = {
   hallway: {

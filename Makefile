@@ -13,6 +13,7 @@ GIT_BRANCH := $(shell git symbolic-ref --short HEAD)
 export
 
 .PHONY: .PHONY \
+	add_outside \
 	bake_lamps \
 	bake_light \
 	check_package_json_iot_monolith_dependency \
@@ -20,6 +21,10 @@ export
 	util_mitmproxy \
 	util_slug \
 	watch_dev_proxy
+
+# before `bake_light` and `bake_lamps`
+add_outside:
+	scripts/add-outside.js
 
 # after `place`, or once a lamp is somewhere else
 bake_lamps:

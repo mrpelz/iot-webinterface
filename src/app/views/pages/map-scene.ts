@@ -9,7 +9,7 @@ import { createLeaves } from './map-leaves.js';
 import { createSun, loadDaylight, SunOnMap } from './map-light.js';
 import { openings } from './map-openings.js';
 import { loadFigures, PERSON_HEIGHT } from './map-people.js';
-import { getCenter, MapRoom, mapRooms, Point } from './map-rooms.js';
+import { getCenter, MapRoom, mapRooms, outside, Point } from './map-rooms.js';
 import { CreateMaterial, createSolids } from './map-solid.js';
 import { handleTrackpad } from './map-trackpad.js';
 
@@ -71,6 +71,8 @@ export type ShownOnMap = {
 const colors = {
   floor: '#e3cfb4',
   glass: '#eaf4ff',
+  ground: '#b5b1aa',
+  railing: '#565b61',
   wall: '#ffffff',
 };
 
@@ -200,12 +202,27 @@ export const showMap = async (
    * WALLS
    */
 
-  const isFloor = tsl.positionGeometry.z.lessThan(0.01);
+  const { x, y, z } = tsl.positionGeometry;
+  const isFloor = z.lessThan(0.01);
+  const isOutside = outside
+    .map(({ max, min }) =>
+      x
+        .greaterThan(min[0])
+        .and(x.lessThan(max[0]))
+        .and(y.greaterThan(min[1]))
+        .and(y.lessThan(max[1])),
+    )
+    // eslint-disable-next-line unicorn/no-array-reduce -- in one of them
+    .reduce((a, b) => a.or(b));
 
   plan.add(
     createSolid(
       geometry,
-      isFloor.select(tsl.color(colors.floor), tsl.color(colors.wall)),
+      // the terrace and the balcony have a floor of stone and a dark railing
+      isOutside.select(
+        isFloor.select(tsl.color(colors.ground), tsl.color(colors.railing)),
+        isFloor.select(tsl.color(colors.floor), tsl.color(colors.wall)),
+      ),
       // the one with ceilings does
       { castShadow: false },
     ),
@@ -760,7 +777,16 @@ export const showMap = async (
     requestRender();
   };
 
-  const outlines = Object.values(mapRooms).map(({ outline }) => outline);
+  // of all rooms and what's outside
+  const outlines = [
+    ...Object.values(mapRooms).map(({ outline }) => outline),
+    ...outside.map(({ max, min }): Point[] => [
+      min,
+      [max[0], min[1]],
+      max,
+      [min[0], max[1]],
+    ]),
+  ];
 
   const focus = (room?: RoomName) => {
     focused = room;
