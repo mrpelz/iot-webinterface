@@ -121,9 +121,7 @@ const RoomSection: FunctionComponent<{
   return (
     <List.Section>
       <List.Header>
-        <List.Title>
-          <Readable>{getName(room.$)}</Readable>
-        </List.Title>
+        <Readable render={<List.Title />}>{getName(room.$)}</Readable>
       </List.Header>
       <List.Group>
         {devices.map((device) => (

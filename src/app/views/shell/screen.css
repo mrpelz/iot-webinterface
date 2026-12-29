@@ -13,22 +13,3 @@
 .screen-page {
   translate: 0 var(--uikit-viewport-bounce);
 }
-
-/* Not the picture of the page below, if it isn't on a picture itself. */
-.uikit-navigation-frame:not(:has(.screen-page[data-on-picture])) {
-  background-color: var(--color-ui-system-grouped-background);
-}
-
-/* Sections out of view aren't laid out or painted. Until they have been once,
-   they count as five rows high. */
-.screen-page .uikit-list-section {
-  contain-intrinsic-block-size: auto 260px;
-  content-visibility: auto;
-}
-
-/* A page sliding in is out of view at first, but has to be complete already (its
-   cards, too: uikit-ish skips them the same way). */
-[data-navigation-role='top'][data-navigation-destination]
-  :is(.uikit-card-frame, .uikit-list-section) {
-  content-visibility: visible;
-}

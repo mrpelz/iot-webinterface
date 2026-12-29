@@ -37,7 +37,7 @@ import { openStack, previousRoot$ } from '../../state/stacks.js';
 import { t } from '../../state/translation.js';
 import { isLoaded } from '../../util/background.js';
 import { Readable } from '../readable.js';
-import { PagePicture } from './background.js';
+import { PageBackground } from './background.js';
 import { EditButton, EditingButtons } from './edit-buttons.js';
 
 const MAP_PAGE = 'map';
@@ -117,8 +117,8 @@ export const Screen: FunctionComponent<{
   return (
     <EditingContext.Provider value={editing}>
       <PageLayoutContext.Provider value={pageLayout}>
-        {picture && !isRoot ? <PagePicture src={picture} /> : null}
         <Header.Root>
+          {picture && !isRoot ? <PageBackground src={picture} /> : null}
           <Viewport.BlockStart
             edgeTint={isOnline ? undefined : 'var(--color-ui-system-red)'}
           >
@@ -129,9 +129,7 @@ export const Screen: FunctionComponent<{
               <Toolbar.Leading>
                 {isRoot ? <MenuButton /> : <BackButton />}
               </Toolbar.Leading>
-              <Toolbar.Title>
-                <Readable>{title}</Readable>
-              </Toolbar.Title>
+              <Readable render={<Toolbar.Title />}>{title}</Readable>
               <Toolbar.Trailing>
                 <ActivityIndicator
                   aria-label={t(($) => $.offline)}
@@ -161,9 +159,7 @@ export const Screen: FunctionComponent<{
             ) : (
               <>
                 <Viewport.Padding edge="block-start" />
-                <Header.LargeTitle>
-                  <Readable>{title}</Readable>
-                </Header.LargeTitle>
+                <Readable render={<Header.LargeTitle />}>{title}</Readable>
                 <Stack spacing="xLarge">{children}</Stack>
                 <Viewport.Padding edge="block-end" />
               </>

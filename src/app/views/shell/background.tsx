@@ -1,40 +1,30 @@
 import './background.css';
 
-import {
-  resampleBackdrops,
-  useImageBackdropMarker,
-  Viewport,
-} from '@mrpelz/uikit-ish';
+import { useImageBackdropMarker, Viewport } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useRef } from 'preact/hooks';
 
-import { useCrossfade } from '../../hooks/use-crossfade.js';
 import { isPage } from '../../state/navigation.js';
 import { activeRoot$ } from '../../state/stacks.js';
-import { getBackground, isLoaded, setLoaded } from '../../util/background.js';
+import { getBackground, setLoaded } from '../../util/background.js';
 
-const Picture: FunctionComponent<{
-  isShown: boolean;
-  onError: () => void;
-  onFaded: () => void;
-  onLoad: () => void;
-  src: string;
-}> = ({ isShown, onError, onFaded, onLoad, src }) => {
+const Picture: FunctionComponent<{ src?: string }> = ({ src }) => {
   // tells what is placed on the picture how bright it is there
   const ref = useRef<HTMLImageElement>(null);
   useImageBackdropMarker(ref);
 
+  // not every page has one: then, there is just the color
   return (
-    <img
-      ref={ref}
-      alt=""
-      className="background-picture"
-      data-shown={isShown ? '' : undefined}
-      src={src}
-      onError={onError}
-      onLoad={onLoad}
-      onTransitionEnd={onFaded}
-    />
+    <div className="picture">
+      {src ? (
+        <img
+          ref={ref}
+          alt=""
+          src={src}
+          onLoad={() => setLoaded(src)}
+        />
+      ) : null}
+    </div>
   );
 };
 
@@ -44,48 +34,21 @@ const Picture: FunctionComponent<{
  */
 export const Background: FunctionComponent = () => {
   const { value: page } = activeRoot$;
-  const { onError, onFaded, onLoad, pictures } = useCrossfade(
-    page && isPage(page) ? getBackground(page) : undefined,
-  );
+  const src = page && isPage(page) ? getBackground(page) : undefined;
 
   return (
     <Viewport.Background>
-      {pictures.map(({ isShown, src }) => (
-        <Picture
-          key={src}
-          isShown={isShown}
-          src={src}
-          onError={() => onError(src)}
-          onFaded={() => {
-            onFaded(src);
-            resampleBackdrops();
-          }}
-          onLoad={() => {
-            onLoad(src);
-            setLoaded(src);
-          }}
-        />
-      ))}
+      <Picture
+        key={src ?? 'none'}
+        src={src}
+      />
     </Viewport.Background>
   );
 };
 
 /** That of a page on top of others, which slides in and out together with it. */
-export const PagePicture: FunctionComponent<{ src: string }> = ({ src }) => {
-  const ref = useRef<HTMLImageElement>(null);
-  useImageBackdropMarker(ref);
-
-  return (
-    <img
-      ref={ref}
-      alt=""
-      className="page-picture"
-      hidden={!isLoaded(src)}
-      src={src}
-      onLoad={() => {
-        setLoaded(src);
-        resampleBackdrops();
-      }}
-    />
-  );
-};
+export const PageBackground: FunctionComponent<{ src: string }> = ({ src }) => (
+  <Viewport.Background>
+    <Picture src={src} />
+  </Viewport.Background>
+);

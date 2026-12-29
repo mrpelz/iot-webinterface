@@ -1,6 +1,5 @@
 import { Drawer, Layout, useSizeClass } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
-import { useState } from 'preact/hooks';
 
 import {
   isMenuVisible$,
@@ -18,7 +17,6 @@ const SIDEBAR_SIZE = 300;
 
 export const App: FunctionComponent = () => {
   const isCompact = useSizeClass() === 'compact';
-  const [layout, setLayout] = useState<HTMLElement | null>(null);
 
   // above the root, swiping from the edges of the screen and the page goes back
   // instead of opening or closing the menu
@@ -49,7 +47,7 @@ export const App: FunctionComponent = () => {
   return (
     <>
       <Background />
-      <Layout.Root ref={setLayout}>
+      <Layout.Root>
         <Layout.Column
           floating
           closeOnDrag={isRoot}
@@ -61,7 +59,7 @@ export const App: FunctionComponent = () => {
           <Sidebar />
         </Layout.Column>
         <Layout.Column clearFloating>
-          <Stacks container={layout} />
+          <Stacks />
         </Layout.Column>
       </Layout.Root>
     </>

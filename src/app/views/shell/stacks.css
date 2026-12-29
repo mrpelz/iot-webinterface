@@ -11,13 +11,3 @@
 .stack [data-navigation-role='hidden'] {
   content-visibility: hidden;
 }
-
-/* Next to the sidebar, not below it. */
-.swipe-area {
-  inset-inline-start: var(--uikit-layout-inset-start, 0);
-}
-
-/* Above the sidebar. */
-.swipe-area-screen {
-  z-index: 4;
-}

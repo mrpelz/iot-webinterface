@@ -42,7 +42,7 @@ export const Root: FunctionComponent = () => {
       <Styles colorScheme={theme} />
       <Settings.Provider {...settings$.value}>
         <Viewport.Provider minSafeArea={{ top: 8 }}>
-          <Viewport.Content>
+          <Viewport.Content className="content">
             <App />
           </Viewport.Content>
         </Viewport.Provider>
