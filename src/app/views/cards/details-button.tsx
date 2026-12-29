@@ -1,10 +1,4 @@
-import {
-  Card,
-  forwardClick,
-  gridIcons,
-  SymbolIcon,
-  useCardAnchor,
-} from '@mrpelz/uikit-ish';
+import { Card, gridIcons, SymbolIcon, useCardAnchor } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useContext } from 'preact/hooks';
 
@@ -18,12 +12,6 @@ import { Details } from '../details/main.js';
 import { ObjectName } from '../key.js';
 import { Layer } from '../layer.js';
 import { GroupList, useMembers } from './group.js';
-
-/**
- * For cards with nothing to be switched. The button in their corner takes the
- * presses on all of the card (`fill`), with this the card shows it, too.
- */
-export const openDetails = forwardClick('[data-card-part=corner-button]');
 
 /**
  * Opens the details of what a card shows, unless the card is on their page.

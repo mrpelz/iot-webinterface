@@ -5,7 +5,7 @@ import { useMedia } from '../../hooks/use-media.js';
 import { TMediaDevice } from '../../objects.js';
 import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
-import { useCardProps } from './props.js';
+import { getCardProps } from './props.js';
 import { SwitchedCard } from './switched.js';
 
 export const MediaCard: FunctionComponent<{
@@ -19,7 +19,7 @@ export const MediaCard: FunctionComponent<{
   >
     <SwitchedCard
       {...useMedia(device)}
-      {...useCardProps(device)}
+      {...getCardProps(device)}
     >
       <DetailsButton object={device} />
     </SwitchedCard>

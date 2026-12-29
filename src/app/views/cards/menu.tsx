@@ -53,7 +53,6 @@ export const CardMenu: FunctionComponent<{
   return (
     <ContextualMenu.Root disabled={isEditing}>
       <ContextualMenu.Trigger
-        className="card-menu-trigger"
         nativeButton={false}
         // what can be pressed or focused is in the card
         render={

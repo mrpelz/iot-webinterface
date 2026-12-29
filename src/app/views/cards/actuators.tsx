@@ -6,7 +6,7 @@ import {
   Symbol,
 } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
-import { useRef } from 'preact/hooks';
+import { useId, useRef } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
 import { getLightColor } from '../../colors.js';
@@ -24,7 +24,7 @@ import { locale$ } from '../../state/translation.js';
 import { TimeLabel } from '../time-label.js';
 import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
-import { useCardProps } from './props.js';
+import { getCardProps } from './props.js';
 import { CardSwitch, SwitchedCard } from './switched.js';
 
 const NARROW = { style: 'narrow' } as const;
@@ -46,7 +46,7 @@ export const SwitchCard: FunctionComponent<{
   >
     <SwitchedCard
       {...useActuator(actuator)}
-      {...useCardProps(actuator)}
+      {...getCardProps(actuator)}
       tint={getTint(actuator)}
     >
       <DetailsButton object={actuator} />
@@ -60,8 +60,9 @@ export const BrightnessCard: FunctionComponent<{
   actuator: TBrightnessActuator;
 }> = ({ actuator }) => {
   const { isOn, states, ...switchProps } = useActuator(actuator);
-  const { className, emphasizedIcon, icon, label } = useCardProps(actuator);
+  const { emphasizedIcon, icon, label } = getCardProps(actuator, 1);
   const tint = getTint(actuator);
+  const labelId = useId();
 
   // what it's set to, not to jump back until the lamp is there
   const { setValue = 0 } = useSettable(serialized(actuator.brightness));
@@ -81,10 +82,7 @@ export const BrightnessCard: FunctionComponent<{
       supportedSizes={cardSizes.numericalControl}
     >
       {/* `ControlCards.Slider`, but for the switch: see `SwitchedCard` */}
-      <Card.Root
-        active={false}
-        className={className}
-      >
+      <Card.Root active={false}>
         <Card.Symbol active={isOn && brightness > 0}>
           <Symbol
             box="square"
@@ -96,6 +94,7 @@ export const BrightnessCard: FunctionComponent<{
           format={PERCENT}
           getAriaValueText={getText}
           label={label}
+          labelId={labelId}
           locale={locale$.value}
           max={1}
           min={0}
@@ -108,7 +107,7 @@ export const BrightnessCard: FunctionComponent<{
         </Card.Slider>
         <CardSwitch
           {...switchProps}
-          label={label}
+          labelId={labelId}
           tint={tint}
         />
         <DetailsButton object={actuator} />
@@ -136,7 +135,7 @@ export const TriggerCard: FunctionComponent<{
       supportedSizes={cardSizes.binaryControl}
     >
       <ControlCards.Button
-        {...useCardProps(trigger)}
+        {...getCardProps(trigger)}
         actionsRef={actionsRef}
         status={
           <TimeLabel

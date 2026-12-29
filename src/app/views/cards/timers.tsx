@@ -13,7 +13,7 @@ import { t } from '../../state/translation.js';
 import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
 import { MenuItem } from './menu.js';
-import { useCardProps } from './props.js';
+import { getCardProps } from './props.js';
 
 /** A bar with the time a timer has left, or if it isn't running just a state. */
 const State: FunctionComponent<{
@@ -71,7 +71,7 @@ export const OffTimerCard: FunctionComponent<{
       }
     >
       <ControlCards.Progress
-        {...useCardProps(timer)}
+        {...getCardProps(timer, 1)}
         active={isEnabled}
         onClick={running ? cancel : flip}
       >
@@ -114,7 +114,7 @@ export const AutomationCard: FunctionComponent<{
       titleLines={1}
     >
       <ControlCards.Progress
-        {...useCardProps(automation)}
+        {...getCardProps(automation, 1)}
         active={isEnabled}
         onClick={isRunning ? cancel : flip}
       >

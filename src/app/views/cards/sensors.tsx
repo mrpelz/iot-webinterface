@@ -1,4 +1,4 @@
-import { Card, cardSizes, ControlCards, Symbol } from '@mrpelz/uikit-ish';
+import { cardSizes, ControlCards } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import {
@@ -8,9 +8,9 @@ import {
 } from '../../hooks/use-sensor.js';
 import { warningIcons } from '../../icons.js';
 import { TBinarySensor, TNumericSensor, TOpenSensor } from '../../objects.js';
-import { DetailsButton, openDetails, WarningButton } from './details-button.js';
+import { DetailsButton, WarningButton } from './details-button.js';
 import { CardItem } from './item.js';
-import { useCardProps } from './props.js';
+import { getCardProps } from './props.js';
 
 // their values are too long for a small card, as soon as there is a trend
 const WIDE_KINDS: string[] = ['humidity', 'pressure'];
@@ -28,10 +28,9 @@ export const BinarySensorCard: FunctionComponent<{
       supportedSizes={cardSizes.binaryDisplay}
     >
       <ControlCards.State
-        {...useCardProps(sensor)}
+        {...getCardProps(sensor)}
         active={isOn}
         states={states}
-        onClick={openDetails}
       >
         {isTampered ? (
           <WarningButton
@@ -57,7 +56,6 @@ export const NumericSensorCard: FunctionComponent<{
 }> = ({ sensor }) => {
   const { isOutdated, label } = useMeasurement(sensor, sensor.$);
   const { angle } = useTrend(sensor);
-  const { className, icon, label: name } = useCardProps(sensor);
 
   return (
     <CardItem
@@ -65,24 +63,12 @@ export const NumericSensorCard: FunctionComponent<{
       object={sensor}
       supportedSizes={cardSizes.numericalDisplay}
     >
-      {/* `ControlCards.Value` can't be told that it's outdated */}
-      <Card.Root
-        className={className}
-        onClick={openDetails}
+      <ControlCards.Value
+        {...getCardProps(sensor)}
+        outdated={isOutdated}
+        trend={isOutdated ? undefined : angle}
+        value={label}
       >
-        <Card.Symbol>
-          <Symbol
-            box="square"
-            icon={icon}
-          />
-        </Card.Symbol>
-        <Card.Title>{name}</Card.Title>
-        <Card.Value outdated={isOutdated}>
-          {label}
-          {isOutdated || angle === undefined ? null : (
-            <Card.Trend angle={angle} />
-          )}
-        </Card.Value>
         {isOutdated ? (
           <WarningButton
             i18nKey="outdated"
@@ -95,7 +81,7 @@ export const NumericSensorCard: FunctionComponent<{
             object={sensor}
           />
         )}
-      </Card.Root>
+      </ControlCards.Value>
     </CardItem>
   );
 };

@@ -1,0 +1,18 @@
+/* The title of a small card only has one line in uikit-ish, also if there is room
+   for two. This is a box in that line, with lines of its own. */
+.card-name {
+  display: -webkit-inline-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  vertical-align: top;
+}
+
+/* on a card which is too low for them */
+@container (height < 105px) {
+  .card-name {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+}

@@ -6,9 +6,9 @@ import { useSun } from '../../hooks/use-sun.js';
 import { sunIcons } from '../../icons.js';
 import { TRoomTracking, TSun } from '../../objects.js';
 import { t } from '../../state/translation.js';
-import { DetailsButton, openDetails } from './details-button.js';
+import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
-import { useCardProps } from './props.js';
+import { getCardProps } from './props.js';
 
 export const OccupancyCard: FunctionComponent<{ tracking: TRoomTracking }> = ({
   tracking,
@@ -23,10 +23,9 @@ export const OccupancyCard: FunctionComponent<{ tracking: TRoomTracking }> = ({
       supportedSizes={cardSizes.binaryDisplay}
     >
       <ControlCards.State
-        {...useCardProps(tracking)}
+        {...getCardProps(tracking)}
         active={isOccupied}
         states={states}
-        onClick={openDetails}
       >
         <DetailsButton
           atTop
@@ -48,12 +47,11 @@ export const SunCard: FunctionComponent<{ sun: TSun }> = ({ sun }) => {
       supportedSizes={cardSizes.numericalDisplay}
     >
       <ControlCards.Value
-        {...useCardProps(sun)}
+        {...getCardProps(sun)}
         icon={sunIcons[phase]}
         value={
           isKnown ? `${t(($) => $[phase])} · ${Math.round(elevation)}°` : '—'
         }
-        onClick={openDetails}
       >
         <DetailsButton
           atTop

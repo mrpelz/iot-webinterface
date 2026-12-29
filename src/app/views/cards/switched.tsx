@@ -1,14 +1,16 @@
 import { Card, forwardClick, Symbol } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
+import { useId } from 'preact/hooks';
 
 import { useActuator } from '../../hooks/use-actuator.js';
-import { useCardProps } from './props.js';
+import { getCardProps } from './props.js';
 
 export type SwitchProps = Pick<
   ReturnType<typeof useActuator>,
   'flip' | 'isPending' | 'isSet'
 > & {
-  label: string;
+  /** The id of what it's named by. */
+  labelId: string;
   tint?: string;
 };
 
@@ -17,11 +19,11 @@ export const CardSwitch: FunctionComponent<SwitchProps> = ({
   flip,
   isPending,
   isSet,
-  label,
+  labelId,
   tint,
 }) => (
   <Card.Switch
-    aria-label={label}
+    aria-labelledby={labelId}
     checked={isSet}
     indeterminate={isPending}
     tint={tint}
@@ -35,10 +37,9 @@ export const CardSwitch: FunctionComponent<SwitchProps> = ({
  */
 export const SwitchedCard: FunctionComponent<
   ReturnType<typeof useActuator> &
-    ReturnType<typeof useCardProps> & { tint?: string }
+    ReturnType<typeof getCardProps> & { tint?: string }
 > = ({
   children,
-  className,
   emphasizedIcon,
   icon,
   isOn,
@@ -46,26 +47,29 @@ export const SwitchedCard: FunctionComponent<
   states,
   tint,
   ...switchProps
-}) => (
-  <Card.Root
-    active={isOn}
-    className={className}
-    onClick={forwardClick('[role=switch]')}
-  >
-    <Card.Symbol tint={tint}>
-      <Symbol
-        box="square"
-        emphasizedIcon={emphasizedIcon}
-        icon={icon}
+}) => {
+  const labelId = useId();
+
+  return (
+    <Card.Root
+      active={isOn}
+      onClick={forwardClick('[role=switch]')}
+    >
+      <Card.Symbol tint={tint}>
+        <Symbol
+          box="square"
+          emphasizedIcon={emphasizedIcon}
+          icon={icon}
+        />
+      </Card.Symbol>
+      <Card.Title id={labelId}>{label}</Card.Title>
+      <Card.Value>{states[isOn ? 0 : 1]}</Card.Value>
+      <CardSwitch
+        {...switchProps}
+        labelId={labelId}
+        tint={tint}
       />
-    </Card.Symbol>
-    <Card.Title>{label}</Card.Title>
-    <Card.Value>{states[isOn ? 0 : 1]}</Card.Value>
-    <CardSwitch
-      {...switchProps}
-      label={label}
-      tint={tint}
-    />
-    {children}
-  </Card.Root>
-);
+      {children}
+    </Card.Root>
+  );
+};

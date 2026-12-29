@@ -8,9 +8,9 @@ import { useAppliance } from '../../hooks/use-appliance.js';
 import { warningIcons } from '../../icons.js';
 import { TAppliance } from '../../objects.js';
 import { t } from '../../state/translation.js';
-import { DetailsButton, openDetails, WarningButton } from './details-button.js';
+import { DetailsButton, WarningButton } from './details-button.js';
 import { CardItem } from './item.js';
-import { useCardProps } from './props.js';
+import { getCardProps } from './props.js';
 
 /** A washer or dryer: while it runs, a wide card with its stages. */
 export const ApplianceCard: FunctionComponent<{
@@ -45,7 +45,7 @@ export const ApplianceCard: FunctionComponent<{
   const hasWarning = isFilterDirty || isFilterPresent === false;
 
   // there is no room for more than a title above the stages
-  const props = useCardProps(appliance);
+  const props = getCardProps(appliance, isRunning ? 1 : 2);
 
   return (
     <CardItem
@@ -56,8 +56,15 @@ export const ApplianceCard: FunctionComponent<{
       <ControlCards.Stages
         {...props}
         active={isRunning}
-        label={isRunning ? `${props.label} · ${label}` : props.label}
-        onClick={openDetails}
+        label={
+          isRunning ? (
+            <>
+              {props.label} · {label}
+            </>
+          ) : (
+            props.label
+          )
+        }
       >
         {isRunning ? (
           <Card.StageList value={stage}>

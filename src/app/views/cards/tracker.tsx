@@ -11,9 +11,9 @@ import {
   TTrackedHome,
   TTrackedPerson,
 } from '../../objects.js';
-import { DetailsButton, openDetails } from './details-button.js';
+import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
-import { useCardProps } from './props.js';
+import { getCardProps } from './props.js';
 
 const TrackerCard: FunctionComponent<{
   isActive?: boolean;
@@ -27,10 +27,9 @@ const TrackerCard: FunctionComponent<{
     supportedSizes={cardSizes.binaryDisplay}
   >
     <ControlCards.State
-      {...useCardProps(object)}
+      {...getCardProps(object)}
       active={isActive}
       states={states}
-      onClick={openDetails}
     >
       <DetailsButton
         atTop
