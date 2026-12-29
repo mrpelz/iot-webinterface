@@ -16,6 +16,7 @@ import { RoomName } from '../../state/navigation.js';
 import { createSun, loadDaylight, SunOnMap } from './map-light.js';
 import { Opening, openings } from './map-openings.js';
 import { getCenter, MapRoom, mapRooms, Point } from './map-rooms.js';
+import { handleTrackpad } from './map-trackpad.js';
 
 /**
  * The outer walls in the model (in m, `x` to the right, `y` to the back), each
@@ -121,7 +122,7 @@ const loadThree = () =>
     import(/* webpackChunkName: "three" */ 'three/webgpu'),
     import(/* webpackChunkName: "three" */ 'three/tsl'),
     import(
-      /* webpackChunkName: "three-orbitcontrols" */ 'three/addons/controls/OrbitControls.js'
+      /* webpackChunkName: "three-mapcontrols" */ 'three/addons/controls/MapControls.js'
     ),
     import(
       /* webpackChunkName: "three-stlloader" */ 'three/addons/loaders/STLLoader.js'
@@ -159,7 +160,7 @@ export const showMap = async (
     onTurn?: (isTurned: boolean) => void;
   },
 ): Promise<MapScene> => {
-  const [three, tsl, { OrbitControls }, { STLLoader }] = await loadThree();
+  const [three, tsl, { MapControls }, { STLLoader }] = await loadThree();
 
   const loader = new STLLoader();
   const [geometry, closedGeometry, getDaylight] = await Promise.all([
@@ -270,13 +271,19 @@ export const showMap = async (
   renderer.toneMapping = three.NeutralToneMapping;
   await renderer.init();
 
-  const controls = new OrbitControls(camera, renderer.domElement);
+  // the left button of a mouse moves the map, the right one turns it
+  const controls = new MapControls(camera, renderer.domElement);
+  controls.cursorStyle = 'grab';
+  // on a touchscreen one finger turns it, two move and zoom it
+  controls.touches.ONE = three.TOUCH.ROTATE;
+  controls.touches.TWO = three.TOUCH.DOLLY_PAN;
+  // it glides on for a moment
+  controls.enableDamping = !isRotating;
+  controls.dampingFactor = 0.15;
   controls.enabled = !isRotating;
   controls.autoRotate = isRotating;
   controls.autoRotateSpeed = ROTATION_SPEED;
   controls.minDistance = MIN_DISTANCE;
-  // two fingers move the map as if it lay on a table, not away from the flat
-  controls.screenSpacePanning = false;
   // towards the fingers, not the middle
   controls.zoomToCursor = true;
   controls.maxTargetRadius = radius;
@@ -418,6 +425,31 @@ export const showMap = async (
     controls.update();
     isHeld = false;
   });
+
+  // as by the controls, but a trackpad glides on by itself
+  const moveControls = (move: () => void) => {
+    isHeld = true;
+    controls.enableDamping = false;
+    move();
+    controls.enableDamping = true;
+    isHeld = false;
+  };
+
+  if (!isRotating) {
+    handleTrackpad(renderer.domElement, {
+      onMove: (moveX, moveY) => {
+        moveControls(() => controls.pan(moveX, moveY));
+      },
+      onTurn: (moveX, moveY) => {
+        // all of the height is once around, as for the controls
+        const angle = (2 * Math.PI) / element.clientHeight;
+        moveControls(() => {
+          controls.rotateLeft(moveX * angle);
+          controls.rotateUp(moveY * angle);
+        });
+      },
+    });
+  }
 
   // Seen from outside, a wall hides what's behind it: the more it faces the
   // camera, the lower it is.
