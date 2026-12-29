@@ -147,6 +147,7 @@ const OccupancyBadge: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
   return isOccupied ? (
     <Badge
       aria-label={states[0]}
+      className="sidebar-badge"
       placement="symbol"
       role="img"
       tint="var(--color-ui-system-green)"

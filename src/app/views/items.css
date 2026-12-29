@@ -1,9 +1,3 @@
-/* A label isn't wider than it needs to be, all else is for its value. (By itself,
-   each gets half of the row.) */
-.detail-label {
-  flex: initial;
-}
-
 /* As digits come and go, the stepper stays where it is. */
 .stepper-value {
   font-variant-numeric: tabular-nums;

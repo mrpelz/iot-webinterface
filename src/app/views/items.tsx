@@ -52,7 +52,7 @@ export const DetailItem: FunctionComponent<
   )
 > = ({ children, subtitle, ...label }) => (
   <List.Item>
-    <List.Content className="detail-label">
+    <List.Content>
       <List.Title>
         {'technicalKey' in label ? (
           <Key>{label.technicalKey}</Key>
@@ -113,7 +113,7 @@ export const LinkItem: FunctionComponent<{
 
   return (
     <List.Item>
-      <List.Content className={detail ? 'detail-label' : undefined}>
+      <List.Content>
         <List.Title
           render={
             <button

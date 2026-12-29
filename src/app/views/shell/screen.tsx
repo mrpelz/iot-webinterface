@@ -150,6 +150,8 @@ export const Screen: FunctionComponent<{
           </Viewport.BlockStart>
           {overscroll}
           <Page.Root
+            // pulled down, it shows what's behind it (see `Viewport.Overscroll`)
+            followsBounce
             className="screen-page"
             data-on-picture={isOnPicture ? '' : undefined}
             fill={isFilling}

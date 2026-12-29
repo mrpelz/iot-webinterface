@@ -3,7 +3,7 @@
   overflow: visible;
 }
 
-.sidebar-icon .uikit-badge {
+.sidebar-badge {
   --uikit-badge-symbol-x: 11px;
   --uikit-badge-symbol-y: 7px;
 }

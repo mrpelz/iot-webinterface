@@ -7,9 +7,3 @@
 
   background-color: transparent;
 }
-
-/* Pulled down, it shows what's behind it (see `Viewport.Overscroll`). Only
-   Safari moves it by itself, in other browsers uikit-ish tells how far. */
-.screen-page {
-  translate: 0 var(--uikit-viewport-bounce);
-}
