@@ -107,8 +107,18 @@ export const MapIsland: FunctionComponent = () => {
         snapPoint={stop}
         onSnapPointChange={setStop}
       >
-        <Island.Header>
+        <Island.Header
+          // with a mouse, it does by itself
+          onPointerUp={({ pointerType, target }) => {
+            const isButton = (target as Element).closest('button');
+            if (pointerType !== 'touch' || isButton) return;
+
+            setStop(stop === 'cards' ? 'sliver' : 'cards');
+          }}
+        >
           <Island.Grabber />
+          {/* down to that, to see all of the map */}
+          <Island.SnapGroup value="sliver" />
           <Toolbar.Root placement="block-start">
             <Toolbar.Leading>
               <HeaderButton
