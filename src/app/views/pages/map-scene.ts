@@ -8,9 +8,11 @@ import { LampOnMap, loadLamps } from './map-lamps.js';
 import { createLeaves } from './map-leaves.js';
 import { createSun, loadDaylight, SunOnMap } from './map-light.js';
 import { openings } from './map-openings.js';
+import { createScreens, outsideOutlines } from './map-outside.js';
 import { Figure, loadFigures, PERSON_HEIGHT } from './map-people.js';
-import { getCenter, MapRoom, mapRooms, outside, Point } from './map-rooms.js';
+import { getCenter, MapRoom, mapRooms, Point } from './map-rooms.js';
 import { CreateMaterial, createSolids, WALL_HEIGHT } from './map-solid.js';
+import { createSurfaces } from './map-surfaces.js';
 import { handleTrackpad } from './map-trackpad.js';
 
 /** How often the plan turns by itself, per minute. */
@@ -67,20 +69,11 @@ export type ShownOnMap = {
   sun: SunOnMap;
 };
 
-const colors = {
-  floor: '#e3cfb4',
-  glass: '#eaf4ff',
-  ground: '#b5b1aa',
-  railing: '#565b61',
-  wall: '#ffffff',
-};
+const GLASS_COLOR = '#eaf4ff';
 
 // How flat it can be looked at (0 is from above): never from below the floor, and
 // less so from close by, where the walls of a room hide what's in it.
 const MAX_POLAR_ANGLE = { far: 80, near: 45 };
-
-// in m, from the edge of what's outside
-const RAILING = 0.1;
 
 // then a room fills the screen, in m
 const MIN_DISTANCE = 6;
@@ -102,19 +95,6 @@ const loadThree = () =>
       /* webpackChunkName: "three-geometry" */ 'three/addons/utils/BufferGeometryUtils.js'
     ),
   ]);
-
-// what's within the railing
-const getOutline = ({ max, min }: { max: Point; min: Point }): Point[] => {
-  const [left, front] = min.map((value) => value + RAILING) as [number, number];
-  const [right, back] = max.map((value) => value - RAILING) as [number, number];
-
-  return [
-    [left, front],
-    [right, front],
-    [right, back],
-    [left, back],
-  ];
-};
 
 /**
  * Gets the largest part of what the map needs, so it's shown sooner later. (Its
@@ -211,13 +191,15 @@ export const showMap = async (
     return material;
   };
 
+  const surfaces = createSurfaces(tsl, surface[0]);
   const { createSolid, createSolidMaterials, setSeen } = createSolids(
     three,
     tsl,
     surface,
+    surfaces.isAlwaysSolid,
     [
       ...Object.values(mapRooms).map(({ outline }) => outline),
-      ...outside.map((extent) => getOutline(extent)),
+      ...outsideOutlines,
     ],
     createMaterial,
   );
@@ -226,34 +208,16 @@ export const showMap = async (
    * WALLS
    */
 
-  const { x, y, z } = tsl.positionGeometry;
-  // the ground below the walls is like them
-  const isFloor = z.lessThan(0.01).and(tsl.frontFacing);
-  const isOutside = outside
-    .map(({ max, min }) =>
-      x
-        .greaterThan(min[0])
-        .and(x.lessThan(max[0]))
-        .and(y.greaterThan(min[1]))
-        .and(y.lessThan(max[1])),
-    )
-    // eslint-disable-next-line unicorn/no-array-reduce -- in one of them
-    .reduce((a, b) => a.or(b));
-
   plan.add(
     createSolid(
       geometry,
-      createSolidMaterials(
-        // the terrace and the balcony have a floor of stone and a dark railing
-        isOutside.select(
-          isFloor.select(tsl.color(colors.ground), tsl.color(colors.railing)),
-          isFloor.select(tsl.color(colors.floor), tsl.color(colors.wall)),
-        ),
-      ),
+      createSolidMaterials(surfaces.color),
       // the one with ceilings does
       false,
     ),
   );
+
+  plan.add(...createScreens(three, tsl, createMaterial));
 
   // not to be seen: with its ceilings, the sun only gets in by the windows
   const closedFlat = new three.Mesh(
@@ -674,7 +638,7 @@ export const showMap = async (
     specular: '#ffffff',
     transparent: true,
   });
-  pane.colorNode = tsl.color(colors.glass);
+  pane.colorNode = tsl.color(GLASS_COLOR);
   pane.opacityNode = tsl.mix(
     0.12,
     0.8,

@@ -152,6 +152,7 @@ export const createSolids = (
   tsl: TSL,
   /** Where the surface of a thing is in the model, and where it faces. */
   [place, facing]: readonly [Node<'vec3'>, Node<'vec3'>],
+  isAlwaysSolid: Node<'bool'>,
   /** What is around the walls. */
   rooms: Outline[],
   createMaterial: CreateMaterial,
@@ -243,10 +244,11 @@ export const createSolids = (
     color,
     { at = place.xy } = {},
   ) => {
-    const glassiness = tsl
-      .texture(map, at.sub(AREA.start).div(AREA.size))
-      // the floor never is
-      .r.mul(tsl.step(0.01, place.z));
+    const glassiness = tsl.select(
+      isAlwaysSolid,
+      0,
+      tsl.texture(map, at.sub(AREA.start).div(AREA.size)).r,
+    );
     const isGlass = glassiness.greaterThan(0.01);
 
     // also from inside, for the ground below a wall of glass

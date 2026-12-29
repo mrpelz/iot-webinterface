@@ -2,8 +2,8 @@
 
 /**
  * Adds what is outside to the models of the flat (`make add_outside`): the floor
- * and the railing of the terrace and the balcony. Measures are from the plan of
- * the flat, in m, in the same coordinates as the model. The heights are guessed.
+ * of the terrace and the balcony, and what is around them. For the measures, see
+ * `map-outside.ts`. The glass itself isn't in there, only its frame.
  *
  * What was added before is replaced: it's marked by the 2 bytes each triangle in
  * an STL file has for whatever one likes.
@@ -13,7 +13,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const FOLDER = 'src/common/assets/floor-plan/';
 
-// The one with ceilings is only for the light: bars are too fine for shadows.
+// The one with ceilings is only for the light: bars and frames are too fine for
+// shadows.
 const MODELS = /** @type {const} */ ([
   { hasBars: true, name: 'floor-plan_no_ceilings.stl' },
   { hasBars: false, name: 'floor-plan_with_ceilings.stl' },
@@ -23,16 +24,22 @@ const HEADER_SIZE = 84;
 const TRIANGLE_SIZE = 50;
 const MARK = 1;
 
-// a bit lower than inside
-const FLOOR = { bottom: -0.15, top: -0.02 };
+const OUTSIDE = new URL(
+  '../src/app/views/pages/map-outside.ts',
+  import.meta.url,
+);
+
+const FLOOR_THICKNESS = 0.15;
 
 const RAILING = {
-  /** From the middle of one bar to the next. */
+  /** From the middle of one bar to the next, and which of them is a post. */
   distance: 0.12,
-  height: 1,
+  post: 16,
   /** Of the rails above and below, and of a bar. */
   size: { bar: 0.02, rail: 0.05 },
 };
+
+const { balcony, terrace } = await import(OUTSIDE.href);
 
 /** @typedef {[x: number, y: number, z: number]} Vector */
 
@@ -65,53 +72,84 @@ const createBox = (
     createSide([1, 0, 0], [[x2, y1, z1], [x2, y2, z1], [x2, y2, z2], [x2, y1, z2]]),
   ].flat();
 
-/** Two rails with bars in between, along `x` or `y`. */
-const createRailing = (
-  /** @type {boolean} */ hasBars,
-  /** @type {[x: number, y: number]} */ [x1, y1],
-  /** @type {[x: number, y: number]} */ [x2, y2],
-) => {
+/** Two rails with bars in between, along `y`. Some go down to the floor. */
+const createRailing = (/** @type {boolean} */ hasBars) => {
   const {
     distance,
-    height,
+    post,
     size: { bar, rail },
   } = RAILING;
+  const { floor, railing, screen } = terrace;
+  const { middle: x } = railing;
+  const [front, back] = screen.ends;
+  const bottom = floor + railing.bottom;
+  const top = floor + railing.top;
 
   const createRail = (/** @type {number} */ z) =>
-    createBox(
-      [x1 - rail / 2, y1 - rail / 2, z],
-      [x2 + rail / 2, y2 + rail / 2, z + rail],
-    );
+    createBox([x - rail / 2, front, z], [x + rail / 2, back, z + rail]);
 
-  const length = Math.hypot(x2 - x1, y2 - y1);
-  const count = Math.round(length / distance);
+  const count = Math.round((back - front) / distance);
   const bars = Array.from({ length: count + 1 }, (_, index) => {
-    const x = x1 + ((x2 - x1) * index) / count;
-    const y = y1 + ((y2 - y1) * index) / count;
+    const y = front + ((back - front) * index) / count;
+    const isPost = index % post === 0 || index === count;
+    const half = isPost ? bar : bar / 2;
 
     return createBox(
-      [x - bar / 2, y - bar / 2, 0.08 + rail],
-      [x + bar / 2, y + bar / 2, height - rail],
+      [x - half, y - half, isPost ? floor : bottom + rail],
+      [x + half, y + half, top - rail],
     );
   });
 
   return [
-    createRail(0.08),
-    createRail(height - rail),
+    createRail(bottom),
+    createRail(top - rail),
     hasBars ? bars.flat() : [],
   ].flat();
 };
 
+/** Around the glass at one end of the terrace. */
+const createScreenFrame = (/** @type {number} */ y) => {
+  const { floor, railing, screen } = terrace;
+  const { frame, gap, top } = screen;
+  const end = railing.middle + gap;
+
+  const createPart = (
+    /** @type {[from: number, to: number]} */ [x1, x2],
+    /** @type {[from: number, to: number]} */ [z1, z2],
+  ) => createBox([x1, y - frame / 2, z1], [x2, y + frame / 2, z2]);
+
+  return [
+    createPart([end, end + frame], [floor, top]),
+    createPart([-frame, 0], [floor, top]),
+    createPart([end + frame, -frame], [floor, floor + frame]),
+    createPart([end + frame, -frame], [top - frame, top]),
+  ].flat();
+};
+
+const createFloor = (/** @type {typeof balcony | typeof terrace} */ place) => {
+  const { floor, max, min } = place;
+
+  return createBox(
+    [min[0], min[1], floor - FLOOR_THICKNESS],
+    [max[0], max[1], floor],
+  );
+};
+
 const createOutside = (/** @type {boolean} */ hasBars) =>
   [
-    // the terrace, along all windows to the front
-    createBox([-2.39, 0.35, FLOOR.bottom], [0, 13.57, FLOOR.top]),
-    createRailing(hasBars, [-2.355, 0.385], [-2.355, 13.53]),
-    createRailing(hasBars, [-2.355, 0.385], [-0.03, 0.385]),
-    createRailing(hasBars, [-2.355, 13.53], [-0.03, 13.53]),
-    // the balcony, between the walls which are in the model already
-    createBox([12.79, 9.37, FLOOR.bottom], [14.43, 13.45, FLOOR.top]),
-    createRailing(hasBars, [14.4, 9.4], [14.4, 13.41]),
+    createFloor(terrace),
+    createRailing(hasBars),
+    hasBars
+      ? terrace.screen.ends.flatMap((/** @type {number} */ y) =>
+          createScreenFrame(y),
+        )
+      : [],
+    createFloor(balcony),
+    // the wall of the balcony, on its floor
+    createBox(
+      [balcony.max[0] - balcony.wall.depth, balcony.min[1], balcony.floor],
+      [balcony.max[0], balcony.max[1], balcony.floor + balcony.wall.height],
+    ),
   ]
     .flat()
     .map((vectors) => {
