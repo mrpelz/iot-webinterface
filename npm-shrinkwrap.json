@@ -1,12 +1,12 @@
 {
   "name": "@iot/iot-webinterface",
-  "version": "3.3.2",
+  "version": "3.3.3",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "@iot/iot-webinterface",
-      "version": "3.3.2",
+      "version": "3.3.3",
       "license": "UNLICENSED",
       "dependencies": {
         "@bradleyhodges/sfsymbols": "8.1.3",
