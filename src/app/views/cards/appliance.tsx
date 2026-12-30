@@ -42,8 +42,7 @@ export const ApplianceCard: FunctionComponent<{
 
   const hasWarning = isFilterDirty || isFilterPresent === false;
 
-  // there is no room for more than a title above the stages
-  const props = getCardProps(appliance, isRunning ? 1 : 2);
+  const props = getCardProps(appliance);
 
   return (
     <CardItem
@@ -54,6 +53,7 @@ export const ApplianceCard: FunctionComponent<{
       <ControlCards.Stages
         {...props}
         active={isRunning}
+        // there is no room for more than a title above the stages
         label={
           isRunning ? (
             <>

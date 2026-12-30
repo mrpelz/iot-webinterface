@@ -112,7 +112,7 @@ export const BuzzerCard: FunctionComponent<{ buzzer: TBuzzer }> = ({
       supportedSizes={cardSizes.numericalControl}
     >
       <ControlCards.Slider
-        {...getCardProps(buzzer, 1)}
+        {...getCardProps(buzzer)}
         checked={isOn}
         getValueText={(_, hertz) => (hertz ? `${hertz} Hz` : t(($) => $.off))}
         max={MAX_FREQUENCY}

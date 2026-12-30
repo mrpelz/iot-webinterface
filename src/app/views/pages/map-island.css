@@ -1,8 +1,0 @@
-/* Next to its button, a finger is on the map. */
-.map-toolbar {
-  pointer-events: none;
-}
-
-.map-toolbar button {
-  pointer-events: auto;
-}

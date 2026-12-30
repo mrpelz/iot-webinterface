@@ -4,7 +4,6 @@ import { epochs } from '@mrpelz/modifiable-date';
 import { Viewport } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
-import { useIsShown } from '../../hooks/use-route.js';
 import {
   nextDayIncrement,
   useTimeIncrement,
@@ -23,12 +22,7 @@ const getDayInYear = (now: Date) => {
 
 /** The quote of the day, seen when pulling the page down. */
 export const Quote: FunctionComponent = () => {
-  const isShown = useIsShown();
   const now = useTimeIncrement(nextDayIncrement);
-
-  // as long as there is one, any page is moved along by a finger, also those
-  // which can't be scrolled
-  if (!isShown) return null;
 
   return (
     <Viewport.Overscroll

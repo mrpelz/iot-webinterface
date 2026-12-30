@@ -56,7 +56,7 @@ export const BrightnessCard: FunctionComponent<{
   actuator: TBrightnessActuator;
 }> = ({ actuator }) => {
   const { isOn, states, ...switchProps } = useActuator(actuator);
-  const { emphasizedIcon, icon, label } = getCardProps(actuator, 1);
+  const { emphasizedIcon, icon, label } = getCardProps(actuator);
   const tint = getTint(actuator);
   const labelId = useId();
 

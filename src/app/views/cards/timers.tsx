@@ -69,7 +69,7 @@ export const OffTimerCard: FunctionComponent<{
       }
     >
       <ControlCards.Progress
-        {...getCardProps(timer, 1)}
+        {...getCardProps(timer)}
         active={isEnabled}
         onClick={running ? cancel : flip}
       >
@@ -110,7 +110,7 @@ export const AutomationCard: FunctionComponent<{
       titleLines={1}
     >
       <ControlCards.Progress
-        {...getCardProps(automation, 1)}
+        {...getCardProps(automation)}
         active={isEnabled}
         onClick={isRunning ? cancel : flip}
       >

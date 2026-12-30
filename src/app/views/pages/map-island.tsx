@@ -1,5 +1,3 @@
-import './map-island.css';
-
 import { sfChevronForward } from '@bradleyhodges/sfsymbols/sfChevronForward';
 import { sfViewfinder } from '@bradleyhodges/sfsymbols/sfViewfinder';
 import { sfXmark } from '@bradleyhodges/sfsymbols/sfXmark';
@@ -87,10 +85,7 @@ const ResetAccessory: FunctionComponent = () => (
 
 /** The same in the corner of the page, if the island is at its other side. */
 const ResetToolbar: FunctionComponent = () => (
-  <Viewport.BlockEnd
-    className="map-toolbar"
-    edgeEffect="none"
-  >
+  <Viewport.BlockEnd edgeEffect="none">
     <Toolbar.Root>
       <Toolbar.Leading>
         <BarButton
