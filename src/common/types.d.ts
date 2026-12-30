@@ -26,6 +26,7 @@ export type Flags = {
   motionEffects: string | null;
   region: string | null;
   screensaverEnable: boolean;
+  screensaverRotateMap: boolean;
   startPage: string | null;
   textSize: string | null;
   theme: string | null;

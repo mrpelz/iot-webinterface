@@ -324,6 +324,9 @@ export const de: Record<keyof typeof en, string> = {
   right: 'Rechts',
   rinsing: 'Spülen',
   room: 'Raum',
+  rotateMap: 'Karte Drehen',
+  rotateMapDescription:
+    'Die Karte dreht sich langsam, während der Bildschirmschoner zu sehen ist.',
   running: 'Läuft',
   scene: 'Szene',
   scenes: 'Szenen',

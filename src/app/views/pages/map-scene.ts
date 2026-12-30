@@ -128,10 +128,14 @@ export type MapScene = {
 export const showMap = async (
   element: HTMLElement,
   {
+    isInteractive,
     isRotating = false,
     onRoomClick,
     onTurn,
   }: {
+    /** Whether it can be turned, moved and zoomed by hand. */
+    isInteractive: boolean;
+    /** Whether it turns by itself. */
     isRotating?: boolean;
     /** Without a name for a press next to the rooms. */
     onRoomClick?: (name?: RoomName) => void;
@@ -266,7 +270,7 @@ export const showMap = async (
   // it glides on for a moment
   controls.enableDamping = !isRotating;
   controls.dampingFactor = 0.15;
-  controls.enabled = !isRotating;
+  controls.enabled = isInteractive;
   controls.autoRotate = isRotating;
   controls.autoRotateSpeed = ROTATION_SPEED;
   controls.minDistance = MIN_DISTANCE;
@@ -421,7 +425,7 @@ export const showMap = async (
     isHeld = false;
   };
 
-  if (!isRotating) {
+  if (isInteractive) {
     handleTrackpad(renderer.domElement, {
       onMove: (moveX, moveY) => {
         moveControls(() => controls.pan(moveX, moveY));

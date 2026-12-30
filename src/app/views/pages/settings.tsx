@@ -251,6 +251,12 @@ const ScreensaverSection: FunctionComponent = () => {
           flag="screensaverEnable"
           i18nKey="enableScreensaver"
         />
+        {flags$.screensaverEnable.value ? (
+          <FlagItem
+            flag="screensaverRotateMap"
+            i18nKey="rotateMap"
+          />
+        ) : null}
       </List.Group>
     </List.Section>
   );

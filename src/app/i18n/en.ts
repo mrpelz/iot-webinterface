@@ -326,6 +326,8 @@ export const en = {
   right: 'Right',
   rinsing: 'Rinsing',
   room: 'Room',
+  rotateMap: 'Rotate Map',
+  rotateMapDescription: 'The map turns slowly while the screensaver is shown.',
   running: 'Running',
   scene: 'Scene',
   scenes: 'Scenes',

@@ -13,7 +13,8 @@ import {
   setScreensaverActive,
 } from '../state/screensaver.js';
 import { locale$ } from '../state/translation.js';
-import { RotatingMap } from './pages/map.js';
+import { flags$ } from '../util/flags.js';
+import { PassiveMap } from './pages/map.js';
 
 const TimeCard: FunctionComponent = () => {
   const locale = locale$.value;
@@ -38,7 +39,7 @@ const TimeCard: FunctionComponent = () => {
   );
 };
 
-/** The map, turning by itself, and the time. Any press ends it. */
+/** The map and the time. Any press ends it. */
 export const Screensaver: FunctionComponent = () => {
   const isActive = isScreensaverActive$.value;
 
@@ -55,7 +56,7 @@ export const Screensaver: FunctionComponent = () => {
     >
       {isActive ? (
         <>
-          <RotatingMap />
+          <PassiveMap isRotating={flags$.screensaverRotateMap.value} />
           <TimeCard />
         </>
       ) : null}

@@ -18,6 +18,7 @@ const defaultFlags: Flags = {
   motionEffects: null,
   region: null,
   screensaverEnable: false,
+  screensaverRotateMap: true,
   startPage: null,
   textSize: null,
   theme: null,

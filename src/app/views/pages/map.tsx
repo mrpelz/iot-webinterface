@@ -196,8 +196,6 @@ const useSunOnMap = (): SunOnMap => {
 
 type MapOptions = Parameters<typeof showMap>[1];
 
-const ROTATING: MapOptions = { isRotating: true };
-
 const LiveMap: FunctionComponent<{
   cover?: Insets;
   onLoad?: (scene: MapScene) => void;
@@ -241,7 +239,7 @@ const LiveMap: FunctionComponent<{
       <div className="map-markers">
         {scene ? (
           <PersonNames
-            canBePressed={!options.isRotating}
+            canBePressed={options.isInteractive}
             people={people}
             scene={scene}
           />
@@ -258,9 +256,16 @@ const LiveMap: FunctionComponent<{
   );
 };
 
-/** The map turning by itself, only to be looked at. */
-export const RotatingMap: FunctionComponent = () => (
-  <LiveMap options={ROTATING} />
+/** The map only to be looked at. */
+export const PassiveMap: FunctionComponent<{ isRotating: boolean }> = ({
+  isRotating,
+}) => (
+  <LiveMap
+    options={useMemo(
+      () => ({ isInteractive: false, isRotating }),
+      [isRotating],
+    )}
+  />
 );
 
 /** How much of the map the island covers, see `MapIsland`. */
@@ -296,6 +301,7 @@ export const HomeMap: FunctionComponent = () => {
         cover={cover}
         options={useMemo(
           () => ({
+            isInteractive: true,
             onRoomClick: selectRoom,
             onTurn: setTurned,
           }),
