@@ -1,4 +1,4 @@
-import { List, Sheet } from '@mrpelz/uikit-ish';
+import { List } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import { serialized } from '../../api.js';
@@ -9,6 +9,7 @@ import { TRoomTracking } from '../../objects.js';
 import { t } from '../../state/translation.js';
 import { getPercentage } from '../../util/string.js';
 import { DetailItem, TimeItem } from '../items.js';
+import { Stop } from '../stop.js';
 import { PassingItem, PeopleSection } from './people.js';
 
 export const Occupancy: FunctionComponent<{ tracking: TRoomTracking }> = ({
@@ -24,7 +25,7 @@ export const Occupancy: FunctionComponent<{ tracking: TRoomTracking }> = ({
 
   return (
     <>
-      <Sheet.SnapGroup value="summary">
+      <Stop value="summary">
         <List.Root>
           <List.Section>
             <List.Group>
@@ -46,7 +47,7 @@ export const Occupancy: FunctionComponent<{ tracking: TRoomTracking }> = ({
           </List.Section>
           <PeopleSection people={people} />
         </List.Root>
-      </Sheet.SnapGroup>
+      </Stop>
       <List.Root>
         <List.Section>
           <List.Group>

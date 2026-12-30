@@ -22,6 +22,7 @@ import { useCallback, useState } from 'preact/hooks';
 import { CloseLayerContext } from '../hooks/use-close-layer.js';
 import { theme$ } from '../state/theme.js';
 import { t } from '../state/translation.js';
+import { HasStopsContext } from './stop.js';
 
 const Bar: FunctionComponent<{ close?: VNode; title: ComponentChildren }> = ({
   close,
@@ -38,8 +39,7 @@ const Bar: FunctionComponent<{ close?: VNode; title: ComponentChildren }> = ({
  * phone, a popover where there is more room.
  *
  * A sheet is as high as what's in it, as far as it fits on the screen. Only then
- * its content is scrolled. If there is a `Sheet.SnapGroup` in there, it's opened up
- * to that.
+ * its content is scrolled. If there is a `Stop` in there, it's opened up to that.
  *
  * What it's opened from can be a card in a color scheme of its own (e.g. of a
  * light which is on), so it's given the one of the app.
@@ -53,6 +53,7 @@ export const Layer: FunctionComponent<{
 }> = ({ anchor, children, onOpenChange, title, trigger }) => {
   const isCompact = useSizeClass() === 'compact';
   const [isOpen, setIsOpen] = useState(false);
+  const [hasStops, setHasStops] = useState(false);
 
   const setOpen = useCallback(
     (open: boolean) => {
@@ -71,6 +72,8 @@ export const Layer: FunctionComponent<{
   );
 
   if (isCompact) {
+    const end = <Viewport.Padding edge="block-end" />;
+
     return (
       <Sheet.Root
         open={isOpen}
@@ -106,10 +109,16 @@ export const Layer: FunctionComponent<{
               />
             </Sheet.Header>
             <Sheet.Content>
-              <Sheet.SnapGroup value="all">
+              <HasStopsContext.Provider value={setHasStops}>
                 {content}
-                <Viewport.Padding edge="block-end" />
-              </Sheet.SnapGroup>
+              </HasStopsContext.Provider>
+              {/* the last stop is at the end; without any, the sheet is only as
+                high as that, and can't be swiped higher */}
+              {hasStops ? (
+                <Sheet.SnapGroup value="all">{end}</Sheet.SnapGroup>
+              ) : (
+                end
+              )}
             </Sheet.Content>
           </Sheet.Popup>
         </Settings.Provider>

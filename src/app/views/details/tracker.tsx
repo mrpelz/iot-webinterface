@@ -1,4 +1,4 @@
-import { List, Sheet } from '@mrpelz/uikit-ish';
+import { List } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useState } from 'preact/hooks';
 
@@ -20,6 +20,7 @@ import { getPercentage } from '../../util/string.js';
 import { DetailItem, TimeItem } from '../items.js';
 import { Key } from '../key.js';
 import { getHeightLabel, usePersonStream } from '../person-streams.js';
+import { Stop } from '../stop.js';
 import { Stream, Streams } from '../stream.js';
 import { PassingItem, PeopleSection } from './people.js';
 
@@ -36,7 +37,7 @@ export const TrackedHome: FunctionComponent<{ home: TTrackedHome }> = ({
 
   return (
     <>
-      <Sheet.SnapGroup value="summary">
+      <Stop value="summary">
         <List.Root>
           <List.Section>
             <List.Group>
@@ -52,7 +53,7 @@ export const TrackedHome: FunctionComponent<{ home: TTrackedHome }> = ({
             people={people}
           />
         </List.Root>
-      </Sheet.SnapGroup>
+      </Stop>
       <List.Root>
         <List.Section>
           <List.Group>
@@ -100,7 +101,7 @@ export const TrackedPerson: FunctionComponent<{ person: TTrackedPerson }> = ({
   return (
     <>
       {wasSeen ? (
-        <Sheet.SnapGroup value="summary">
+        <Stop value="summary">
           <Streams>
             {/* on iOS, whatever is above a running video in a sheet flickers, so
               there is nothing: all that is known is in the list */}
@@ -110,7 +111,7 @@ export const TrackedPerson: FunctionComponent<{ person: TTrackedPerson }> = ({
               title={stream ? undefined : t(($) => $.outOfSight)}
             />
           </Streams>
-        </Sheet.SnapGroup>
+        </Stop>
       ) : null}
       <List.Root>
         <List.Section>

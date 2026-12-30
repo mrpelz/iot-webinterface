@@ -1,4 +1,4 @@
-import { Sheet, Stack, Symbol } from '@mrpelz/uikit-ish';
+import { Stack, Symbol } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 import { useState } from 'preact/hooks';
 
@@ -13,6 +13,7 @@ import { Cards, CardSection, ShownCardsContext } from '../cards/main.js';
 import { Details } from '../details/main.js';
 import { ObjectName } from '../key.js';
 import { Layer } from '../layer.js';
+import { Stop } from '../stop.js';
 import { elements$, getSwitchState, PlacedElement } from './map-elements.js';
 import { useLabel } from './map-labels.js';
 import type { MapScene } from './map-scene.js';
@@ -38,11 +39,11 @@ const ElementDetails: FunctionComponent<{ element: PlacedElement }> = ({
     <EditingContext.Provider value={notEditing}>
       <Stack spacing="xLarge">
         {others.length > 0 ? (
-          <Sheet.SnapGroup value="cards">
+          <Stop value="cards">
             <Cards>
               <CardSection objects={others} />
             </Cards>
-          </Sheet.SnapGroup>
+          </Stop>
         ) : null}
         {thing ? (
           <ShownCardsContext.Provider value={others}>
