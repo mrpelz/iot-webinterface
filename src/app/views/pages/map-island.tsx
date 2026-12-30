@@ -129,8 +129,6 @@ export const MapIsland: FunctionComponent = () => {
         >
           <Island.Header>
             <Island.Grabber />
-            {/* down to that, to see all of the map */}
-            <Island.SnapGroup value="sliver" />
             <Toolbar.Root placement="block-start">
               <Toolbar.Leading>
                 <BarButton
