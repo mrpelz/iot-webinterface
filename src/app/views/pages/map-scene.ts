@@ -1,4 +1,4 @@
-import type { Material, Vector2, Vector3 } from 'three/webgpu';
+import type { Material, Vector3 } from 'three/webgpu';
 
 import floorPlanSTL from '../../../common/assets/floor-plan/floor-plan_no_ceilings.stl';
 import closedFloorPlanSTL from '../../../common/assets/floor-plan/floor-plan_with_ceilings.stl';
@@ -52,9 +52,6 @@ export type RoomOnMap = {
   name: RoomName;
   occupiedAreas: string[];
 };
-
-/** What covers the map at its edges, in px. */
-export type Insets = { bottom: number; right: number };
 
 /** A place in the model, in m. */
 export type Place = readonly [x: number, y: number, height: number];
@@ -116,8 +113,8 @@ export type MapScene = {
   /** Flies to a room, or to where all of the map is seen. */
   focus: (room?: RoomName) => void;
   remove: () => void;
-  /** Keeps clear of what covers the map. */
-  setInsets: (insets: Insets) => void;
+  /** Keeps clear of what covers the map at the bottom, in px. */
+  setCoveredHeight: (height: number) => void;
   update: (shown: ShownOnMap) => void;
 };
 
@@ -295,20 +292,19 @@ export const showMap = async (
    * FLIGHT to what's to be seen, until a finger takes over
    */
 
-  let insets: Insets = { bottom: 0, right: 0 };
+  let coveredHeight = 0;
   let focused: RoomName | undefined;
   let isTurned = false;
 
-  // `offset`: how far the middle of the map is from that of the screen, in px
-  type View = { offset: Vector2; position: Vector3; target: Vector3 };
+  // `offset`: how far the middle of the map is above that of the screen, in px
+  type View = { offset: number; position: Vector3; target: Vector3 };
   let goal: View | undefined;
 
   // from how far away a sphere fits into what isn't covered
   const getFittingDistance = (sphereRadius: number) => {
     const { clientHeight, clientWidth } = element;
-    const { bottom, right } = insets;
 
-    const free = Math.min(clientHeight - bottom, clientWidth - right);
+    const free = Math.min(clientHeight - coveredHeight, clientWidth);
     const slope =
       Math.tan(three.MathUtils.degToRad(camera.fov / 2)) *
       Math.min(1, free / clientHeight);
@@ -318,8 +314,7 @@ export const showMap = async (
 
   // all of the flat, or a room as seen from the side where the camera is
   const getView = (): View => {
-    const { bottom, right } = insets;
-    const offset = new three.Vector2(right / 2, bottom / 2);
+    const offset = coveredHeight / 2;
 
     const room = focused && mapRooms[focused];
     if (!room) {
@@ -356,20 +351,20 @@ export const showMap = async (
     };
   };
 
-  const setOffset = ({ x: offsetX, y: offsetY }: Vector2) => {
+  const setOffset = (offset: number) => {
     const { clientHeight, clientWidth } = element;
 
     camera.setViewOffset(
       clientWidth,
       clientHeight,
-      offsetX,
-      offsetY,
+      0,
+      offset,
       clientWidth,
       clientHeight,
     );
   };
 
-  const shownOffset = new three.Vector2();
+  let shownOffset = 0;
 
   const setTurned = (next: boolean) => {
     if (next !== isTurned) onTurn?.(next);
@@ -385,9 +380,10 @@ export const showMap = async (
     if (isHeld) return true;
 
     const lastPosition = camera.position.clone();
-    const lastOffset = shownOffset.clone();
+    const lastOffset = shownOffset;
 
-    setOffset(shownOffset.lerp(goal.offset, share));
+    shownOffset = three.MathUtils.lerp(shownOffset, goal.offset, share);
+    setOffset(shownOffset);
     // what covers the map also counts after it was turned by hand
     if (!isTurned) {
       camera.position.lerp(goal.position, share);
@@ -397,7 +393,7 @@ export const showMap = async (
 
     const isMoving =
       camera.position.distanceTo(lastPosition) > 0.001 ||
-      shownOffset.distanceTo(lastOffset) > 0.1;
+      Math.abs(shownOffset - lastOffset) > 0.1;
     if (!isMoving || share === 1) goal = undefined;
 
     return isMoving;
@@ -811,17 +807,14 @@ export const showMap = async (
     aim();
   };
 
-  let areInsetsKnown = false;
+  let isCoverKnown = false;
   // what covers more than half of it is to be read, not to look at the map
-  const setInsets = ({ bottom, right }: Insets) => {
-    insets = {
-      bottom: Math.min(bottom, element.clientHeight / 2),
-      right,
-    };
+  const setCoveredHeight = (height: number) => {
+    coveredHeight = Math.min(height, element.clientHeight / 2);
     aim();
     // at first, nothing was seen yet
-    if (!areInsetsKnown) fly(1);
-    areInsetsKnown = true;
+    if (!isCoverKnown) fly(1);
+    isCoverKnown = true;
   };
 
   let isFitted = false;
@@ -871,7 +864,7 @@ export const showMap = async (
     },
     focus,
     remove,
-    setInsets,
+    setCoveredHeight,
     update,
   };
 };

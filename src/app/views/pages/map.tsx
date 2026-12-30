@@ -30,13 +30,7 @@ import { SunOnMap } from './map-light.js';
 import { Markers } from './map-markers.js';
 import { openings } from './map-openings.js';
 import { getCenter, getPlace, MapRoom, mapRooms, Point } from './map-rooms.js';
-import {
-  Insets,
-  MapScene,
-  PersonOnMap,
-  RoomOnMap,
-  showMap,
-} from './map-scene.js';
+import { MapScene, PersonOnMap, RoomOnMap, showMap } from './map-scene.js';
 
 // next to each other, if there are several
 const getFreePlace = (room: MapRoom, index: number): Point => {
@@ -197,10 +191,10 @@ const useSunOnMap = (): SunOnMap => {
 type MapOptions = Parameters<typeof showMap>[1];
 
 const LiveMap: FunctionComponent<{
-  cover?: Insets;
+  coveredHeight?: number;
   onLoad?: (scene: MapScene) => void;
   options: MapOptions;
-}> = ({ cover, onLoad, options }) => {
+}> = ({ coveredHeight, onLoad, options }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState<MapScene>();
 
@@ -248,7 +242,7 @@ const LiveMap: FunctionComponent<{
             className="map-loading"
             color="var(--color-ui-secondary-label)"
             // in the middle of what is free
-            style={cover}
+            style={{ bottom: coveredHeight }}
           />
         )}
       </div>
@@ -268,16 +262,15 @@ export const PassiveMap: FunctionComponent<{ isRotating: boolean }> = ({
   />
 );
 
-/** How much of the map the island covers, see `MapIsland`. */
-const useCover = (): Insets => {
-  const right = useAnchorSize('inline-end');
+/**
+ * How much of the map the island covers at the bottom, see `MapIsland`. Nothing
+ * makes room for one at the side, it can be collapsed.
+ */
+const useCoveredHeight = () => {
+  const isAtSide = useAnchorSize('inline-end') > 0;
   const height = useAnchorSize('block-end');
 
-  // next to one at the side, all of the height is free
-  return useMemo(
-    () => ({ bottom: right ? 0 : height, right }),
-    [height, right],
-  );
+  return isAtSide ? 0 : height;
 };
 
 /** The map as a page: a press on a room flies there, all else opens its details. */
@@ -292,13 +285,16 @@ export const HomeMap: FunctionComponent = () => {
     if (!isTurned) scene?.focus(selectedRoom$.peek());
   }, [isTurned, scene]);
 
-  const cover = useCover();
-  useEffect(() => scene?.setInsets(cover), [cover, scene]);
+  const coveredHeight = useCoveredHeight();
+  useEffect(
+    () => scene?.setCoveredHeight(coveredHeight),
+    [coveredHeight, scene],
+  );
 
   return (
     <>
       <LiveMap
-        cover={cover}
+        coveredHeight={coveredHeight}
         options={useMemo(
           () => ({
             isInteractive: true,
