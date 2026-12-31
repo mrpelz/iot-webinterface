@@ -22,7 +22,8 @@ import {
   setTurned,
 } from '../../state/map.js';
 import { building$, RoomName, rooms$ } from '../../state/navigation.js';
-import { getName } from '../../state/translation.js';
+import { getName, t } from '../../state/translation.js';
+import { withTimeout } from '../../util/timeout.js';
 import { elements$ } from './map-elements.js';
 import { NamedPerson, PersonNames } from './map-labels.js';
 import { LampOnMap } from './map-lamps.js';
@@ -30,7 +31,13 @@ import { SunOnMap } from './map-light.js';
 import { Markers } from './map-markers.js';
 import { openings } from './map-openings.js';
 import { getCenter, getPlace, MapRoom, mapRooms, Point } from './map-rooms.js';
-import { MapScene, PersonOnMap, RoomOnMap, showMap } from './map-scene.js';
+import {
+  leaveWebGPU,
+  MapScene,
+  PersonOnMap,
+  RoomOnMap,
+  showMap,
+} from './map-scene.js';
 
 // next to each other, if there are several
 const getFreePlace = (room: MapRoom, index: number): Point => {
@@ -188,30 +195,77 @@ const useSunOnMap = (): SunOnMap => {
     : DEFAULT_SUN;
 };
 
-type MapOptions = Parameters<typeof showMap>[1];
+type MapOptions = Omit<Parameters<typeof showMap>[1], 'onLost'>;
 
-const LiveMap: FunctionComponent<{
-  coveredHeight?: number;
-  onLoad?: (scene: MapScene) => void;
-  options: MapOptions;
-}> = ({ coveredHeight, onLoad, options }) => {
+// how long it may take until the map is there, and until it's tried again: at
+// first, then longer with each attempt
+const LOADING_TIME = 30_000;
+const RETRY_TIME = 2000;
+
+/** Shows the map in an element, again and again until that works. */
+const useMapScene = (
+  options: MapOptions,
+  onChange?: (scene?: MapScene) => void,
+) => {
   const ref = useRef<HTMLDivElement>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [error, setError] = useState<Error>();
   const [scene, setScene] = useState<MapScene>();
 
   useEffect(() => {
     const { current: element } = ref;
     if (!element) return undefined;
 
-    const showing = showMap(element, options);
-    showing.then((next) => {
+    let isCurrent = true;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+
+    const show = (next?: MapScene, reason?: Error) => {
       setScene(next);
-      onLoad?.(next);
-    });
+      setError(reason);
+      onChange?.(next);
+    };
+
+    const fail = (reason: Error) => {
+      leaveWebGPU();
+      if (!isCurrent) return;
+
+      // eslint-disable-next-line no-console
+      console.error('error showing the map', reason);
+
+      show(undefined, reason);
+      timeout ??= setTimeout(
+        () => setAttempt(attempt + 1),
+        RETRY_TIME * (attempt + 1),
+      );
+    };
+
+    const showing = showMap(element, { ...options, onLost: fail });
+    withTimeout(showing, LOADING_TIME * (attempt + 1), 'map')
+      .then((next) => {
+        if (isCurrent) show(next);
+      })
+      .catch(fail);
 
     return () => {
-      showing.then(({ remove }) => remove());
+      isCurrent = false;
+      clearTimeout(timeout);
+      showing
+        .then(({ remove }) => remove())
+        .catch(() => {
+          // there is nothing to remove
+        });
     };
-  }, [onLoad, options]);
+  }, [attempt, onChange, options]);
+
+  return { attempt, error, ref, scene };
+};
+
+const LiveMap: FunctionComponent<{
+  coveredHeight?: number;
+  onChange?: (scene?: MapScene) => void;
+  options: MapOptions;
+}> = ({ coveredHeight, onChange, options }) => {
+  const { attempt, error, ref, scene } = useMapScene(options, onChange);
 
   const people = usePeopleOnMap();
   const rooms = useRoomsOnMap();
@@ -227,6 +281,8 @@ const LiveMap: FunctionComponent<{
   return (
     <>
       <div
+        // one that is given up may still add something to its element
+        key={attempt}
         ref={ref}
         className="map"
       />
@@ -238,12 +294,19 @@ const LiveMap: FunctionComponent<{
             scene={scene}
           />
         ) : (
-          <ActivityIndicator
+          <div
             className="map-loading"
-            color="var(--color-ui-secondary-label)"
             // in the middle of what is free
             style={{ bottom: coveredHeight }}
-          />
+          >
+            <ActivityIndicator color="var(--color-ui-secondary-label)" />
+            {error ? (
+              <>
+                <span>{t(($) => $.mapRetry)}</span>
+                <span>{error.message}</span>
+              </>
+            ) : null}
+          </div>
         )}
       </div>
     </>
@@ -303,7 +366,7 @@ export const HomeMap: FunctionComponent = () => {
           }),
           [],
         )}
-        onLoad={setScene}
+        onChange={setScene}
       />
       <div className="map-markers">
         {scene ? (

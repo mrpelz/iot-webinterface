@@ -1,6 +1,7 @@
 import type { Node } from 'three/webgpu';
 
 import lampsGrid from '../../../common/assets/floor-plan/lamps.bin';
+import { fetchFile } from '../../util/fetch.js';
 import {
   createGrid,
   getBrightness,
@@ -69,8 +70,7 @@ export const loadLamps = async (
   setLamps: (lamps: LampOnMap[]) => void;
   setSun: (sun: SunOnMap) => void;
 }> => {
-  const response = await fetch(lampsGrid);
-  const { index, lamps } = parseLamps(await response.arrayBuffer());
+  const { index, lamps } = parseLamps(await fetchFile(lampsGrid));
 
   const [width = 1, height = 1, depth = 1] = index.size;
   const count = width * height * depth;

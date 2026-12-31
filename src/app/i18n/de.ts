@@ -211,6 +211,7 @@ export const de: Record<keyof typeof en, string> = {
   log: 'Log',
   logicReasoning: 'Logik-begründung',
   map: 'Karte',
+  mapRetry: 'Die Karte kann nicht geladen werden. Neuer Versuch…',
   masked: 'Verdeckt',
   maxLoad: 'Maximale Beladung',
   mean: 'Mittelwert',

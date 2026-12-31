@@ -213,6 +213,7 @@ export const en = {
   log: 'Log',
   logicReasoning: 'Logic-reasoning',
   map: 'Map',
+  mapRetry: 'The map can’t be loaded. Trying again…',
   masked: 'Masked',
   maxLoad: 'Maximum Load',
   mean: 'Mean',

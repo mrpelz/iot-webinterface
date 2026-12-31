@@ -4,9 +4,10 @@ import floorPlanSTL from '../../../common/assets/floor-plan/floor-plan_no_ceilin
 import closedFloorPlanSTL from '../../../common/assets/floor-plan/floor-plan_with_ceilings.stl';
 import { Person } from '../../hooks/use-people.js';
 import { RoomName } from '../../state/navigation.js';
+import { withTimeout } from '../../util/timeout.js';
 import { LampOnMap, loadLamps } from './map-lamps.js';
 import { createLeaves } from './map-leaves.js';
-import { createSun, loadDaylight, SunOnMap } from './map-light.js';
+import { createSun, loadDaylight, SunOnMap, Three } from './map-light.js';
 import { openings } from './map-openings.js';
 import { createScreens, outsideOutlines } from './map-outside.js';
 import { Figure, loadFigures, PERSON_HEIGHT } from './map-people.js';
@@ -96,12 +97,55 @@ const loadThree = () =>
     ),
   ]);
 
+// how long a renderer may take to start
+const RENDERER_TIME = 5000;
+
+let hasLeftWebGPU = false;
+
+/**
+ * WebGPU doesn't work everywhere it seems to, e.g. not in each WebView on
+ * Android: once a map has failed, the next ones are left to WebGL.
+ */
+export const leaveWebGPU = (): void => {
+  hasLeftWebGPU = true;
+};
+
+const createRenderer = async (
+  three: Three,
+  onLost: (reason: Error) => void,
+) => {
+  const renderer = new three.WebGPURenderer({
+    // transparent: the background is the page's
+    alpha: true,
+    antialias: true,
+    forceWebGL: hasLeftWebGPU,
+  });
+
+  // e.g. as the system needs the memory of the graphics chip
+  renderer.onDeviceLost = ({ api, message }) =>
+    onLost(new Error(`${api}: ${message}`));
+
+  try {
+    await withTimeout(renderer.init(), RENDERER_TIME, 'renderer');
+  } catch (error) {
+    renderer.dispose();
+
+    throw error;
+  }
+
+  return renderer;
+};
+
 /**
  * Gets the largest part of what the map needs, so it's shown sooner later. (Its
  * files are kept by the service worker.)
  */
 export const preloadMap = async (): Promise<void> => {
-  await loadThree();
+  try {
+    await loadThree();
+  } catch {
+    // it's tried again with the map
+  }
 };
 
 export type MapScene = {
@@ -127,6 +171,7 @@ export const showMap = async (
   {
     isInteractive,
     isRotating = false,
+    onLost,
     onRoomClick,
     onTurn,
   }: {
@@ -134,6 +179,8 @@ export const showMap = async (
     isInteractive: boolean;
     /** Whether it turns by itself. */
     isRotating?: boolean;
+    /** Nothing can be drawn anymore, it has to be shown anew. */
+    onLost: (reason: Error) => void;
     /** Without a name for a press next to the rooms. */
     onRoomClick?: (name?: RoomName) => void;
     /** Whether it was turned, moved or zoomed by hand since the last flight. */
@@ -249,11 +296,9 @@ export const showMap = async (
   const camera = new three.PerspectiveCamera(35, 1, 0.1, 200);
   camera.position.set(0, 3, 2);
 
-  // transparent: the background is the page's
-  const renderer = new three.WebGPURenderer({ alpha: true, antialias: true });
+  const renderer = await createRenderer(three, onLost);
   renderer.shadowMap.enabled = true;
   renderer.toneMapping = three.NeutralToneMapping;
-  await renderer.init();
 
   const controls = new MapControls(camera, renderer.domElement);
   // the left button of a mouse turns the map, the right one moves it, with the

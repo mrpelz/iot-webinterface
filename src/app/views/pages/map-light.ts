@@ -1,6 +1,7 @@
 import type { Data3DTexture, Node, Object3D, Vector3 } from 'three/webgpu';
 
 import daylightGrid from '../../../common/assets/floor-plan/daylight.bin';
+import { fetchFile } from '../../util/fetch.js';
 
 export type Three = typeof import('three/webgpu');
 export type TSL = typeof import('three/tsl');
@@ -102,8 +103,7 @@ export const loadDaylight = async (
   three: Three,
   tsl: TSL,
 ): Promise<Lookup<'float'>> => {
-  const response = await fetch(daylightGrid);
-  const file = await response.arrayBuffer();
+  const file = await fetchFile(daylightGrid);
 
   const header = new Float32Array(file, 0, 7);
   const [x = 0, y = 0, z = 0, cell = 1, ...size] = header;

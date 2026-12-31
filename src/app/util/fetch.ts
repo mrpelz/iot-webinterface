@@ -29,3 +29,10 @@ export const fetchFallback = async (
     return [null, null, abortController] as const;
   }
 };
+
+export const fetchFile = async (url: string): Promise<ArrayBuffer> => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+
+  return response.arrayBuffer();
+};
