@@ -16,7 +16,8 @@
     "dist/**/*",
     "Dockerfile",
     "nginx_template.conf",
-    "npm-shrinkwrap.json"
+    "npm-shrinkwrap.json",
+    "openapi_template.json"
   ],
   "overrides": {
     "@istanbuljs/load-nyc-config": {

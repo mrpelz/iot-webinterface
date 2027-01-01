@@ -1,0 +1,451 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "iot-webinterface",
+    "version": "{PACKAGE_VERSION}",
+    "summary": "What the nginx of the web interface serves.",
+    "description": "The web interface is a static app. Its nginx serves the files of the app, tells a few things about itself, and passes on what begins with `/api/` to the iot-monolith it belongs to.\n\nAll paths can be read with `GET` or `HEAD`. The login and CORS are up to the reverse proxy in front of it, and not described here."
+  },
+  "externalDocs": {
+    "description": "iot-monolith: what is behind `/api/`",
+    "url": "https://iot-monolith.i.wurstsalat.cloud/openapi.json"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Wherever this description is from"
+    }
+  ],
+  "security": [],
+  "tags": [
+    {
+      "name": "service",
+      "x-displayName": "Service",
+      "description": "What nginx tells about itself."
+    },
+    {
+      "name": "app",
+      "x-displayName": "App",
+      "description": "The files of the app. They keep their names from one version to the next, so they always have to be asked for again (`no-cache`): with the `ETag`, there is only an answer if something has changed."
+    },
+    {
+      "name": "proxy",
+      "x-displayName": "Proxy",
+      "description": "Passed on to iot-monolith. Only what nginx does is described here. What is in the answers is described there.",
+      "externalDocs": {
+        "description": "OpenAPI description of iot-monolith",
+        "url": "https://iot-monolith.i.wurstsalat.cloud/openapi.json"
+      }
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": ["service"],
+        "summary": "Whether nginx is running",
+        "description": "For the readiness probe of Kubernetes. It tells nothing about iot-monolith.",
+        "responses": {
+          "200": {
+            "description": "It's running.",
+            "headers": {
+              "cache-control": { "$ref": "#/components/headers/NoCache" }
+            },
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string", "const": "ok" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "getOpenAPI",
+        "tags": ["service"],
+        "summary": "This description",
+        "responses": {
+          "200": {
+            "description": "An OpenAPI description.",
+            "headers": {
+              "cache-control": { "$ref": "#/components/headers/NoCache" },
+              "etag": { "$ref": "#/components/headers/ETag" }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          },
+          "304": { "$ref": "#/components/responses/NotModified" }
+        }
+      }
+    },
+    "/__package-spec": {
+      "get": {
+        "operationId": "getPackageSpec",
+        "tags": ["service"],
+        "summary": "Which version is deployed",
+        "responses": {
+          "200": {
+            "description": "The npm package which the image was made of, with its version.",
+            "headers": {
+              "cache-control": { "$ref": "#/components/headers/NoCache" }
+            },
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string" },
+                "example": "@iot/iot-webinterface@{PACKAGE_VERSION}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/__proxy-api-hostname": {
+      "get": {
+        "operationId": "getProxyHostname",
+        "tags": ["service"],
+        "summary": "Which iot-monolith it belongs to",
+        "responses": {
+          "200": {
+            "description": "Where `/api/` is passed on to. That's in the internal network, so it may not be reachable from elsewhere.",
+            "headers": {
+              "cache-control": { "$ref": "#/components/headers/NoCache" }
+            },
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string", "format": "uri" },
+                "example": "http://iot-monolith-http.iot-iot-monolith-1-2-3.svc.cluster.local"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "operationId": "getApp",
+        "tags": ["app"],
+        "summary": "The app",
+        "responses": {
+          "200": { "$ref": "#/components/responses/App" },
+          "304": { "$ref": "#/components/responses/NotModified" }
+        }
+      }
+    },
+    "/manifest.json": {
+      "get": {
+        "operationId": "getManifest",
+        "tags": ["app"],
+        "summary": "The web app manifest",
+        "description": "Name, colors and icons, for the app on a home screen.",
+        "externalDocs": {
+          "description": "Web application manifest",
+          "url": "https://www.w3.org/TR/appmanifest/"
+        },
+        "responses": {
+          "200": {
+            "description": "The manifest.",
+            "headers": {
+              "cache-control": { "$ref": "#/components/headers/NoCache" },
+              "etag": { "$ref": "#/components/headers/ETag" }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          },
+          "304": { "$ref": "#/components/responses/NotModified" }
+        }
+      }
+    },
+    "/sw.js": {
+      "get": {
+        "operationId": "getServiceWorker",
+        "tags": ["app"],
+        "summary": "The service worker",
+        "description": "Keeps the files of the app on the device, and shows notifications.",
+        "responses": {
+          "200": {
+            "description": "The script.",
+            "headers": {
+              "cache-control": { "$ref": "#/components/headers/NoCache" },
+              "etag": { "$ref": "#/components/headers/ETag" },
+              "service-worker-allowed": {
+                "description": "It may control the whole app.",
+                "schema": { "type": "string", "const": "/" }
+              }
+            },
+            "content": {
+              "application/javascript": {
+                "schema": { "type": "string" }
+              }
+            }
+          },
+          "304": { "$ref": "#/components/responses/NotModified" }
+        }
+      }
+    },
+    "/assets/{file}": {
+      "get": {
+        "operationId": "getAsset",
+        "tags": ["app"],
+        "summary": "Pictures, icons, and what the map is made of",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "description": "The name of the file.",
+            "schema": { "type": "string" },
+            "examples": {
+              "picture": {
+                "summary": "The picture behind a page",
+                "value": "global.png"
+              },
+              "floorPlan": {
+                "summary": "The walls of the map",
+                "value": "floor-plan_no_ceilings.stl"
+              },
+              "light": {
+                "summary": "The daylight on the map",
+                "value": "daylight.bin"
+              }
+            }
+          },
+          { "$ref": "#/components/parameters/Range" }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file. If there is none with this name, it's the page of the app instead, see “Any other file, or a page of the app”.",
+            "headers": {
+              "cache-control": { "$ref": "#/components/headers/NoCache" },
+              "etag": { "$ref": "#/components/headers/ETag" }
+            },
+            "content": {
+              "image/png": {},
+              "application/octet-stream": {},
+              "text/html": {
+                "schema": { "type": "string" }
+              }
+            }
+          },
+          "206": { "$ref": "#/components/responses/Partial" },
+          "304": { "$ref": "#/components/responses/NotModified" }
+        }
+      }
+    },
+    "/{path}": {
+      "get": {
+        "operationId": "getFileOrPage",
+        "tags": ["app"],
+        "summary": "Any other file, or a page of the app",
+        "description": "The scripts and styles of the app, and everything else: if there is no such file, the answer is the page of the app with the status 200, as it finds out by itself what to show for a path. So **there is no 404**, not even for a file that is missing.",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "description": "A file or a page.\n\nOne or several levels, separated by `/`. Do not encode the separators: `a/b` are two levels, `a%2Fb` is a single one.",
+            "schema": { "type": "string" },
+            "examples": {
+              "script": {
+                "summary": "A file",
+                "value": "main.js"
+              },
+              "page": {
+                "summary": "A page of the app",
+                "value": "surveillance"
+              }
+            }
+          },
+          { "$ref": "#/components/parameters/Range" }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file, or the page of the app.",
+            "headers": {
+              "cache-control": { "$ref": "#/components/headers/NoCache" },
+              "etag": { "$ref": "#/components/headers/ETag" }
+            },
+            "content": {
+              "text/html": {
+                "schema": { "type": "string" }
+              },
+              "application/javascript": {
+                "schema": { "type": "string" }
+              },
+              "text/css": {
+                "schema": { "type": "string" }
+              },
+              "application/octet-stream": {}
+            }
+          },
+          "206": { "$ref": "#/components/responses/Partial" },
+          "304": { "$ref": "#/components/responses/NotModified" }
+        }
+      }
+    },
+    "/api/version": {
+      "get": {
+        "operationId": "getMonolithVersion",
+        "tags": ["proxy"],
+        "summary": "Passed on to /version",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Proxied" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/api/log": {
+      "get": {
+        "operationId": "getMonolithLog",
+        "tags": ["proxy"],
+        "summary": "Passed on to /log",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Proxied" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/api/logic-reasoning": {
+      "get": {
+        "operationId": "getMonolithLogicReasoning",
+        "tags": ["proxy"],
+        "summary": "Passed on to /logic-reasoning",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Proxied" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/api/stream": {
+      "get": {
+        "operationId": "openMonolithStream",
+        "tags": ["proxy"],
+        "summary": "The WebSocket, passed on to /api/stream",
+        "description": "What is sent through it is in the AsyncAPI description of iot-monolith.",
+        "externalDocs": {
+          "description": "AsyncAPI description of iot-monolith",
+          "url": "https://iot-monolith.i.wurstsalat.cloud/asyncapi.json"
+        },
+        "responses": {
+          "101": {
+            "description": "From here on, it's a WebSocket."
+          },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/api/{path}": {
+      "get": {
+        "operationId": "getMonolithAPI",
+        "tags": ["proxy"],
+        "summary": "Everything else, passed on as it is",
+        "description": "With the same path, `/api/` included. All other methods are passed on as well.",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "description": "One or several levels, separated by `/`. Do not encode the separators: `a/b` are two levels, `a%2Fb` is a single one.",
+            "schema": { "type": "string" },
+            "examples": {
+              "hierarchy": {
+                "summary": "All there is in the home",
+                "value": "hierarchy"
+              },
+              "values": {
+                "summary": "All current values",
+                "value": "values"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "default": { "$ref": "#/components/responses/Proxied" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    }
+  },
+  "components": {
+    "headers": {
+      "ETag": {
+        "description": "Changes with the file. Sent back as `if-none-match`, there is only an answer if it has changed.",
+        "schema": { "type": "string" },
+        "example": "\"6b379baf-239b\""
+      },
+      "NoCache": {
+        "description": "It may be kept, but has to be asked for again each time.",
+        "schema": { "type": "string", "const": "no-cache" }
+      }
+    },
+    "parameters": {
+      "Range": {
+        "name": "range",
+        "in": "header",
+        "description": "For only a part of the file.",
+        "schema": { "type": "string" },
+        "example": "bytes=0-1023"
+      }
+    },
+    "responses": {
+      "App": {
+        "description": "The page of the app.",
+        "headers": {
+          "cache-control": { "$ref": "#/components/headers/NoCache" },
+          "etag": { "$ref": "#/components/headers/ETag" }
+        },
+        "content": {
+          "text/html": {
+            "schema": { "type": "string" }
+          }
+        }
+      },
+      "BadGateway": {
+        "description": "By nginx: iot-monolith isn't reachable.",
+        "content": {
+          "text/html": {
+            "schema": { "type": "string" }
+          }
+        }
+      },
+      "GatewayTimeout": {
+        "description": "By nginx: iot-monolith hasn't answered within 60 seconds.",
+        "content": {
+          "text/html": {
+            "schema": { "type": "string" }
+          }
+        }
+      },
+      "NotModified": {
+        "description": "The file is still the one with the `ETag` in `if-none-match`."
+      },
+      "Partial": {
+        "description": "The part of the file that was asked for with `range`.",
+        "headers": {
+          "content-range": {
+            "description": "Which part it is, and of how much.",
+            "schema": { "type": "string" },
+            "example": "bytes 0-1023/54212"
+          }
+        },
+        "content": {
+          "application/octet-stream": {}
+        }
+      },
+      "Proxied": {
+        "description": "The answer of iot-monolith as it is, whatever its status. See the description of iot-monolith."
+      }
+    }
+  }
+}

@@ -16,6 +16,7 @@ export
 	add_outside \
 	bake_lamps \
 	bake_light \
+	check_openapi \
 	check_package_json_iot_monolith_dependency \
 	place \
 	util_mitmproxy \
@@ -35,6 +36,12 @@ bake_light:
 
 check_commit:
 	commitlint --verbose --config commitlint.config.mjs --last
+
+check: check_openapi
+
+# what nginx serves, and what is told about it
+check_openapi:
+	scripts/check-openapi.js
 
 check_package_json_iot_monolith_dependency:
 	npm pkg get "dependencies.@iot/iot-monolith" | sed -nr '/^"([0-9]+\.[0-9]+\.[0-9]+)"$$/{q1}'
