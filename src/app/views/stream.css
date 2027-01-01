@@ -41,6 +41,15 @@
     env(safe-area-inset-bottom) env(safe-area-inset-left);
   background: black;
   touch-action: none;
+  visibility: visible;
+}
+
+/*
+ * Nothing else is shown meanwhile. It should be covered anyway, but not all
+ * browsers do that.
+ */
+body:has(.stream-screen[data-fullscreen]) {
+  visibility: hidden;
 }
 
 .stream-video {
