@@ -281,6 +281,23 @@ export const en = {
   outdated: 'Outdated',
   outdatedDescription:
     'The sensor hasn’t told a value for longer than usual. What is shown may no longer be right.',
+  overlayDetails: 'Show Details',
+  overlayDetailsDescription:
+    'Where they are, what they do, how tall they are, and any doubts.',
+  overlayDetection: 'Show Detection',
+  overlayDetectionDescription:
+    'How the tracker works: what may be a person, where someone is going, areas it ignores, and those where it watches doors.',
+  overlayDevices: 'Show Devices',
+  overlayDevicesDescription:
+    'Those which are watched by the camera, and what they do.',
+  overlayDoors: 'Show Doors',
+  overlayDoorsDescription: 'Open ones are orange, closed ones green.',
+  overlayPeople: 'Show People',
+  overlayPeopleDescription:
+    'In the pictures of the tracker: a box around everyone, and their name.',
+  overlayTrails: 'Show Trails',
+  overlayTrailsDescription:
+    'Where everyone has just been, and the way of those who have left.',
   page: 'Page',
   pause: 'Pause',
   paused: 'Paused',

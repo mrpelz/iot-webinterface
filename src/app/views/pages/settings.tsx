@@ -113,6 +113,40 @@ const NavigationSection: FunctionComponent = () => {
   );
 };
 
+/** What is drawn on the pictures of the tracker. */
+const OverlaySection: FunctionComponent = () => (
+  <List.Section>
+    <List.Group>
+      <FlagItem
+        flag="overlayPeople"
+        i18nKey="overlayPeople"
+      />
+      {flags$.overlayPeople.value ? (
+        <FlagItem
+          flag="overlayDetails"
+          i18nKey="overlayDetails"
+        />
+      ) : null}
+      <FlagItem
+        flag="overlayTrails"
+        i18nKey="overlayTrails"
+      />
+      <FlagItem
+        flag="overlayDoors"
+        i18nKey="overlayDoors"
+      />
+      <FlagItem
+        flag="overlayDevices"
+        i18nKey="overlayDevices"
+      />
+      <FlagItem
+        flag="overlayDetection"
+        i18nKey="overlayDetection"
+      />
+    </List.Group>
+  </List.Section>
+);
+
 type TextFlag =
   'contrast' | 'motionEffects' | 'textSize' | 'theme' | 'transparency';
 
@@ -349,6 +383,7 @@ const ActionSections: FunctionComponent = () => (
 export const Settings: FunctionComponent = () => (
   <List.Root>
     <NavigationSection />
+    <OverlaySection />
     <AppearanceSection />
     <LanguageSection />
     <ScreensaverSection />

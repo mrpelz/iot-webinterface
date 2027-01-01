@@ -4,7 +4,11 @@ import { useState } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
-import { getPlaceLabel, Person } from '../../hooks/use-people.js';
+import {
+  getHeightLabel,
+  getPlaceLabel,
+  Person,
+} from '../../hooks/use-people.js';
 import {
   useAbsoluteTimeLabel,
   useDateFromEpoch,
@@ -19,7 +23,7 @@ import { getName, t } from '../../state/translation.js';
 import { getPercentage } from '../../util/string.js';
 import { DetailItem, TimeItem } from '../items.js';
 import { Key } from '../key.js';
-import { getHeightLabel, usePersonStream } from '../person-streams.js';
+import { usePersonStream } from '../person-streams.js';
 import { Stop } from '../stop.js';
 import { Stream, Streams } from '../stream.js';
 import { PassingItem, PeopleSection } from './people.js';

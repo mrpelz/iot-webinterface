@@ -279,6 +279,23 @@ export const de: Record<keyof typeof en, string> = {
   outdated: 'Veraltet',
   outdatedDescription:
     'Der Sensor hat länger als üblich keinen Wert gemeldet. Was angezeigt wird, stimmt vielleicht nicht mehr.',
+  overlayDetails: 'Details Anzeigen',
+  overlayDetailsDescription:
+    'Wo sie sind, was sie tun, wie groß sie sind und was unsicher ist.',
+  overlayDetection: 'Erkennung Anzeigen',
+  overlayDetectionDescription:
+    'Wie der Tracker arbeitet: was eine Person sein könnte, wohin jemand geht, Bereiche, die er ignoriert, und die, in denen er Türen beobachtet.',
+  overlayDevices: 'Geräte Anzeigen',
+  overlayDevicesDescription:
+    'Die von der Kamera beobachteten, und was sie tun.',
+  overlayDoors: 'Türen Anzeigen',
+  overlayDoorsDescription: 'Offene sind orange, geschlossene grün.',
+  overlayPeople: 'Personen Anzeigen',
+  overlayPeopleDescription:
+    'In den Bildern des Trackers: ein Rahmen um alle, mit ihrem Namen.',
+  overlayTrails: 'Spuren Anzeigen',
+  overlayTrailsDescription:
+    'Wo alle gerade waren, und der Weg derer, die gegangen sind.',
   page: 'Seite',
   pause: 'Pausieren',
   paused: 'Pausiert',

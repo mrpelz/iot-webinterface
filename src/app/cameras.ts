@@ -33,9 +33,12 @@ export const getCameraStream = (camera: string): string => getStream(camera);
 export const getCameraStill = (camera: string): string =>
   [NVR_URL, camera, 'still', 'jpg', ''].join('/');
 
-/** The picture of a camera with what the tracker sees in it. */
+/**
+ * The picture of a camera as the tracker has it. What it sees in there comes
+ * along as metadata, see `CameraOverlay`.
+ */
 export const getTrackerStream = (trackerName: string): string =>
-  getStream('tracker', 'cam', trackerName);
+  getStream('tracker', 'clean', 'cam', trackerName);
 
 /** Follows someone through all cameras: by name, or by the key of a stranger. */
 export const getPersonStream = (person: string): string =>

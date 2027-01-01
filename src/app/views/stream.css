@@ -49,6 +49,25 @@
   object-fit: contain;
 }
 
+/*
+ * As large as the picture, without the bars next to it: the place for it is
+ * measured, and the picture is as wide as it can be in there.
+ */
+.stream-overlay {
+  position: absolute;
+  display: grid;
+  container-type: size;
+  inset: 0;
+  place-items: center;
+  pointer-events: none;
+}
+
+.stream-overlay-picture {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--stream-aspect-ratio));
+  aspect-ratio: var(--stream-aspect-ratio);
+}
+
 .stream-caption,
 .stream-info {
   position: absolute;

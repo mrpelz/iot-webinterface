@@ -24,6 +24,12 @@ export type Flags = {
   inactivityTimeout: number | null;
   language: string | null;
   motionEffects: string | null;
+  overlayDetails: boolean;
+  overlayDetection: boolean;
+  overlayDevices: boolean;
+  overlayDoors: boolean;
+  overlayPeople: boolean;
+  overlayTrails: boolean;
   region: string | null;
   screensaverEnable: boolean;
   screensaverRotateMap: boolean;

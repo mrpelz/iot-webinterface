@@ -5,6 +5,7 @@ import { sfArrowUpLeftAndArrowDownRight } from '@bradleyhodges/sfsymbols/sfArrow
 import { sfInsetFilledBottomrightRectangle } from '@bradleyhodges/sfsymbols/sfInsetFilledBottomrightRectangle';
 import { sfPauseFill } from '@bradleyhodges/sfsymbols/sfPauseFill';
 import { ActivityIndicator, Symbol, Typography } from '@mrpelz/uikit-ish';
+import { Signal } from '@preact/signals';
 import { ComponentChildren, FunctionComponent, RefObject } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 
@@ -18,10 +19,12 @@ import {
 } from '../hooks/use-picture-in-picture.js';
 import { useIsShown } from '../hooks/use-route.js';
 import { useStill } from '../hooks/use-still.js';
+import { useSubtitles } from '../hooks/use-subtitles.js';
 import { TextKey } from '../i18n/main.js';
 import { isFocused$ } from '../state/focus.js';
 import { isScreensaverActive$ } from '../state/screensaver.js';
 import { t } from '../state/translation.js';
+import { KnownMetadata } from '../util/stream-metadata.js';
 import { Readable } from './readable.js';
 
 /** Shows a stream elsewhere than on the page, once it has a picture. */
@@ -64,6 +67,21 @@ const Actions: FunctionComponent<{
   );
 };
 
+/** Puts something exactly on the picture of a stream, wherever that is. */
+const OverPicture: FunctionComponent<{
+  aspectRatio: number;
+  children: ComponentChildren;
+}> = ({ aspectRatio, children }) => (
+  <div className="stream-overlay">
+    <div
+      className="stream-overlay-picture"
+      style={`--stream-aspect-ratio: ${aspectRatio}`}
+    >
+      {children}
+    </div>
+  </div>
+);
+
 /** Above the picture: what it shows at the top, more about it at the bottom. */
 const StreamText: FunctionComponent<{
   subtitle?: ComponentChildren;
@@ -87,13 +105,30 @@ const StreamText: FunctionComponent<{
  */
 export const Stream: FunctionComponent<{
   isPortrait?: boolean;
+  /** For what the tracker tells about the picture. */
+  metadata$?: Signal<KnownMetadata | undefined>;
+  /** What is drawn on the picture, as large as that is. */
+  overlay?: ComponentChildren;
   /** Without it, there is nothing to be seen right now. */
   src?: string;
   still?: string;
   subtitle?: ComponentChildren;
+  /** The same as a text, for picture in picture. */
+  subtitles?: string;
   /** Without it, there is just the picture, nothing is shown above it. */
   title?: ComponentChildren;
-}> = ({ children, isPortrait = false, src, still, subtitle, title }) => {
+}> = ({
+  children,
+  isPortrait = false,
+  metadata$,
+  overlay,
+  src,
+  still,
+  subtitle,
+  subtitles,
+  title,
+}) => {
+  const [aspectRatio, setAspectRatio] = useState(16 / 9);
   const [isPaused, setPaused] = useState(false);
 
   const screenRef = useRef<HTMLDivElement>(null);
@@ -109,7 +144,12 @@ export const Stream: FunctionComponent<{
   const isRunning =
     !isPaused && (isPictureInPicture || (isSeen && isFocused$.value));
 
-  const isPlaying = useLiveVideo(videoRef, isRunning ? src : undefined);
+  const isPlaying = useLiveVideo(
+    videoRef,
+    isRunning ? src : undefined,
+    metadata$,
+  );
+  useSubtitles(videoRef, subtitles, isPictureInPicture);
   const poster = useStill(still, isSeen && !isPlaying);
 
   return (
@@ -130,7 +170,13 @@ export const Stream: FunctionComponent<{
           playsInline
           className="stream-video"
           poster={poster}
+          onResize={({ currentTarget: { videoHeight, videoWidth } }) => {
+            if (videoHeight > 0) setAspectRatio(videoWidth / videoHeight);
+          }}
         />
+        {overlay ? (
+          <OverPicture aspectRatio={aspectRatio}>{overlay}</OverPicture>
+        ) : null}
         <StreamText
           subtitle={subtitle}
           title={title}

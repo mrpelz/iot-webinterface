@@ -6,6 +6,7 @@ import { useTypedEmitter } from '../hooks/use-api.js';
 import { useHeld } from '../hooks/use-held.js';
 import {
   getDoubtLabel,
+  getHeightLabel,
   getPersonName,
   getPlaceLabel,
   Person,
@@ -13,8 +14,7 @@ import {
 import { useDateFromEpoch, useElapsedLabel } from '../hooks/use-time-label.js';
 import { TTrackedPerson } from '../objects.js';
 import { building$ } from '../state/navigation.js';
-import { getName, locale$, t } from '../state/translation.js';
-import { NBSP } from '../util/string.js';
+import { getName, t } from '../state/translation.js';
 import { Key, ObjectName } from './key.js';
 import { Stream } from './stream.js';
 
@@ -34,9 +34,6 @@ type Sighting = {
   /** Since when they are in there. */
   since: number | null;
 };
-
-export const getHeightLabel = (heightM: number): string =>
-  `${heightM.toLocaleString(locale$.value, { maximumFractionDigits: 2 })}${NBSP}m`;
 
 /** Someone followed through all cameras, and what is known about them. */
 const PersonPicture: FunctionComponent<{

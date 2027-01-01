@@ -1,4 +1,5 @@
 import { Layout, PageControl, Pager } from '@mrpelz/uikit-ish';
+import { useComputed, useSignal } from '@preact/signals';
 import { FunctionComponent } from 'preact';
 import { useState } from 'preact/hooks';
 
@@ -10,6 +11,8 @@ import {
   getTrackerStream,
 } from '../cameras.js';
 import { getName, t } from '../state/translation.js';
+import { KnownMetadata } from '../util/stream-metadata.js';
+import { CameraOverlay, getPeopleLines } from './camera-overlay.js';
 import { Key } from './key.js';
 import { Readable } from './readable.js';
 import { Stream } from './stream.js';
@@ -31,13 +34,25 @@ export const CameraStream: FunctionComponent<{ camera: Camera }> = ({
 /** What the tracker sees in the picture of a camera. */
 export const TrackerStream: FunctionComponent<{ camera: Camera }> = ({
   camera,
-}) => (
-  <Stream
-    src={getTrackerStream(camera.trackerName)}
-    subtitle={<Key>{camera.trackerName}</Key>}
-    title={getRooms(camera)}
-  />
-);
+}) => {
+  const metadata$ = useSignal<KnownMetadata>();
+  const subtitles$ = useComputed(() =>
+    metadata$.value?.kind === 'camera'
+      ? getPeopleLines(metadata$.value)
+      : undefined,
+  );
+
+  return (
+    <Stream
+      metadata$={metadata$}
+      overlay={<CameraOverlay metadata$={metadata$} />}
+      src={getTrackerStream(camera.trackerName)}
+      subtitle={<Key>{camera.trackerName}</Key>}
+      subtitles={subtitles$.value}
+      title={getRooms(camera)}
+    />
+  );
+};
 
 /** One camera at a time, swiped to the next one. Only that one is running. */
 export const CameraCarousel: FunctionComponent = () => {

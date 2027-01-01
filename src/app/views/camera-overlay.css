@@ -1,0 +1,90 @@
+/* Everything here is white, unless the tracker has a color for it. */
+.overlay-shapes {
+  position: absolute;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  inset: 0;
+  stroke: currentcolor;
+  stroke-linejoin: round;
+  stroke-width: 2px;
+}
+
+.overlay-shapes > * {
+  vector-effect: non-scaling-stroke;
+}
+
+.overlay-path {
+  stroke-dasharray: 6 4;
+}
+
+/* Dashed, as long as nobody knows whether it's open. */
+.overlay-area polygon {
+  fill: currentcolor;
+  fill-opacity: 0.2;
+  stroke-dasharray: 6 4;
+}
+
+.overlay-area[data-open] polygon {
+  stroke-dasharray: none;
+}
+
+.overlay-area[data-open='true'] {
+  color: var(--color-ui-system-orange);
+}
+
+.overlay-area[data-open='false'] {
+  color: var(--color-ui-system-green);
+}
+
+.overlay-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid currentcolor;
+  border-radius: 6px;
+}
+
+.overlay-box[data-vague] {
+  border-style: dashed;
+}
+
+/* Always the same size, however large the picture is. */
+.overlay-label {
+  position: absolute;
+  display: grid;
+  width: max-content;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background-color: rgb(0 0 0 / 60%);
+  font-size: var(--font-ui-caption1-size);
+  font-variant-numeric: tabular-nums;
+  transform: translate(-50%, -50%);
+}
+
+/*
+ * On top of its box, or in it where there is no room above. It extends to the
+ * middle of the picture, where there is room for it.
+ */
+.overlay-box > .overlay-label {
+  inset-block-end: calc(100% + 4px);
+  inset-inline-start: -2px;
+  transform: none;
+}
+
+.overlay-box[data-end] > .overlay-label {
+  inset-inline: auto -2px;
+}
+
+.overlay-box[data-top] > .overlay-label {
+  inset-block: 2px auto;
+  margin-inline: 4px;
+}
+
+.overlay-name {
+  font-weight: 600;
+}
+
+.overlay-details {
+  color: white;
+}

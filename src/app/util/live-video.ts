@@ -1,8 +1,12 @@
+import { readFrames } from './encoded-frames.js';
+import { CLOCK_RATE, METADATA_UUID, readMetadata } from './stream-metadata.js';
 import { withTimeout } from './timeout.js';
 
 type PlayOptions = {
   /** Called if it ends or fails, once there was a picture. */
   onEnd: () => void;
+  /** Called with what the tracker tells about a frame, before it's shown. */
+  onMetadata?: (time: number, text: string) => void;
   /** Ends it. */
   signal: AbortSignal;
 };
@@ -53,12 +57,25 @@ export class BlockedError extends Error {}
 export const playWebRTC = async (
   video: HTMLVideoElement,
   url: string,
-  { onEnd, signal }: PlayOptions,
+  { onEnd, onMetadata, signal }: PlayOptions,
 ): Promise<void> => {
   const connection = new RTCPeerConnection();
   signal.addEventListener('abort', () => connection.close(), { once: true });
 
-  connection.addTransceiver('video', { direction: 'recvonly' });
+  const { receiver } = connection.addTransceiver('video', {
+    direction: 'recvonly',
+  });
+  if (onMetadata) {
+    readFrames(
+      receiver,
+      (rtpTimestamp, data) => {
+        const text = readMetadata(data);
+        if (text) onMetadata(rtpTimestamp, text);
+      },
+      signal,
+    );
+  }
+
   connection.addEventListener('track', ({ track }) => {
     video.srcObject = new MediaStream([track]);
     play(video);
@@ -111,7 +128,7 @@ export const playWebRTC = async (
 export const playHLS = async (
   video: HTMLVideoElement,
   url: string,
-  { onEnd, signal }: PlayOptions,
+  { onEnd, onMetadata, signal }: PlayOptions,
 ): Promise<void> => {
   const picture = waitForPicture(video, signal);
   video.addEventListener('error', onEnd, { signal });
@@ -131,6 +148,14 @@ export const playHLS = async (
 
   player.on(HLS.Events.ERROR, (_, { fatal }) => {
     if (fatal) onEnd();
+  });
+
+  player.on(HLS.Events.FRAG_PARSING_USERDATA, (_, { samples }) => {
+    for (const { pts, userData, uuid } of samples) {
+      if (uuid === METADATA_UUID && userData) {
+        onMetadata?.(pts * CLOCK_RATE, userData);
+      }
+    }
   });
 
   player.loadSource(url);

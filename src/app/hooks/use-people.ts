@@ -1,8 +1,8 @@
 import { serialized } from '../api.js';
 import { TRoomTracking } from '../objects.js';
 import { building$, RoomName, rooms$ } from '../state/navigation.js';
-import { getName, t } from '../state/translation.js';
-import { getPercentage } from '../util/string.js';
+import { getName, locale$, t } from '../state/translation.js';
+import { getPercentage, NBSP } from '../util/string.js';
 import { useTypedEmitter, useTypedEmitters } from './use-api.js';
 import { useDateFromEpoch, useElapsedLabel } from './use-time-label.js';
 
@@ -77,6 +77,28 @@ export const getDoubtLabel = (
   typeof confidence === 'number' && confidence < SURE
     ? t(($) => $.sure, { share: getPercentage(confidence) })
     : undefined;
+
+export const getHeightLabel = (heightM: number): string =>
+  `${heightM.toLocaleString(locale$.value, { maximumFractionDigits: 2 })}${NBSP}m`;
+
+/** What to tell about someone in a picture, besides who and where they are. */
+export const getPictureFacts = ({
+  activity,
+  heightM,
+  identityConfidence,
+  who,
+}: {
+  activity: string | null;
+  heightM: number | null;
+  identityConfidence: number;
+  who: { uuid: string | null } | null;
+}): string[] =>
+  [
+    activity ? getName(activity) : [],
+    typeof heightM === 'number' ? getHeightLabel(heightM) : [],
+    // whether it's really them, if they are recognized at all
+    (who?.uuid && getDoubtLabel(identityConfidence)) || [],
+  ].flat();
 
 /** What else to tell about someone, next to their name and where they are. */
 export const usePersonFacts = ({
