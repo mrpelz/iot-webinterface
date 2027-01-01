@@ -135,6 +135,7 @@ export const de: Record<keyof typeof en, string> = {
   fuckLight: 'Ficklicht',
   full: 'Vollständig',
   fullscreen: 'Vollbild',
+  fullscreenExit: 'Vollbild Beenden',
   functions: 'Funktionen',
   g: 'Grün',
   gitRevision: 'Git-Revision',

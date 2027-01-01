@@ -1,6 +1,8 @@
 import { Drawer, Layout, useSizeClass } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
+import { useState } from 'preact/hooks';
 
+import { isFullscreen$ } from '../../state/fullscreen.js';
 import {
   isMenuVisible$,
   isSidebarOpen$,
@@ -16,7 +18,15 @@ import { Stacks } from './stacks.js';
 const SIDEBAR_SIZE = 300;
 
 export const App: FunctionComponent = () => {
-  const isCompact = useSizeClass() === 'compact';
+  // Changing it makes all pages anew. What's in fullscreen is part of a page, so
+  // that waits, e.g. as a phone is turned to see more of a video.
+  const currentSizeClass = useSizeClass();
+  const [sizeClass, setSizeClass] = useState(currentSizeClass);
+  if (sizeClass !== currentSizeClass && !isFullscreen$.value) {
+    setSizeClass(currentSizeClass);
+  }
+
+  const isCompact = sizeClass === 'compact';
 
   // above the root, swiping from the edges of the screen and the page goes back
   // instead of opening or closing the menu

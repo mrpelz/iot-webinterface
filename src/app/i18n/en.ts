@@ -137,6 +137,7 @@ export const en = {
   fuckLight: 'Fuck Light',
   full: 'Full',
   fullscreen: 'Fullscreen',
+  fullscreenExit: 'Exit Fullscreen',
   functions: 'Functions',
   g: 'Green',
   gitRevision: 'Git Revision',

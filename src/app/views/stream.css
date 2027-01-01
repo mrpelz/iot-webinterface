@@ -13,6 +13,36 @@
   aspect-ratio: 3 / 4;
 }
 
+/* What a popover has by itself is undone here, as it's also there without. */
+.stream-screen {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  margin: 0;
+  background: none;
+  color: inherit;
+  inset: 0;
+}
+
+/*
+ * The same for both, the browser's fullscreen and the one in the app. Borders
+ * instead of a padding keep everything clear of the notch, also what has an
+ * absolute position.
+ */
+.stream-screen[data-fullscreen] {
+  position: fixed;
+  box-sizing: border-box;
+  border: solid black;
+  border-width: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: black;
+  touch-action: none;
+}
+
 .stream-video {
   width: 100%;
   height: 100%;
