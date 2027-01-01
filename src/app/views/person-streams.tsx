@@ -1,69 +1,138 @@
+import { useComputed, useSignal } from '@preact/signals';
 import { ComponentChildren, FunctionComponent } from 'preact';
 
+import type {
+  Move,
+  PersonMetadata,
+  Redaction,
+} from '../../common/stream-metadata.js';
 import { serialized } from '../api.js';
 import { getPersonStream } from '../cameras.js';
 import { useTypedEmitter } from '../hooks/use-api.js';
 import { useHeld } from '../hooks/use-held.js';
 import {
   getDoubtLabel,
-  getHeightLabel,
   getPersonName,
+  getPictureFacts,
   getPlaceLabel,
   Person,
 } from '../hooks/use-people.js';
-import { useDateFromEpoch, useElapsedLabel } from '../hooks/use-time-label.js';
+import { getElapsedLabel } from '../hooks/use-time-label.js';
 import { TTrackedPerson } from '../objects.js';
 import { building$ } from '../state/navigation.js';
-import { getName, t } from '../state/translation.js';
+import { getName, locale$, t } from '../state/translation.js';
+import { KnownMetadata } from '../util/stream-metadata.js';
 import { Key, ObjectName } from './key.js';
 import { Stream } from './stream.js';
 
 // not to end and start again as someone walks past a corner
 const HOLD_TIME = 10_000;
 
-/** What the tracker knows about someone, `null` if it can't be told. */
-type Sighting = {
-  activity: string | null;
-  areas: string[];
-  /** Those which see them right now. */
-  cameras: string[];
-  confidence: number | null;
-  heightM: number | null;
-  room: string | null;
-  seen: boolean;
-  /** Since when they are in there. */
-  since: number | null;
+const getMoveLabel = ({ from, t: time, to }: Move) => {
+  const [start, end] = [from, to].map((room) => getName(room ?? 'away'));
+  const clock = new Date(time).toLocaleTimeString(locale$.value, {
+    timeStyle: 'short',
+  });
+
+  return `${clock} ${start} → ${end}`;
 };
 
-/** Someone followed through all cameras, and what is known about them. */
+/** Whether a camera sees them, and not just their last picture is shown. */
+const isInPicture = ({ activity }: PersonMetadata) =>
+  activity === 'standing' || activity === 'walking';
+
+/** Where someone is, and for how long. */
+const getPlaceLine = ({ t: now, view, whereabouts }: PersonMetadata) => {
+  const { home, room, since } = whereabouts ?? {};
+
+  return [
+    home === false
+      ? t(($) => $.away)
+      : getPlaceLabel({
+          areas: view?.areas ?? [],
+          room: room ?? view?.room ?? null,
+        }),
+    since ? getElapsedLabel(now - since) : [],
+  ]
+    .flat()
+    .join(' · ');
+};
+
+/** What else there is to tell about someone. */
+const getFacts = (metadata: PersonMetadata) => {
+  const { activity, view, whereabouts, who } = metadata;
+
+  if (isInPicture(metadata)) {
+    const { heightM = null, identityConfidence = 0 } = view ?? {};
+
+    return getPictureFacts({ activity, heightM, identityConfidence, who });
+  }
+
+  return [
+    // that is told by the place already
+    whereabouts?.home === false ? [] : t(($) => $.outOfSight),
+    // it's 0 if nothing can be said, then there is nothing to doubt
+    getDoubtLabel(whereabouts?.confidence || undefined) ?? [],
+  ].flat();
+};
+
+const getRedactionLabel = ({ reason }: Redaction) =>
+  t(($) =>
+    reason === 'checkUnavailable'
+      ? $.privacyCheckUnavailable
+      : $.hiddenForPrivacy,
+  );
+
+/** All that is told about someone, the first line is where they are. */
+const getLines = (metadata: PersonMetadata) => {
+  const { moves, view } = metadata;
+  const facts = getFacts(metadata);
+
+  return [
+    getPlaceLine(metadata),
+    ...moves.map((move) => getMoveLabel(move)),
+    view?.redacted ? getRedactionLabel(view.redacted) : [],
+    facts.length > 0 ? facts.join(' · ') : [],
+  ].flat();
+};
+
+/**
+ * Someone followed through all cameras. All that is told about them comes along
+ * with the picture, so it always fits that.
+ */
 const PersonPicture: FunctionComponent<{
-  isAway?: boolean;
-  sighting: Sighting;
   src?: string;
   title: ComponentChildren;
-}> = ({ isAway = false, sighting, src, title }) => {
-  const { activity, cameras, confidence, heightM, seen, since } = sighting;
+}> = ({ src, title }) => {
+  const metadata$ = useSignal<KnownMetadata>();
 
-  const elapsed = useElapsedLabel(useDateFromEpoch(since ?? undefined));
-  const place = isAway ? t(($) => $.away) : getPlaceLabel(sighting);
+  // with every frame, but it's only shown anew if something has changed
+  const text$ = useComputed(() =>
+    metadata$.value?.kind === 'person'
+      ? getLines(metadata$.value).join('\n')
+      : undefined,
+  );
+  const camera$ = useComputed(() =>
+    metadata$.value?.kind === 'person' && isInPicture(metadata$.value)
+      ? metadata$.value.view?.camera
+      : undefined,
+  );
 
-  const facts = [
-    // that is told by the place already
-    isAway || seen ? [] : t(($) => $.outOfSight),
-    seen && activity ? getName(activity) : [],
-    typeof heightM === 'number' ? getHeightLabel(heightM) : [],
-    getDoubtLabel(confidence) ?? [],
-  ].flat();
+  const [place, ...lines] = text$.value?.split('\n') ?? [];
 
   return (
     <Stream
       isPortrait
+      metadata$={metadata$}
       src={src}
-      subtitle={[place, elapsed ?? []].flat().join(' · ')}
+      subtitle={src ? place : t(($) => $.outOfSight)}
+      subtitles={text$.value}
       title={title}
     >
-      {facts.join(' · ')}
-      {cameras.length > 0 ? <Key>{cameras.join(', ')}</Key> : null}
+      {lines.map((line, index) => (
+        <span key={index}>{line}</span>
+      ))}
+      {camera$.value ? <Key>{camera$.value}</Key> : null}
     </Stream>
   );
 };
@@ -78,43 +147,17 @@ export const usePersonStream = (person: TTrackedPerson): string | undefined => {
   return isRunning && name ? getPersonStream(name) : undefined;
 };
 
-/** A member of the household, and what is known about them. */
+/** A member of the household. */
 export const PersonStream: FunctionComponent<{ person: TTrackedPerson }> = ({
   person,
-}) => {
-  const { value: activity } = useTypedEmitter(serialized(person.activity));
-  const { value: areas } = useTypedEmitter(serialized(person.areas));
-  const { value: awaySince } = useTypedEmitter(serialized(person.awaySince));
-  const { value: cameras } = useTypedEmitter(serialized(person.cameras));
-  const { value: confidence } = useTypedEmitter(serialized(person.confidence));
-  const { value: heightM } = useTypedEmitter(serialized(person.heightM));
-  const { value: isHome } = useTypedEmitter(serialized(person.home));
-  const { value: isSeen } = useTypedEmitter(serialized(person.seen));
-  const { value: room } = useTypedEmitter(serialized(person.room));
-  const { value: since } = useTypedEmitter(serialized(person.since));
+}) => (
+  <PersonPicture
+    src={usePersonStream(person)}
+    title={<ObjectName object={person} />}
+  />
+);
 
-  const isAway = isHome === false;
-
-  return (
-    <PersonPicture
-      isAway={isAway}
-      src={usePersonStream(person)}
-      title={<ObjectName object={person} />}
-      sighting={{
-        activity: activity ?? null,
-        areas: (areas ?? []) as string[],
-        cameras: (cameras ?? []) as string[],
-        confidence: confidence ?? null,
-        heightM: heightM ?? null,
-        room: room ?? null,
-        seen: Boolean(isSeen),
-        since: (isAway ? awaySince : since) ?? null,
-      }}
-    />
-  );
-};
-
-type SeenPerson = Omit<Sighting, 'seen'> & Person & { key: string };
+type SeenPerson = Person & { key: string };
 
 /** Everyone else, as long as a camera sees them. */
 export const OtherPersonStreams: FunctionComponent = () => {
@@ -129,7 +172,6 @@ export const OtherPersonStreams: FunctionComponent = () => {
         .map((person) => (
           <PersonPicture
             key={person.key}
-            sighting={{ ...person, seen: true }}
             src={getPersonStream(person.name ?? person.key)}
             title={getPersonName(person)}
           />

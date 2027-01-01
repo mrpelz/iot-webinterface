@@ -150,6 +150,7 @@ export const de: Record<keyof typeof en, string> = {
   headingTo: 'Auf dem Weg nach',
   height: 'Größe',
   hiddenCards: 'Ausgeblendete Karten',
+  hiddenForPrivacy: 'Zum Schutz der Privatsphäre verborgen',
   hide: 'Ausblenden',
   hierarchy: 'Hierarchie',
   home: 'Zuhause',
@@ -309,6 +310,8 @@ export const de: Record<keyof typeof en, string> = {
   port: 'Port',
   position: 'Position',
   pressure: 'Druck',
+  privacyCheckUnavailable:
+    'Verborgen, da die Privatsphäre nicht geprüft werden kann',
   program: 'Programm',
   projector: 'Beamer',
   property: 'Eigenschaft',

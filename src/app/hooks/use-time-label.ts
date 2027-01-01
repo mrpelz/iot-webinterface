@@ -97,23 +97,24 @@ export const useTimeIncrement = (
 const getUnit = (duration: number): Unit =>
   units.findLast((unit) => duration >= epochs[unit]) ?? 'second';
 
+/** How long something has lasted, e.g. “12m”. */
+export const getElapsedLabel = (elapsed: number): string => {
+  const unit = getUnit(elapsed);
+
+  return new Intl.NumberFormat(locale$.value, {
+    style: 'unit',
+    unit,
+    unitDisplay: 'narrow',
+  }).format(Math.floor(Math.max(0, elapsed) / epochs[unit]));
+};
+
 /** How long something lasts since, e.g. “12m”. */
 export const useElapsedLabel = (since?: Date): string | undefined => {
-  const locale = locale$.value;
   const now = useTimeIncrement(since ? nextSecondIncrement : undefined);
 
-  return useMemo(() => {
-    if (!since || !now) return undefined;
-
-    const elapsed = Math.max(0, now.getTime() - since.getTime());
-    const unit = getUnit(elapsed);
-
-    return new Intl.NumberFormat(locale, {
-      style: 'unit',
-      unit,
-      unitDisplay: 'narrow',
-    }).format(Math.floor(elapsed / epochs[unit]));
-  }, [locale, now, since]);
+  return since && now
+    ? getElapsedLabel(now.getTime() - since.getTime())
+    : undefined;
 };
 
 export const useRelativeTimeLabel = (
