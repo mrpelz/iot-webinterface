@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 
 import { isFullscreen$ } from '../state/fullscreen.js';
 import { useIsShown } from './use-route.js';
+import { useSwipeAway } from './use-swipe-away.js';
 
 const enter = (element: HTMLElement, isCompact: boolean) => {
   // on iPhones, only a video could do that, without anything above it
@@ -26,8 +27,9 @@ const leave = (element: HTMLElement) => {
 
 /**
  * Shows an element on the whole screen, with everything in it. Where there is
- * little room, it only fills the app: for that, it has to be a `popover`. It
- * stays the same element, so e.g. a video in it goes on.
+ * little room, it only fills the app: for that, it has to be a `popover`, and
+ * it's closed by swiping it away, too. It stays the same element, so e.g. a
+ * video in it goes on.
  */
 export const useFullscreen = (
   ref: RefObject<HTMLElement | null>,
@@ -72,6 +74,14 @@ export const useFullscreen = (
   useEffect(() => {
     if (!isShown && ref.current) leave(ref.current);
   }, [isShown, ref]);
+
+  useSwipeAway(ref, () => {
+    if (!ref.current) return;
+
+    leave(ref.current);
+    // the event for it only comes after the next picture
+    setFullscreen(false);
+  });
 
   const toggle = () => {
     if (!ref.current) return;
