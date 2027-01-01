@@ -23,13 +23,9 @@ export const cameras: readonly Camera[] = [
   { name: 'camera2', rooms: ['kitchen'], trackerName: 'camera2' },
 ];
 
+// where MediaMTX has it, see `useLiveVideo` for what is below that
 const getStream = (...path: string[]) =>
-  [
-    NVR_URL,
-    ...path.map((segment) => encodeURIComponent(segment)),
-    'stream',
-    '',
-  ].join('/');
+  [NVR_URL, ...path.map((segment) => encodeURIComponent(segment))].join('/');
 
 export const getCameraStream = (camera: string): string => getStream(camera);
 

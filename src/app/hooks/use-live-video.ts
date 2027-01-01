@@ -1,19 +1,25 @@
 import { RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 
+import { BlockedError, playHLS, playWebRTC } from '../util/live-video.js';
+
 // e.g. as a camera is restarted
 const RETRY_TIME = 3000;
 
-// Others may play it as well, but there it's left to hls.js, to work the same
-// everywhere. All browsers on iOS are Safari in this regard.
-const isHLSNative = (video: HTMLVideoElement) =>
-  navigator.vendor.startsWith('Apple') &&
-  Boolean(video.canPlayType('application/vnd.apple.mpegurl'));
+// how long all streams are left to HLS if only HTTP gets through, e.g. in the
+// network of a hotel
+const HLS_ONLY_TIME = 5 * 60_000;
+
+let hlsOnlyUntil = 0;
+
+const leaveWebRTC = () => {
+  hlsOnlyUntil = Date.now() + HLS_ONLY_TIME;
+};
 
 /**
- * Plays an HLS stream in a video element as long as there is a `src`, and again
- * if it fails. Tells whether there is a picture yet: that can take a while, as
- * some streams are only made once somebody wants to see them.
+ * Plays a stream in a video element as long as there is a `src`, and again if
+ * it fails: by WebRTC with hardly any delay, or else by HLS. Tells whether there
+ * is a picture yet.
  */
 export const useLiveVideo = (
   ref: RefObject<HTMLVideoElement | null>,
@@ -29,59 +35,50 @@ export const useLiveVideo = (
     const abort = new AbortController();
     const { signal } = abort;
 
-    let hls: { destroy: () => void } | undefined;
     let timeout: ReturnType<typeof setTimeout> | undefined;
 
     const retry = () => {
+      if (signal.aborted) return;
+
       timeout ??= setTimeout(() => setAttempt((last) => last + 1), RETRY_TIME);
     };
 
-    const play = () => {
-      video.play().catch(() => {
-        // noop
-      });
-    };
+    const start = async () => {
+      if (hlsOnlyUntil < Date.now()) {
+        // it's ended on its own if there is HLS instead
+        const webRTC = new AbortController();
+        signal.addEventListener('abort', () => webRTC.abort(), { once: true });
 
-    const startHLS = async () => {
-      const { default: HLS } = await import(
-        /* webpackChunkName: "hls" */ 'hls.js'
-      );
-      if (signal.aborted || !HLS.isSupported()) return;
+        try {
+          await playWebRTC(video, `${src}/whep`, {
+            onEnd: retry,
+            signal: webRTC.signal,
+          });
+          return;
+        } catch (error) {
+          if (signal.aborted) return;
+          webRTC.abort();
 
-      const player = new HLS({
-        ignorePlaylistParsingErrors: true,
-        preferManagedMediaSource: true,
-        xhrSetup: (xhr) => {
-          xhr.withCredentials = true;
-        },
-      });
-      hls = player;
+          // eslint-disable-next-line no-console
+          console.error('error playing by WebRTC, trying HLS', error);
 
-      player.on(HLS.Events.ERROR, (_, { fatal }) => {
-        if (fatal) retry();
-      });
+          if (error instanceof BlockedError) leaveWebRTC();
+          video.srcObject = null;
+        }
+      }
 
-      player.loadSource(src);
-      player.attachMedia(video);
-      play();
+      await playHLS(video, `${src}/stream/`, { onEnd: retry, signal });
     };
 
     video.addEventListener('playing', () => setPlaying(true), { signal });
-    video.addEventListener('error', retry, { signal });
-
-    if (isHLSNative(video)) {
-      video.src = src;
-      play();
-    } else {
-      startHLS();
-    }
+    start().catch(retry);
 
     return () => {
       abort.abort();
       clearTimeout(timeout);
       setPlaying(false);
 
-      hls?.destroy();
+      video.srcObject = null;
       video.removeAttribute('src');
       video.load();
     };
