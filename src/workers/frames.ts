@@ -10,16 +10,21 @@ const HEAD_SIZE = 64 * 1024;
  * frame to the page. The frames themselves are passed on as they are.
  */
 self.addEventListener('rtctransform', ({ transformer }) => {
+  const port = transformer.options as MessagePort;
+
   transformer.readable
     .pipeThrough(
       new TransformStream<RTCEncodedVideoFrame, RTCEncodedVideoFrame>({
         transform: (frame, controller) => {
           const { rtpTimestamp } = frame.getMetadata();
-          self.postMessage([rtpTimestamp, frame.data.slice(0, HEAD_SIZE)]);
+          port.postMessage([rtpTimestamp, frame.data.slice(0, HEAD_SIZE)]);
 
           controller.enqueue(frame);
         },
       }),
     )
-    .pipeTo(transformer.writable);
+    .pipeTo(transformer.writable)
+    .catch(() => {
+      // the connection was closed
+    });
 });

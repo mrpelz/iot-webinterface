@@ -6,26 +6,32 @@ type ChromeReceiver = RTCRtpReceiver & {
   };
 };
 
-type OnFrame = (rtpTimestamp: number, data: ArrayBuffer) => void;
+export type OnFrame = (rtpTimestamp: number, data: ArrayBuffer) => void;
+
+// one for all streams, so it only has to be loaded once
+let worker: Worker | undefined;
 
 const readInWorker = (
   receiver: RTCRtpReceiver,
   onFrame: OnFrame,
   signal: AbortSignal,
 ) => {
-  const worker = new Worker(
+  worker ??= new Worker(
     new URL(
       '../../workers/frames.js',
       import.meta.url,
     ) /* webpackChunkName: 'frames' */,
   );
-  worker.addEventListener(
+
+  const { port1, port2 } = new MessageChannel();
+  port1.addEventListener(
     'message',
     ({ data }: MessageEvent<Parameters<OnFrame>>) => onFrame(...data),
   );
-  signal.addEventListener('abort', () => worker.terminate(), { once: true });
+  port1.start();
+  signal.addEventListener('abort', () => port1.close(), { once: true });
 
-  receiver.transform = new RTCRtpScriptTransform(worker);
+  receiver.transform = new RTCRtpScriptTransform(worker, port2, [port2]);
 };
 
 /**

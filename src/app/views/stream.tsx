@@ -21,9 +21,9 @@ import { useIsShown } from '../hooks/use-route.js';
 import { useStill } from '../hooks/use-still.js';
 import { useSubtitles } from '../hooks/use-subtitles.js';
 import { TextKey } from '../i18n/main.js';
-import { isFocused$ } from '../state/focus.js';
 import { isScreensaverActive$ } from '../state/screensaver.js';
 import { t } from '../state/translation.js';
+import { isVisible$ } from '../state/visibility.js';
 import { KnownMetadata } from '../util/stream-metadata.js';
 import { Readable } from './readable.js';
 
@@ -140,15 +140,14 @@ export const Stream: FunctionComponent<{
   const isInView = useInView(screenRef);
   // in fullscreen, it's also above the screensaver
   const isCovered = isScreensaverActive$.value && !isFullscreen;
-  const isSeen = useIsShown() && isInView && !isCovered;
-  const isRunning =
-    !isPaused && (isPictureInPicture || (isSeen && isFocused$.value));
+  const isSeen = useIsShown() && isInView && !isCovered && isVisible$.value;
+  const isRunning = !isPaused && (isPictureInPicture || isSeen);
 
-  const isPlaying = useLiveVideo(
-    videoRef,
-    isRunning ? src : undefined,
+  const isPlaying = useLiveVideo(videoRef, {
+    isWanted: isRunning,
     metadata$,
-  );
+    src: isPaused ? undefined : src,
+  });
   useSubtitles(videoRef, subtitles, isPictureInPicture);
   const poster = useStill(still, isSeen && !isPlaying);
 
