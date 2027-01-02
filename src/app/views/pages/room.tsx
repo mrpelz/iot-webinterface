@@ -1,87 +1,52 @@
 import { List } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
-import { useMemo } from 'preact/hooks';
 
 import { serialized } from '../../api.js';
-import { globalProperties } from '../../state/global-properties.js';
 import {
   getDevicesRoute,
   getHierarchyRoute,
   rooms$,
 } from '../../state/navigation.js';
-import { roomProperties } from '../../state/room-properties.js';
+import {
+  getGlobalSections,
+  getRoomSections,
+  SectionObjects,
+} from '../../state/sections.js';
 import { Cards, CardSection } from '../cards/main.js';
 import { GlobalStreams } from '../global-streams.js';
 import { LinkItem } from '../items.js';
 
-const Sections: FunctionComponent<{
-  properties$: ReturnType<typeof globalProperties | typeof roomProperties>;
-}> = ({ properties$ }) => {
-  const properties = properties$.value;
-  const { lights, rest, scenes, security, sensors, timers } = properties;
-
-  return (
-    <Cards>
-      {'people' in properties ? (
-        <CardSection
-          i18nKey="people"
-          objects={properties.people}
-        />
-      ) : null}
-      {'appliances' in properties ? (
-        <CardSection
-          i18nKey="appliances"
-          objects={properties.appliances}
-        />
-      ) : null}
+const Sections: FunctionComponent<{ sections: SectionObjects }> = ({
+  sections,
+}) => (
+  <Cards>
+    {sections.map(([section, objects]) => (
       <CardSection
-        i18nKey="security"
-        objects={security}
+        key={section}
+        i18nKey={section}
+        objects={objects}
       />
-      <CardSection
-        i18nKey="sensors"
-        objects={sensors}
-      />
-      <CardSection
-        i18nKey="lights"
-        objects={lights}
-      />
-      <CardSection
-        i18nKey="scenes"
-        objects={scenes}
-      />
-      <CardSection
-        i18nKey="timers"
-        objects={timers}
-      />
-      <CardSection
-        i18nKey="miscellaneous"
-        objects={rest}
-      />
-    </Cards>
-  );
-};
+    ))}
+  </Cards>
+);
 
 export const Global: FunctionComponent = () => (
   <>
     <GlobalStreams />
-    <Sections properties$={useMemo(globalProperties, [])} />
+    <Sections sections={getGlobalSections()} />
   </>
 );
 
 export const Room: FunctionComponent<{ name: string }> = ({ name }) => {
   const room = rooms$.value?.find(({ $ }) => $ === name);
 
-  const properties$ = useMemo(
-    () => (room ? roomProperties(room) : undefined),
-    [room],
-  );
+  const sections = getRoomSections(name);
 
-  if (!room || !properties$) return null;
+  if (!room || !sections) return null;
 
   return (
     <>
-      <Sections properties$={properties$} />
+      <Sections sections={sections} />
       <List.Root>
         <List.Section>
           <List.Group>

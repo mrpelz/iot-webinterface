@@ -5,6 +5,7 @@ import { getId } from '../api.js';
 import { api } from '../main.js';
 import { isPWA } from '../util/useragent.js';
 import {
+  building$,
   getDevicesRoom,
   getHierarchyPath,
   getLog,
@@ -40,6 +41,12 @@ export const isTechnical = (object: object): boolean =>
 
 const getFullName = (object: object): string => {
   const path = getObjectPath(object).map(String);
+
+  // it's that of the hallway, but there is only one which leads outside
+  const { entryDoor } = building$.value ?? {};
+  if (entryDoor && getId(object) === getId(entryDoor)) {
+    return getName('entryDoor');
+  }
 
   // `[…, device name, 'device']`
   if ('level' in object && object.level === Level.DEVICE) {
