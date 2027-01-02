@@ -200,20 +200,26 @@ export const staticPagesTop = [
   'floorPlan',
   'surveillance',
 ] as const;
-export const staticPagesBottom = [
+
+/** Those which are about the system, not about the home. */
+export const staticPagesSystem = [
   'devices',
-  'settings',
   'diagnostics',
   'logicReasoning',
   'log',
 ] as const;
 
-export const staticPages = [...staticPagesTop, ...staticPagesBottom];
+const SETTINGS = 'settings';
+
+export const staticPages = [
+  ...staticPagesTop,
+  SETTINGS,
+  ...staticPagesSystem,
+] as const;
 
 export type RoomName = Exclude<TSignal<typeof rooms$>, undefined>[number]['$'];
 
-export type StaticPage =
-  (typeof staticPagesTop)[number] | (typeof staticPagesBottom)[number];
+export type StaticPage = (typeof staticPages)[number];
 
 const START_PAGE: StaticPage = 'global';
 
@@ -258,8 +264,6 @@ export const getDevicesRoom = (route: string): string | undefined => {
 /**
  * SETTINGS
  */
-
-const SETTINGS = 'settings';
 
 const settingsPages = [
   'accessibility',

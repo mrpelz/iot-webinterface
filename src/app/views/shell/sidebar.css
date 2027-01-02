@@ -7,3 +7,8 @@
   --uikit-badge-symbol-x: 11px;
   --uikit-badge-symbol-y: 7px;
 }
+
+/* Closer together, for all of them to fit beside that of the settings. */
+.sidebar-tools {
+  gap: 6px;
+}

@@ -17,10 +17,11 @@ import {
   Sidebar as SidebarComponent,
   Stack,
   Symbol,
+  Tooltip,
   useSizeClass,
   Viewport,
 } from '@mrpelz/uikit-ish';
-import { ComponentChildren, FunctionComponent } from 'preact';
+import { ComponentChildren, ComponentProps, FunctionComponent } from 'preact';
 import { useMemo } from 'preact/hooks';
 
 import { LevelObject, serialized, sortBy } from '../../api.js';
@@ -40,7 +41,8 @@ import { TAppliance, TDishwasher, TRoomTracking } from '../../objects.js';
 import { setMenuVisible, setSidebarOpen } from '../../state/menu.js';
 import {
   floors$,
-  staticPagesBottom,
+  StaticPage,
+  staticPagesSystem,
   staticPagesTop,
 } from '../../state/navigation.js';
 import { setScreensaverActive } from '../../state/screensaver.js';
@@ -48,8 +50,6 @@ import { activeRoot$, openStack, resetStack } from '../../state/stacks.js';
 import { getObjectName } from '../../state/title.js';
 import { getName, t } from '../../state/translation.js';
 import { flags$ } from '../../util/flags.js';
-
-const SETTINGS_PAGE = 'settings';
 
 const openPage = (page: string) => {
   if (activeRoot$.value === page) {
@@ -217,6 +217,46 @@ const PageItem: FunctionComponent<{
   );
 };
 
+/** Only an icon, its name is told by a tooltip. */
+const ToolbarButton: FunctionComponent<{
+  icon: ComponentProps<typeof Symbol>['icon'];
+  isActive?: boolean;
+  label: string;
+  onClick: () => void;
+}> = ({ icon, isActive = false, label, onClick }) => (
+  <Tooltip.Root>
+    <Tooltip.Trigger
+      aria-current={isActive ? 'page' : undefined}
+      aria-label={label}
+      render={
+        <Button.Root
+          shape="circle"
+          tint={isActive ? undefined : 'var(--uikit-glass-content)'}
+        />
+      }
+      onClick={onClick}
+    >
+      <Button.Icon>
+        <Symbol icon={icon} />
+      </Button.Icon>
+    </Tooltip.Trigger>
+    <Tooltip.Portal>
+      <Tooltip.Positioner>
+        <Tooltip.Popup>{label}</Tooltip.Popup>
+      </Tooltip.Positioner>
+    </Tooltip.Portal>
+  </Tooltip.Root>
+);
+
+const PageButton: FunctionComponent<{ page: StaticPage }> = ({ page }) => (
+  <ToolbarButton
+    icon={pageIcons[page]}
+    isActive={activeRoot$.value === page}
+    label={getName(page)}
+    onClick={() => openPage(page)}
+  />
+);
+
 const Floor: FunctionComponent<{
   floor: LevelObject[Level.FLOOR];
 }> = ({ floor }) => {
@@ -301,50 +341,28 @@ export const Sidebar: FunctionComponent = () => {
                 floor={floor}
               />
             ))}
-            <List.Section>
-              <List.Group>
-                {staticPagesBottom
-                  .filter((page) => page !== SETTINGS_PAGE)
-                  .map((page) => (
-                    <PageItem
-                      key={page}
-                      page={page}
-                    />
-                  ))}
-              </List.Group>
-            </List.Section>
           </List.Root>
           <Viewport.Padding edge="block-end" />
         </Page.Root>
       </Header.Root>
       <Viewport.BlockEnd>
         <SidebarComponent.Toolbar>
-          <Button.Root
-            aria-label={t(($) => $[SETTINGS_PAGE])}
-            shape="circle"
-            tint={
-              activeRoot$.value === SETTINGS_PAGE
-                ? undefined
-                : 'var(--uikit-glass-content)'
-            }
-            onClick={() => openPage(SETTINGS_PAGE)}
-          >
-            <Button.Icon>
-              <Symbol icon={pageIcons.settings} />
-            </Button.Icon>
-          </Button.Root>
-          {flags$.screensaverEnable.value ? (
-            <Button.Root
-              aria-label={t(($) => $.startScreensaver)}
-              shape="circle"
-              tint="var(--uikit-glass-content)"
-              onClick={() => setScreensaverActive(true)}
-            >
-              <Button.Icon>
-                <Symbol icon={sfSparklesTv} />
-              </Button.Icon>
-            </Button.Root>
-          ) : null}
+          <PageButton page="settings" />
+          <SidebarComponent.ToolbarGroup className="sidebar-tools">
+            {staticPagesSystem.map((page) => (
+              <PageButton
+                key={page}
+                page={page}
+              />
+            ))}
+            {flags$.screensaverEnable.value ? (
+              <ToolbarButton
+                icon={sfSparklesTv}
+                label={t(($) => $.startScreensaver)}
+                onClick={() => setScreensaverActive(true)}
+              />
+            ) : null}
+          </SidebarComponent.ToolbarGroup>
         </SidebarComponent.Toolbar>
       </Viewport.BlockEnd>
     </SidebarComponent.Root>
