@@ -4,49 +4,37 @@ import { sfClock } from '@bradleyhodges/sfsymbols/sfClock';
 import { ControlCards, Settings } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
-import {
-  nextMinuteIncrement,
-  useTimeIncrement,
-} from '../hooks/use-time-label.js';
 import type { RoomName } from '../state/navigation.js';
 import {
   isScreensaverActive$,
   setScreensaverActive,
 } from '../state/screensaver.js';
-import { locale$ } from '../state/translation.js';
-import { cameraStreams, getStreamSources } from '../streams.js';
+import { cameraStreams } from '../streams.js';
+import { getTiles, Tile } from '../tiles.js';
 import { flags$ } from '../util/flags.js';
 import { screenSize$ } from '../util/screen-size.js';
 import { AnyStream } from './any-stream.js';
 import { PassiveMap } from './pages/map.js';
+import { ClockTile, InfoTile, useClock } from './screensaver-infos.js';
 import { PassiveStreams } from './stream.js';
 
+/** In a corner, above what fills the screen. */
 const TimeCard: FunctionComponent = () => {
-  const locale = locale$.value;
-  const now = useTimeIncrement(nextMinuteIncrement);
+  const { date = '', time } = useClock();
 
   return (
     <ControlCards.Value
       className="screensaver-time"
       icon={sfClock}
-      label={
-        now?.toLocaleDateString(locale, {
-          day: 'numeric',
-          month: 'long',
-          weekday: 'long',
-        }) ?? ''
-      }
-      value={now?.toLocaleTimeString(locale, {
-        hour: '2-digit',
-        minute: '2-digit',
-      })}
+      label={date}
+      value={time}
     />
   );
 };
 
 /**
- * How many streams fit next to each other, so that they are as large as they can
- * be on this screen. Most of them are 16:9.
+ * How many tiles fit next to each other, so that they are as large as they can
+ * be on this screen. All of them are 16:9.
  */
 const getColumns = (count: number, width: number, height: number) => {
   const getSize = (columns: number) =>
@@ -60,27 +48,44 @@ const getColumns = (count: number, width: number, height: number) => {
   return best;
 };
 
-/** Streams filling the screen, those of the last row are in its middle. */
-const StreamGrid: FunctionComponent<{ ids: readonly string[] }> = ({ ids }) => {
+const AnyTile: FunctionComponent<{ tile: Tile }> = ({ tile }) =>
+  tile.kind === 'info' ? (
+    <InfoTile info={tile.info} />
+  ) : (
+    <AnyStream source={tile} />
+  );
+
+/** Tiles filling the screen, those of the last row are in its middle. */
+const TileGrid: FunctionComponent<{
+  /** The clock is always the first one. */
+  hasClock?: boolean;
+  ids: readonly string[];
+}> = ({ hasClock = false, ids }) => {
   const { height, width } = screenSize$.value;
 
-  const sources = getStreamSources(ids);
-  const columns = getColumns(sources.length, width, height);
-  const rows = Math.ceil(sources.length / columns);
+  const tiles = getTiles(ids);
+  const count = tiles.length + (hasClock ? 1 : 0);
+  const columns = getColumns(count, width, height);
+  const rows = Math.ceil(count / columns);
 
   return (
     <PassiveStreams.Provider value>
-      <div className="screensaver-streams">
+      <div className="screensaver-tiles">
         <div
           className="screensaver-grid"
           style={`--columns: ${columns}; --rows: ${rows}`}
         >
-          {sources.map((source) => (
+          {hasClock ? (
+            <div className="screensaver-tile">
+              <ClockTile />
+            </div>
+          ) : null}
+          {tiles.map((tile) => (
             <div
-              key={source.id}
-              className="screensaver-stream"
+              key={tile.id}
+              className="screensaver-tile"
             >
-              <AnyStream source={source} />
+              <AnyTile tile={tile} />
             </div>
           ))}
         </div>
@@ -95,7 +100,12 @@ const Content: FunctionComponent = () => {
 
   switch (flags$.screensaverContent.value) {
     case 'grid': {
-      return <StreamGrid ids={flags$.screensaverGrid.value ?? cameraStreams} />;
+      return (
+        <TileGrid
+          hasClock={flags$.screensaverClock.value}
+          ids={flags$.screensaverGrid.value ?? cameraStreams}
+        />
+      );
     }
     case 'room': {
       return (
@@ -106,7 +116,7 @@ const Content: FunctionComponent = () => {
       );
     }
     case 'stream': {
-      return <StreamGrid ids={[flags$.screensaverStream.value]} />;
+      return <TileGrid ids={[flags$.screensaverStream.value]} />;
     }
     default: {
       return <PassiveMap isRotating={isRotating} />;
@@ -114,9 +124,13 @@ const Content: FunctionComponent = () => {
   }
 };
 
-/** The chosen content and the time. Any press ends it. */
+/** The chosen content, and the time if wanted. Any press ends it. */
 export const Screensaver: FunctionComponent = () => {
   const isActive = isScreensaverActive$.value;
+
+  // a grid has a tile for it
+  const hasTimeCard =
+    flags$.screensaverClock.value && flags$.screensaverContent.value !== 'grid';
 
   return (
     <Settings.Provider
@@ -132,7 +146,7 @@ export const Screensaver: FunctionComponent = () => {
       {isActive ? (
         <>
           <Content />
-          <TimeCard />
+          {hasTimeCard ? <TimeCard /> : null}
         </>
       ) : null}
     </Settings.Provider>

@@ -16,11 +16,12 @@ import {
   streamKinds,
   streamSources,
 } from '../../streams.js';
+import { tiles } from '../../tiles.js';
 import { flags$ } from '../../util/flags.js';
 import { Option, SelectItem } from '../items.js';
 import { mapRooms } from './map-rooms.js';
 import { ChoiceItem, FlagItem } from './settings-items.js';
-import { StreamSelection } from './settings-streams.js';
+import { ClockItem, TileSelection } from './settings-tiles.js';
 
 const Accessibility: FunctionComponent = () => (
   <List.Section>
@@ -89,8 +90,9 @@ const StreamOverlays: FunctionComponent = () => (
 
 /** The streams on “Global”, one of them or a carousel. */
 const GlobalStreams: FunctionComponent = () => (
-  <StreamSelection
+  <TileSelection
     ids={flags$.globalStreams.value ?? []}
+    tiles={streamSources}
     onChange={(ids) => {
       flags$.globalStreams.value = ids;
     }}
@@ -206,6 +208,10 @@ const Screensaver: FunctionComponent = () => {
           />
           {isEnabled ? (
             <>
+              <FlagItem
+                flag="screensaverClock"
+                i18nKey="showClock"
+              />
               <SelectItem
                 i18nKey="content"
                 value={content}
@@ -226,8 +232,10 @@ const Screensaver: FunctionComponent = () => {
         </List.Group>
       </List.Section>
       {isEnabled && content === 'grid' ? (
-        <StreamSelection
+        <TileSelection
+          first={flags$.screensaverClock.value ? <ClockItem /> : null}
           ids={flags$.screensaverGrid.value ?? cameraStreams}
+          tiles={tiles}
           onChange={(ids) => {
             flags$.screensaverGrid.value = ids;
           }}

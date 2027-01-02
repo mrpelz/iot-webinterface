@@ -26,7 +26,7 @@
   inset-inline-start: calc(16px + var(--uikit-safe-area-inset-left, 0px));
 }
 
-.screensaver-streams {
+.screensaver-tiles {
   display: grid;
   height: 100%;
   container-type: size;
@@ -43,21 +43,21 @@
   justify-content: center;
 }
 
-.screensaver-stream {
+.screensaver-tile {
   /* not wrapped too early as it's rounded */
   width: calc(var(--width) - 0.1px);
   aspect-ratio: 16 / 9;
 }
 
-.screensaver-stream .stream {
+.screensaver-tile .stream {
   width: 100%;
   height: 100%;
   border-radius: 0;
   background: none;
 }
 
-/* The time is where they usually are. */
-.screensaver-streams .screensaver-stream .stream .stream-caption {
+/* The time may be where they usually are. */
+.screensaver-tiles .screensaver-tile .stream .stream-caption {
   justify-items: end;
   padding-inline-end: 16px;
 }

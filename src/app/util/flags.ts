@@ -23,6 +23,7 @@ const defaultFlags: Flags = {
   overlayPeople: true,
   overlayTrails: false,
   region: null,
+  screensaverClock: true,
   screensaverContent: 'map',
   screensaverEnable: false,
   screensaverGrid: null,

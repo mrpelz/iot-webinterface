@@ -241,6 +241,14 @@ export const objectIcons: Record<string, CardIcon> = {
 };
 
 /** The sun, by how far it is above or below the horizon. */
+/** By what is told about the home. */
+export const infoIcons = {
+  appliances: sfWasher,
+  lights: sfLightbulb2,
+  people: sfPerson2,
+  windowsAndDoors: sfWindowVerticalOpen,
+} as const satisfies Record<string, SymbolIcon>;
+
 /** By where a stream comes from. */
 export const streamIcons = {
   camera: sfVideo,
