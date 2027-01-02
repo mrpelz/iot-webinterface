@@ -346,24 +346,27 @@ export const Sidebar: FunctionComponent = () => {
         </Page.Root>
       </Header.Root>
       <Viewport.BlockEnd>
-        <SidebarComponent.Toolbar>
-          <PageButton page="settings" />
-          <SidebarComponent.ToolbarGroup className="sidebar-tools">
-            {staticPagesSystem.map((page) => (
-              <PageButton
-                key={page}
-                page={page}
-              />
-            ))}
-            {flags$.screensaverEnable.value ? (
-              <ToolbarButton
-                icon={sfSparklesTv}
-                label={t(($) => $.startScreensaver)}
-                onClick={() => setScreensaverActive(true)}
-              />
-            ) : null}
-          </SidebarComponent.ToolbarGroup>
-        </SidebarComponent.Toolbar>
+        {/* once one has shown, the next shows at once */}
+        <Tooltip.Provider>
+          <SidebarComponent.Toolbar>
+            <PageButton page="settings" />
+            <SidebarComponent.ToolbarGroup className="sidebar-tools">
+              {staticPagesSystem.map((page) => (
+                <PageButton
+                  key={page}
+                  page={page}
+                />
+              ))}
+              {flags$.screensaverEnable.value ? (
+                <ToolbarButton
+                  icon={sfSparklesTv}
+                  label={t(($) => $.startScreensaver)}
+                  onClick={() => setScreensaverActive(true)}
+                />
+              ) : null}
+            </SidebarComponent.ToolbarGroup>
+          </SidebarComponent.Toolbar>
+        </Tooltip.Provider>
       </Viewport.BlockEnd>
     </SidebarComponent.Root>
   );
