@@ -27,6 +27,7 @@ import { LevelObject, serialized, sortBy } from '../../api.js';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { useAppliance } from '../../hooks/use-appliance.js';
 import { useOccupancy } from '../../hooks/use-occupancy.js';
+import { useDishwasher } from '../../hooks/use-tracked.js';
 import { roomSorting } from '../../i18n/mapping.js';
 import {
   getCardIcon,
@@ -35,7 +36,7 @@ import {
   roomStateIcons,
 } from '../../icons.js';
 import { api } from '../../main.js';
-import { TAppliance, TRoomTracking } from '../../objects.js';
+import { TAppliance, TDishwasher, TRoomTracking } from '../../objects.js';
 import { setMenuVisible, setSidebarOpen } from '../../state/menu.js';
 import {
   floors$,
@@ -97,39 +98,66 @@ const DoorState: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({
   return isOpen ? <Symbol icon={roomStateIcons.doorOpen} /> : null;
 };
 
-/** While a washer or dryer runs, and once it wants to be emptied. */
-const ApplianceState: FunctionComponent<{ appliance: TAppliance }> = ({
-  appliance,
-}) => {
-  const { isRunning, state } = useAppliance(appliance);
-
-  if (!isRunning && state !== 'finished') return null;
-
-  return (
+/** While something runs, and once it wants to be emptied. */
+const RunningSymbol: FunctionComponent<{
+  isFinished: boolean;
+  isRunning: boolean;
+  object: object;
+}> = ({ isFinished, isRunning, object }) =>
+  isRunning || isFinished ? (
     <Symbol
-      icon={getCardIcon(appliance).icon}
+      icon={getCardIcon(object).icon}
       aria-label={[
-        getObjectName(appliance),
+        getObjectName(object),
         t(($) => $[isRunning ? 'running' : 'finished']),
       ].join(', ')}
       style={{
         color: `var(--color-ui-system-${isRunning ? 'blue' : 'green'})`,
       }}
     />
+  ) : null;
+
+const ApplianceState: FunctionComponent<{ appliance: TAppliance }> = ({
+  appliance,
+}) => {
+  const { isRunning, state } = useAppliance(appliance);
+
+  return (
+    <RunningSymbol
+      isFinished={state === 'finished'}
+      isRunning={isRunning}
+      object={appliance}
+    />
   );
 };
 
+const DishwasherState: FunctionComponent<{ dishwasher: TDishwasher }> = ({
+  dishwasher,
+}) => (
+  <RunningSymbol
+    {...useDishwasher(dishwasher)}
+    object={dishwasher}
+  />
+);
+
 const AppliancesState: FunctionComponent<{
   room: LevelObject[Level.ROOM];
-}> = ({ room }) =>
-  (['washer', 'dryer'] as const).map((name) =>
-    name in room ? (
-      <ApplianceState
-        key={name}
-        appliance={room[name as keyof typeof room] as unknown as TAppliance}
-      />
-    ) : null,
+}> = ({ room }) => {
+  const { dishwasher, dryer, washer } = ensureKeys(
+    room,
+    'dishwasher',
+    'dryer',
+    'washer',
   );
+
+  return (
+    <>
+      {washer ? <ApplianceState appliance={washer} /> : null}
+      {dryer ? <ApplianceState appliance={dryer} /> : null}
+      {dishwasher ? <DishwasherState dishwasher={dishwasher} /> : null}
+    </>
+  );
+};
 
 /** How many people are in a room, or a dot if it can't be told. */
 const OccupancyBadge: FunctionComponent<{ room: LevelObject[Level.ROOM] }> = ({

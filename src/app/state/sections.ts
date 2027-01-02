@@ -1,4 +1,4 @@
-import { isPlainObject } from '@mrpelz/misc-utils/oop';
+import { ensureKeys, isPlainObject } from '@mrpelz/misc-utils/oop';
 
 import { getId } from '../api.js';
 import { kitchenAdjacent$ } from '../i18n/mapping.js';
@@ -10,6 +10,7 @@ const sections = [
   'people',
   'appliances',
   'security',
+  'areas',
   'sensors',
   'lights',
   'scenes',
@@ -29,6 +30,7 @@ const sectionsByKind: Record<string, Section> = {
   automatedInputLogic: 'automations',
   avr: 'media',
   brightness: 'sensors',
+  dishwasher: 'appliances',
   door: 'security',
   dryer: 'appliances',
   humidity: 'sensors',
@@ -39,7 +41,9 @@ const sectionsByKind: Record<string, Section> = {
   scene: 'scenes',
   sunElevation: 'sensors',
   temperature: 'sensors',
+  trackedDoor: 'security',
   trackedRoom: 'security',
+  trackedSubarea: 'areas',
   triggerElement: 'scenes',
   tvoc: 'sensors',
   washer: 'appliances',
@@ -65,9 +69,11 @@ const MOTION_NAMES = ['allMotion', 'motion'];
 const order = [
   'washer',
   'dryer',
+  'dishwasher',
   'door',
   'allWindows',
   'window',
+  'trackedDoor',
   'motion',
   'allMotion',
   'trackedRoom',
@@ -158,8 +164,11 @@ export const getRoomSections = (name: string): SectionObjects | undefined => {
   const room = rooms$.value?.find(({ $ }) => $ === name);
   if (!room) return undefined;
 
+  const { subareas } = ensureKeys(room, 'subareas');
+
   return sortThings([
     ...getThings(room),
+    ...getThings(subareas),
     ...((kitchenAdjacent$ as readonly string[]).includes(name)
       ? getKitchenAdjacent()
       : []),
@@ -173,13 +182,14 @@ export const getRoomSections = (name: string): SectionObjects | undefined => {
 export const getGlobalSections = (): SectionObjects => {
   const { firstFloor, floorplanTracker } = building$.value ?? {};
   const { home, people } = floorplanTracker ?? {};
+  const { dishwasher } = firstFloor?.kitchen ?? {};
   const { dryer, washer } = firstFloor?.storageRoom ?? {};
 
   const shared = sortThings([
     ...getThings(root$.value),
     ...getThings(building$.value),
     ...getKitchenAdjacent(),
-    ...getThings({ dryer, washer }),
+    ...getThings({ dishwasher, dryer, washer }),
   ]);
   const entryDoorId = building$.value && getId(building$.value.entryDoor);
 

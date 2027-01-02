@@ -29,6 +29,9 @@ const getObjectPath = (object: { $path?: PropertyKey[] }): PropertyKey[] =>
 // where the devices of a room are, by their name
 const DEVICES = 'devices';
 
+// parts of a room are found by their own name
+const SUBAREAS = 'subareas';
+
 // what it knows is called as people would, not by where it comes from
 const TRACKER = 'floorplanTracker';
 
@@ -65,6 +68,7 @@ const getFullName = (object: object): string => {
   }
 
   return (shortenedPath(path).value ?? [])
+    .filter((segment) => segment !== SUBAREAS)
     .map((segment) => getName(String(segment)))
     .join(' ');
 };

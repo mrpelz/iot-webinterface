@@ -16,12 +16,14 @@ import {
   nextMinuteIncrement,
   useTimeIncrement,
 } from '../hooks/use-time-label.js';
+import { useDishwasher } from '../hooks/use-tracked.js';
 import { useTrackedPerson } from '../hooks/use-tracker.js';
 import { TextKey } from '../i18n/main.js';
 import { infoIcons } from '../icons.js';
 import {
   TAppliance,
   TBinarySensor,
+  TDishwasher,
   TOpenSensor,
   TTrackedPerson,
 } from '../objects.js';
@@ -215,22 +217,33 @@ const ApplianceRow: FunctionComponent<{ appliance: TAppliance }> = ({
   );
 };
 
-/** What washer and dryer do, and for how long. */
+const DishwasherRow: FunctionComponent<{ dishwasher: TDishwasher }> = ({
+  dishwasher,
+}) => (
+  <Row name={getObjectName(dishwasher)}>{useDishwasher(dishwasher).label}</Row>
+);
+
+/** What the appliances do, and for how long. */
 const Appliances: FunctionComponent = () => {
-  const { dryer, washer } = building$.value?.firstFloor.storageRoom ?? {};
+  const { kitchen, storageRoom } = building$.value?.firstFloor ?? {};
+  if (!kitchen || !storageRoom) return null;
+
+  const { dryer, washer } = storageRoom;
 
   return (
     <Rows
-      rows={[washer, dryer].flatMap((appliance) =>
-        appliance ? (
+      rows={[
+        ...[washer, dryer].map((appliance) => (
           <ApplianceRow
             key={appliance.$}
             appliance={appliance}
           />
-        ) : (
-          []
-        ),
-      )}
+        )),
+        <DishwasherRow
+          key="dishwasher"
+          dishwasher={kitchen.dishwasher}
+        />,
+      ]}
     />
   );
 };

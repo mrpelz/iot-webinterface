@@ -15,7 +15,7 @@ import {
   getPictureFacts,
   getPlaceLabel,
 } from '../hooks/use-people.js';
-import { getName } from '../state/translation.js';
+import { getName, getStateName } from '../state/translation.js';
 import { flags$ } from '../util/flags.js';
 import { KnownMetadata } from '../util/stream-metadata.js';
 import { getPercentage } from '../util/string.js';
@@ -230,9 +230,10 @@ const Devices: FunctionComponent<{ metadata: CameraMetadata }> = ({
           polygon={polygon}
         >
           {/* a device with a single part may have the same name for both */}
-          {[...new Set([device, part]), state ?? 'unknown']
-            .map((name) => getName(name))
-            .join(' · ')}
+          {[
+            ...[...new Set([device, part])].map((name) => getName(name)),
+            getStateName(state ?? 'unknown'),
+          ].join(' · ')}
         </Area>
       );
     })}

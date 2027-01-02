@@ -12,6 +12,8 @@ import { sfClockBadgeExclamationmark } from '@bradleyhodges/sfsymbols/sfClockBad
 import { sfCooktop } from '@bradleyhodges/sfsymbols/sfCooktop';
 import { sfCpu } from '@bradleyhodges/sfsymbols/sfCpu';
 import { sfDesktopcomputer } from '@bradleyhodges/sfsymbols/sfDesktopcomputer';
+import { sfDishwasher } from '@bradleyhodges/sfsymbols/sfDishwasher';
+import { sfDishwasherFill } from '@bradleyhodges/sfsymbols/sfDishwasherFill';
 import { sfDisplay } from '@bradleyhodges/sfsymbols/sfDisplay';
 import { sfDoorLeftHandClosed } from '@bradleyhodges/sfsymbols/sfDoorLeftHandClosed';
 import { sfDoorLeftHandOpen } from '@bradleyhodges/sfsymbols/sfDoorLeftHandOpen';
@@ -183,6 +185,7 @@ export const cardIcons = {
   avr: { emphasizedIcon: sfHifireceiverFill, icon: sfHifireceiver },
   brightness: { icon: sfSunMax },
   buzzer: { emphasizedIcon: sfSpeakerWave2Fill, icon: sfSpeakerWave2 },
+  dishwasher: { emphasizedIcon: sfDishwasherFill, icon: sfDishwasher },
   door: { emphasizedIcon: sfDoorLeftHandOpen, icon: sfDoorLeftHandClosed },
   dryer: { emphasizedIcon: sfDryerFill, icon: sfDryer },
   hmmdMotion: { emphasizedIcon: sfFigureWalkMotion, icon: sfFigureStand },
@@ -201,6 +204,15 @@ export const cardIcons = {
   projector: { emphasizedIcon: sfVideoprojectorFill, icon: sfVideoprojector },
   scene: { emphasizedIcon: sfWandAndSparklesInverse, icon: sfWandAndSparkles },
   temperature: { icon: sfThermometerMedium },
+  /** Seen by a camera, so far only windows. */
+  trackedDoor: {
+    emphasizedIcon: sfWindowVerticalOpen,
+    icon: sfWindowVerticalClosed,
+  },
+  /** Who is in a room. */
+  trackedRoom: { emphasizedIcon: sfPerson2Fill, icon: sfPerson2 },
+  /** Who is in a part of a room. */
+  trackedSubarea: { emphasizedIcon: sfPerson2Fill, icon: sfPerson2 },
   triggerElement: { icon: sfButtonProgrammable },
   tvoc: { icon: sfAqiMedium },
   washer: { emphasizedIcon: sfWasherFill, icon: sfWasher },
@@ -235,12 +247,9 @@ export const objectIcons: Record<string, CardIcon> = {
   mrpelz: { emphasizedIcon: sfPersonFill, icon: sfPerson },
   nightLight: { emphasizedIcon: sfMoonFill, icon: sfMoon },
   standingLamp: { emphasizedIcon: sfLampFloorFill, icon: sfLampFloor },
-  /** Who is in a room. */
-  tracking: { emphasizedIcon: sfPerson2Fill, icon: sfPerson2 },
   tsia: { emphasizedIcon: sfPersonFill, icon: sfPerson },
 };
 
-/** The sun, by how far it is above or below the horizon. */
 /** By what is told about the home. */
 export const infoIcons = {
   appliances: sfWasher,
@@ -256,6 +265,7 @@ export const streamIcons = {
   tracker: sfFigureWalkMotion,
 } as const satisfies Record<string, SymbolIcon>;
 
+/** The sun, by how far it is above or below the horizon. */
 export const sunIcons = {
   astronomicalTwilight: sfMoonStars,
   civilTwilight: sfSunHorizon,

@@ -1,5 +1,4 @@
 import {
-  isRoomTracking,
   isTrackedCameras,
   isTrackedHome,
   isTrackedPerson,
@@ -27,6 +26,7 @@ const PAGES = [
 // there is only something to be read
 const LAYERS = [
   'brightness',
+  'dishwasher',
   'door',
   'hmmdMotion',
   'humidity',
@@ -36,6 +36,9 @@ const LAYERS = [
   'rfReadout',
   'sunElevation',
   'temperature',
+  'trackedDoor',
+  'trackedRoom',
+  'trackedSubarea',
   'triggerElement',
   'tvoc',
   'window',
@@ -49,7 +52,6 @@ export const getDetailsKind = (
   object: object,
 ): 'layer' | 'page' | undefined => {
   if (
-    isRoomTracking(object) ||
     isTrackedCameras(object) ||
     isTrackedHome(object) ||
     isTrackedPerson(object)

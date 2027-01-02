@@ -8,6 +8,9 @@ import { TSystem } from '../common/types.js';
 
 export type TAppliance = Match<{ $: 'dryer' | 'washer' }, TExclude, TSystem>;
 
+/** It isn't connected, but watched by a camera. */
+export type TDishwasher = Match<{ $: 'dishwasher' }, TExclude, TSystem>;
+
 export type TAutomatedInputLogic = Match<
   { $: 'automatedInputLogic' },
   TExclude,
@@ -65,7 +68,7 @@ type TBuilding = TSystem['wurstHome']['sonninstraße16'];
 
 export type TSun = TBuilding['sunElevation'];
 
-/** What the tracker knows about the whole home, none of it has a `$`. */
+/** What the tracker knows about the whole home. */
 export type TTracker = TBuilding['floorplanTracker'];
 
 export type TTrackedCameras = TTracker['cameras'];
@@ -81,13 +84,16 @@ export const isTrackedHome = (object: object): object is TTrackedHome =>
   'lastArrival' in object;
 
 export const isTrackedPerson = (object: object): object is TTrackedPerson =>
-  'awaySince' in object;
+  '$' in object && object.$ === 'trackedPerson';
 
-/** Who is in a room, it has no `$`. */
-export type TRoomTracking = TBuilding['firstFloor']['livingRoom']['tracking'];
+/** Who is in a room. */
+export type TRoomTracking = Match<{ $: 'trackedRoom' }, TExclude, TSystem>;
 
-export const isRoomTracking = (object: object): object is TRoomTracking =>
-  'occupied' in object && 'lastEntry' in object;
+/** The same for a part of a room. */
+export type TAreaTracking = Match<{ $: 'trackedSubarea' }, TExclude, TSystem>;
+
+/** A door or window as a camera sees it, apart from any sensor there is. */
+export type TTrackedDoor = Match<{ $: 'trackedDoor' }, TExclude, TSystem>;
 
 export type TRFReadout = Match<{ $: 'rfReadout' }, TExclude, TSystem>;
 

@@ -5,7 +5,6 @@ import { FunctionComponent } from 'preact';
 import { AnyObject } from '../../api.js';
 import { PageObjectContext } from '../../hooks/use-object-name.js';
 import {
-  isRoomTracking,
   isTrackedCameras,
   isTrackedHome,
   isTrackedPerson,
@@ -27,6 +26,7 @@ import { OpenSensor } from './open-sensor.js';
 import { OriginSection } from './origin.js';
 import { RFReadout } from './rf-readout.js';
 import { Sun } from './sun.js';
+import { Dishwasher, TrackedDoor } from './tracked.js';
 import { TrackedCameras, TrackedHome, TrackedPerson } from './tracker.js';
 import { Trigger } from './trigger.js';
 
@@ -38,7 +38,6 @@ const DetailsByKind: FunctionComponent<{
     return <Device device={object as TDevice} />;
   }
 
-  if (isRoomTracking(object)) return <Occupancy tracking={object} />;
   if (isTrackedCameras(object)) return <TrackedCameras cameras={object} />;
   if (isTrackedHome(object)) return <TrackedHome home={object} />;
   if (isTrackedPerson(object)) return <TrackedPerson person={object} />;
@@ -99,6 +98,19 @@ const DetailsByKind: FunctionComponent<{
     case 'dryer':
     case 'washer': {
       return <Appliance appliance={object} />;
+    }
+
+    case 'dishwasher': {
+      return <Dishwasher dishwasher={object} />;
+    }
+
+    case 'trackedDoor': {
+      return <TrackedDoor door={object} />;
+    }
+
+    case 'trackedRoom':
+    case 'trackedSubarea': {
+      return <Occupancy tracking={object} />;
     }
 
     case 'rfReadout': {

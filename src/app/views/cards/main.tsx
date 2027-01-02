@@ -12,7 +12,6 @@ import {
   useSectionLayout,
 } from '../../hooks/use-card-layout.js';
 import {
-  isRoomTracking,
   isTrackedCameras,
   isTrackedHome,
   isTrackedPerson,
@@ -29,20 +28,12 @@ import { MediaCard } from './media.js';
 import { BinarySensorCard, NumericSensorCard } from './sensors.js';
 import { OccupancyCard, SunCard } from './surroundings.js';
 import { AutomationCard, OffTimerCard } from './timers.js';
+import { DishwasherCard, TrackedDoorCard } from './tracked.js';
 import { CamerasCard, HomeCard, PersonCard } from './tracker.js';
 
 // eslint-disable-next-line complexity
 const getCard = (object: AnyObject): VNode | null => {
   const key = getId(object);
-
-  if (isRoomTracking(object)) {
-    return (
-      <OccupancyCard
-        key={key}
-        tracking={object}
-      />
-    );
-  }
 
   if (isTrackedCameras(object)) {
     return (
@@ -166,6 +157,34 @@ const getCard = (object: AnyObject): VNode | null => {
         <ApplianceCard
           key={key}
           appliance={object}
+        />
+      );
+    }
+
+    case 'dishwasher': {
+      return (
+        <DishwasherCard
+          key={key}
+          dishwasher={object}
+        />
+      );
+    }
+
+    case 'trackedDoor': {
+      return (
+        <TrackedDoorCard
+          key={key}
+          door={object}
+        />
+      );
+    }
+
+    case 'trackedRoom':
+    case 'trackedSubarea': {
+      return (
+        <OccupancyCard
+          key={key}
+          tracking={object}
         />
       );
     }

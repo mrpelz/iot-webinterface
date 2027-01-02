@@ -48,6 +48,12 @@ export const getName = (name: string): string =>
         .map((word) => capitalize(word))
         .join(' ');
 
+/** What the tracker calls a state, e.g. `half-open`. */
+export const getStateName = (state: string): string =>
+  getName(
+    state.replaceAll(/-./g, (separated) => separated.slice(1).toUpperCase()),
+  );
+
 /** What something is good for, if there is a text for it. */
 export const getDescription = (key: string): string | undefined => {
   const description = `${key}Description`;

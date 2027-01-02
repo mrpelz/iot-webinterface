@@ -152,7 +152,7 @@ const sortPeople = (people: LocatedPerson[]) =>
  * belong to the others.
  */
 export const getPeopleInRoom = (
-  room: RoomName,
+  room: RoomName | null,
   people: unknown,
   unknown: number | null | undefined,
 ): LocatedPerson[] => {

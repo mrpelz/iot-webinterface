@@ -4,21 +4,21 @@ import { FunctionComponent } from 'preact';
 import { useOccupancy } from '../../hooks/use-occupancy.js';
 import { useSun } from '../../hooks/use-sun.js';
 import { sunIcons } from '../../icons.js';
-import { TRoomTracking, TSun } from '../../objects.js';
+import { TAreaTracking, TRoomTracking, TSun } from '../../objects.js';
 import { t } from '../../state/translation.js';
 import { DetailsButton } from './details-button.js';
 import { CardItem } from './item.js';
 import { getCardProps } from './props.js';
 
-export const OccupancyCard: FunctionComponent<{ tracking: TRoomTracking }> = ({
-  tracking,
-}) => {
+export const OccupancyCard: FunctionComponent<{
+  tracking: TAreaTracking | TRoomTracking;
+}> = ({ tracking }) => {
   const { isOccupied = false, states } = useOccupancy(tracking);
 
   return (
     <CardItem
-      // for more than one name
-      defaultSize="2x1"
+      // for more than one name, which is rare in a part of a room
+      defaultSize={tracking.$ === 'trackedRoom' ? '2x1' : '1x1'}
       object={tracking}
       supportedSizes={cardSizes.binaryDisplay}
     >

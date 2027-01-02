@@ -11,7 +11,6 @@ import { useMemo } from 'preact/hooks';
 import { useTypedEmitter } from '../../hooks/use-api.js';
 import { getValueLabel } from '../../hooks/use-sensor.js';
 import {
-  isRoomTracking,
   isTrackedCameras,
   isTrackedHome,
   isTrackedPerson,
@@ -91,6 +90,7 @@ const shownValues: Record<string, string[]> = {
       (key) => `${name}.${key}`,
     ),
   ),
+  dishwasher: ['door', 'running', 'sign'],
   door: OPEN_SENSOR,
   dryer: APPLIANCE,
   hmmdMotion: BINARY_SENSOR,
@@ -143,15 +143,18 @@ const shownValues: Record<string, string[]> = {
     'main',
   ],
   temperature: NUMERIC_SENSOR,
-  tracking: [
+  trackedDoor: ['lastPassedBy', 'occluded', 'raw', 'since', 'state'],
+  trackedRoom: [
     'confidence',
     'lastEntry',
     'lastExit',
+    'motion',
     'occupied',
     'people',
     'since',
     'unknown',
   ],
+  trackedSubarea: ['confidence', 'motion', 'occupied', 'people', 'since'],
   triggerElement: ['lastSeen'],
   tvoc: NUMERIC_SENSOR,
   washer: APPLIANCE,
@@ -159,8 +162,7 @@ const shownValues: Record<string, string[]> = {
 };
 
 const getKind = (object: object) => {
-  // what the tracker knows has no `$`
-  if (isRoomTracking(object)) return 'tracking';
+  // excluded from what the kinds are known of, or without a `$`
   if (isTrackedCameras(object)) return 'cameras';
   if (isTrackedHome(object)) return 'home';
   if (isTrackedPerson(object)) return 'person';
