@@ -3,11 +3,10 @@ import './stream.css';
 import { sfArrowDownRightAndArrowUpLeft } from '@bradleyhodges/sfsymbols/sfArrowDownRightAndArrowUpLeft';
 import { sfArrowUpLeftAndArrowDownRight } from '@bradleyhodges/sfsymbols/sfArrowUpLeftAndArrowDownRight';
 import { sfInsetFilledBottomrightRectangle } from '@bradleyhodges/sfsymbols/sfInsetFilledBottomrightRectangle';
-import { sfPauseFill } from '@bradleyhodges/sfsymbols/sfPauseFill';
 import { ActivityIndicator, Symbol, Typography } from '@mrpelz/uikit-ish';
 import { Signal } from '@preact/signals';
 import { ComponentChildren, FunctionComponent, RefObject } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 
 import { useFullscreen } from '../hooks/use-fullscreen.js';
 import { useInView } from '../hooks/use-in-view.js';
@@ -26,6 +25,15 @@ import { t } from '../state/translation.js';
 import { isVisible$ } from '../state/visibility.js';
 import { KnownMetadata } from '../util/stream-metadata.js';
 import { Readable } from './readable.js';
+
+/** In fullscreen, there is only the picture at first, as on iOS. */
+const useActionsShown = (isFullscreen: boolean) => {
+  const [areShown, setShown] = useState(false);
+
+  useEffect(() => setShown(false), [isFullscreen]);
+
+  return [areShown, () => setShown((wereShown) => !wereShown)] as const;
+};
 
 /** Shows a stream elsewhere than on the page, once it has a picture. */
 const Actions: FunctionComponent<{
@@ -100,8 +108,8 @@ const StreamText: FunctionComponent<{
 
 /**
  * What a camera sees right now. It runs as long as it can be seen, a press
- * pauses it. Until there is a picture, a still is shown if there are any.
- * `children` is what there is to tell about the picture, below it.
+ * brings it into fullscreen. Until there is a picture, a still is shown if there
+ * are any. `children` is what there is to tell about the picture, below it.
  */
 export const Stream: FunctionComponent<{
   isPortrait?: boolean;
@@ -129,24 +137,24 @@ export const Stream: FunctionComponent<{
   title,
 }) => {
   const [aspectRatio, setAspectRatio] = useState(16 / 9);
-  const [isPaused, setPaused] = useState(false);
 
   const screenRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [isFullscreen, toggleFullscreen] = useFullscreen(screenRef);
+  const [areActionsShown, toggleActions] = useActionsShown(isFullscreen);
   const isPictureInPicture = useIsPictureInPicture(videoRef);
 
   const isInView = useInView(screenRef);
   // in fullscreen, it's also above the screensaver
   const isCovered = isScreensaverActive$.value && !isFullscreen;
   const isSeen = useIsShown() && isInView && !isCovered && isVisible$.value;
-  const isRunning = !isPaused && (isPictureInPicture || isSeen);
+  const isRunning = isPictureInPicture || isSeen;
 
   const isPlaying = useLiveVideo(videoRef, {
     isWanted: isRunning,
     metadata$,
-    src: isPaused ? undefined : src,
+    src,
   });
   useSubtitles(videoRef, subtitles, isPictureInPicture);
   const poster = useStill(still, isSeen && !isPlaying);
@@ -184,12 +192,12 @@ export const Stream: FunctionComponent<{
         </StreamText>
         {src ? (
           <button
-            aria-label={t(($) => $[isPaused ? 'play' : 'pause'])}
+            aria-expanded={isFullscreen ? areActionsShown : undefined}
+            aria-label={t(($) => $[isFullscreen ? 'controls' : 'fullscreen'])}
             className="stream-button"
             type="button"
-            onClick={() => setPaused((wasPaused) => !wasPaused)}
+            onClick={isFullscreen ? toggleActions : toggleFullscreen}
           >
-            {isPaused ? <Symbol icon={sfPauseFill} /> : null}
             {isRunning && !isPlaying ? (
               <ActivityIndicator
                 aria-label={t(($) => $.loading)}
@@ -198,7 +206,7 @@ export const Stream: FunctionComponent<{
             ) : null}
           </button>
         ) : null}
-        {title && (isPlaying || isFullscreen) ? (
+        {title && (isFullscreen ? areActionsShown : isPlaying) ? (
           <Actions
             isFullscreen={isFullscreen}
             videoRef={videoRef}

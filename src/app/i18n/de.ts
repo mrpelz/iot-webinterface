@@ -298,7 +298,6 @@ export const de: Record<keyof typeof en, string> = {
   overlayTrailsDescription:
     'Wo alle gerade waren, und der Weg derer, die gegangen sind.',
   page: 'Seite',
-  pause: 'Pausieren',
   paused: 'Pausiert',
   people: 'Personen',
   peopleCount_one: '{{count}} Person',
@@ -306,7 +305,6 @@ export const de: Record<keyof typeof en, string> = {
   persist: 'Persistieren',
   phase: 'Phase',
   pictureInPicture: 'Bild in Bild',
-  play: 'Abspielen',
   port: 'Port',
   position: 'Position',
   pressure: 'Druck',

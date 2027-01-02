@@ -300,7 +300,6 @@ export const en = {
   overlayTrailsDescription:
     'Where everyone has just been, and the way of those who have left.',
   page: 'Page',
-  pause: 'Pause',
   paused: 'Paused',
   people: 'People',
   peopleCount_one: '{{count}} person',
@@ -308,7 +307,6 @@ export const en = {
   persist: 'Persist',
   phase: 'Phase',
   pictureInPicture: 'Picture in Picture',
-  play: 'Play',
   port: 'Port',
   position: 'Position',
   pressure: 'Pressure',
