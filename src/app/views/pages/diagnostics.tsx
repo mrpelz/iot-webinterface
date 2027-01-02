@@ -19,9 +19,10 @@ import { TextKey } from '../../i18n/main.js';
 import { installationId, instanceId } from '../../main.js';
 import { RECONNECT_NOTIFIER } from '../../reload.js';
 import { isFocused$ } from '../../state/focus.js';
+import { mountedStacks$ } from '../../state/mounted-stacks.js';
 import { getHierarchyRoute } from '../../state/navigation.js';
 import { isScreensaverActive$ } from '../../state/screensaver.js';
-import { activeRoot$, pushRoute, stacks$ } from '../../state/stacks.js';
+import { activeRoot$, pushRoute, Stack, stacks$ } from '../../state/stacks.js';
 import { theme$ } from '../../state/theme.js';
 import { country$, language$, locale$, t } from '../../state/translation.js';
 import { isVisible$ } from '../../state/visibility.js';
@@ -133,6 +134,9 @@ const LocaleSection: FunctionComponent = () => (
   />
 );
 
+const getPaths = (stacks: readonly Stack[]) =>
+  stacks.map((stack) => getPath([...stack])).join('\n');
+
 export const Diagnostics: FunctionComponent = () => (
   <List.Root>
     <HierarchySection />
@@ -184,7 +188,8 @@ export const Diagnostics: FunctionComponent = () => (
       title="stacks"
       values={{
         active: activeRoot$.value,
-        open: stacks$.value.map((stack) => getPath([...stack])).join('\n'),
+        mounted: getPaths(mountedStacks$.value),
+        remembered: getPaths(stacks$.value),
       }}
     />
     <ValuesSection

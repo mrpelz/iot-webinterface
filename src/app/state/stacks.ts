@@ -10,8 +10,9 @@ import { setMenuVisible } from './menu.js';
  * each has a stack of its own), then any other routes, pages or `$id`s of
  * objects.
  *
- * A stack is kept when another one gets opened. Closing or resetting it is
- * up to the app.
+ * A stack is kept when another one gets opened, as long as there is something to
+ * come back to (see `mountedStacks$` for which of them are there as pages).
+ * Closing or resetting it is up to the app.
  */
 export type Stack = readonly [root: string, ...routes: string[]];
 
@@ -29,6 +30,22 @@ export const [previousRoot$, activeRoot$] = previous(setActiveRoot$);
 export const activeStack$ = computed(() =>
   stacks$.value.find(([root]) => root === activeRoot$.value),
 );
+
+// how far pages were scrolled, by root and index in their stack
+const scrollTops = new Map<string, number>();
+
+const getScrollKey = (root: string, index: number) => [root, index].join('/');
+
+export const getScrollTop = (root: string, index: number): number =>
+  scrollTops.get(getScrollKey(root, index)) ?? 0;
+
+export const setScrollTop = (
+  root: string,
+  index: number,
+  scrollTop: number,
+): void => {
+  scrollTops.set(getScrollKey(root, index), scrollTop);
+};
 
 const setStack = (stack: Stack): void => {
   const [root] = stack;
@@ -48,7 +65,18 @@ export const openStack = (root: string): void => {
   setActiveRoot$.value = root;
 };
 
+/** Forgets a stack there is nothing to come back to: at its root, at the top. */
+export const dropInitialStack = (root: string): void => {
+  setStacks$.value = setStacks$
+    .peek()
+    .filter(
+      ({ length, 0: other }) =>
+        other !== root || length > 1 || getScrollTop(root, 0) > 0,
+    );
+};
+
 export const closeStacks = (): void => {
+  scrollTops.clear();
   setStacks$.value = [];
   setActiveRoot$.value = undefined;
 };
@@ -59,6 +87,9 @@ export const cutStack = (root: string, index: number): void => {
   if (!stack || stack.length <= Math.max(1, index)) return;
 
   setStack([root, ...stack.slice(1, index)]);
+  for (let cut = Math.max(1, index); cut < stack.length; cut += 1) {
+    scrollTops.delete(getScrollKey(root, cut));
+  }
 };
 
 /**

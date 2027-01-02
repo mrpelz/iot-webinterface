@@ -16,7 +16,7 @@ import {
   Viewport,
 } from '@mrpelz/uikit-ish';
 import { ComponentChildren, FunctionComponent } from 'preact';
-import { useContext } from 'preact/hooks';
+import { useContext, useRef } from 'preact/hooks';
 
 import {
   EditingContext,
@@ -25,6 +25,7 @@ import {
   usePageLayout,
 } from '../../hooks/use-card-layout.js';
 import { RouteContext } from '../../hooks/use-route.js';
+import { useScrollRestoration } from '../../hooks/use-scroll-restoration.js';
 import { api } from '../../main.js';
 import {
   isSidebarOpen$,
@@ -108,6 +109,9 @@ export const Screen: FunctionComponent<{
   const isOnPicture = picture ? isLoaded(picture) : false;
   const isOnline = api.isWebsocketOnline$.value;
 
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  useScrollRestoration(scrollerRef);
+
   // the buttons for editing the cards of the page are in the toolbar
   const editing = useEditing();
   const pageLayout = usePageLayout();
@@ -148,6 +152,7 @@ export const Screen: FunctionComponent<{
           </Viewport.BlockStart>
           {overscroll}
           <Page.Root
+            ref={scrollerRef}
             // pulled down, it shows what's behind it (see `Viewport.Overscroll`)
             followsBounce
             background={isOnPicture ? 'none' : undefined}

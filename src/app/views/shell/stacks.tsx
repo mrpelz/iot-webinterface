@@ -7,6 +7,7 @@ import { useMemo } from 'preact/hooks';
 import { RouteContext } from '../../hooks/use-route.js';
 import { isTextKey } from '../../i18n/main.js';
 import { api } from '../../main.js';
+import { mountedStacks$ } from '../../state/mounted-stacks.js';
 import {
   getDevicesRoom,
   getHierarchyPath,
@@ -14,7 +15,7 @@ import {
   getSettingsPage,
   isPage,
 } from '../../state/navigation.js';
-import { activeRoot$, popRoute, stacks$ } from '../../state/stacks.js';
+import { activeRoot$, popRoute } from '../../state/stacks.js';
 import { getName, t } from '../../state/translation.js';
 import { getBackground } from '../../util/background.js';
 import { getPath } from '../../util/path.js';
@@ -165,12 +166,13 @@ const goBack = ({ reason }: NavigationBackEventDetails) => {
 };
 
 /**
- * All stacks, only the active one is shown. Where a swipe goes back: at the
- * edge of the page, and at that of the screen if the sidebar is in between.
+ * The stacks which are mounted, only the active one is shown. Where a swipe goes
+ * back: at the edge of the page, and at that of the screen if the sidebar is in
+ * between.
  */
 export const Stacks: FunctionComponent = () => (
   <>
-    {stacks$.value.map((stack) => {
+    {mountedStacks$.value.map((stack) => {
       const [root] = stack;
 
       return (
