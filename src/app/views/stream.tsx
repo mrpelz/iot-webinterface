@@ -166,8 +166,7 @@ export const Stream: FunctionComponent<{
   const isPictureInPicture = useIsPictureInPicture(videoRef);
 
   const isInView = useInView(screenRef);
-  // in fullscreen, it's also above the screensaver
-  const isCovered = isScreensaverActive$.value && !isFullscreen;
+  const isCovered = isScreensaverActive$.value;
   const isSeen = useIsShown() && isInView && !isCovered && isVisible$.value;
   const isRunning = isPictureInPicture || isSeen;
 

@@ -2,6 +2,7 @@ import { effect, signal } from '@preact/signals';
 
 import { flags$ } from '../util/flags.js';
 import { readOnly } from '../util/signal.js';
+import { isInhibited$ } from './inhibition.js';
 import { isVisible$ } from './visibility.js';
 
 const setIsScreensaverActive$ = signal(flags$.screensaverEnable.value);
@@ -19,8 +20,7 @@ export const setScreensaverActive = (active: boolean): void => {
 };
 
 effect(() => {
-  const isVisible = isVisible$.value;
-  if (isVisible) return;
+  if (isVisible$.value || isInhibited$.value) return;
 
   setScreensaverActive(true);
 });

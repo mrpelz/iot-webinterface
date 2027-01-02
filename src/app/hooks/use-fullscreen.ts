@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 
 import { isFullscreen$ } from '../state/fullscreen.js';
 import { useIsShown } from './use-route.js';
+import { useScreensaverInhibition } from './use-screensaver-inhibition.js';
 import { useSwipeAway } from './use-swipe-away.js';
 
 const enter = (element: HTMLElement, isCompact: boolean) => {
@@ -69,6 +70,8 @@ export const useFullscreen = (
       isFullscreen$.value = false;
     };
   }, [isFullscreen]);
+
+  useScreensaverInhibition(isFullscreen);
 
   // e.g. by going back with a gesture of the browser
   useEffect(() => {

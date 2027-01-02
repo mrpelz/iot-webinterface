@@ -1,14 +1,19 @@
 import { computed, effect, signal } from '@preact/signals';
 
 import { flags$ } from '../util/flags.js';
+import { readOnly } from '../util/signal.js';
+import { isInhibited$ } from './inhibition.js';
 
 const getBrowserVisibility = () => document.visibilityState === 'visible';
 
-const isBrowserVisible$ = signal(getBrowserVisibility());
+const setIsBrowserVisible$ = signal(getBrowserVisibility());
 document.addEventListener(
   'visibilitychange',
-  () => (isBrowserVisible$.value = getBrowserVisibility()),
+  () => (setIsBrowserVisible$.value = getBrowserVisibility()),
 );
+
+/** Whether the app can be seen, also if nobody seems to be there. */
+export const isBrowserVisible$ = readOnly(setIsBrowserVisible$);
 
 // what someone does, all of it restarts the timeout
 const EVENTS = [
@@ -23,7 +28,10 @@ const EVENTS = [
 const setIsInteracting$ = signal(true);
 
 effect(() => {
-  const inactivityTimeout = flags$.inactivityTimeout.value;
+  // afterwards, it starts from zero
+  const inactivityTimeout = isInhibited$.value
+    ? null
+    : flags$.inactivityTimeout.value;
 
   const listenerAbort = new AbortController();
 
