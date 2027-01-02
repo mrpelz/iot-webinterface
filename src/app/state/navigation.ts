@@ -264,6 +264,7 @@ const SETTINGS = 'settings';
 
 const settingsPages = [
   'accessibility',
+  'globalStreams',
   'screensaver',
   'streamOverlays',
 ] as const;

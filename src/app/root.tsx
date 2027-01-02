@@ -1,6 +1,7 @@
 import './root.css';
 import './hooks/use-api.js';
 import './state/focus.js';
+import './state/global-streams.js';
 import './state/menu.js';
 import './state/navigation.js';
 import './state/screensaver.js';

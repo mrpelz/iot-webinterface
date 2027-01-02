@@ -5,6 +5,7 @@ import { SettingsPage as Page } from '../../state/navigation.js';
 import { textSizes } from '../../state/settings.js';
 import { flags$ } from '../../util/flags.js';
 import { ChoiceItem, FlagItem } from './settings-items.js';
+import { StreamSelection } from './settings-streams.js';
 
 const Accessibility: FunctionComponent = () => (
   <List.Section>
@@ -71,6 +72,16 @@ const StreamOverlays: FunctionComponent = () => (
   </List.Section>
 );
 
+/** The streams on “Global”, one of them or a carousel. */
+const GlobalStreams: FunctionComponent = () => (
+  <StreamSelection
+    ids={flags$.globalStreams.value ?? []}
+    onChange={(ids) => {
+      flags$.globalStreams.value = ids;
+    }}
+  />
+);
+
 const Screensaver: FunctionComponent = () => (
   <List.Section>
     <List.Group>
@@ -90,6 +101,7 @@ const Screensaver: FunctionComponent = () => (
 
 const pages = {
   accessibility: Accessibility,
+  globalStreams: GlobalStreams,
   screensaver: Screensaver,
   streamOverlays: StreamOverlays,
 } satisfies Record<Page, FunctionComponent>;

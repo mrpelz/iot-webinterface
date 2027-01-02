@@ -20,7 +20,7 @@ export type Flags = {
   contrast: string | null;
   debug: boolean;
   differentiateWithoutColor: boolean;
-  hallwayStreamEnable: boolean;
+  globalStreams: readonly string[] | null;
   inactivityTimeout: number | null;
   language: string | null;
   motionEffects: string | null;

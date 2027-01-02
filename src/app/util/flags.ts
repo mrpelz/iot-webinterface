@@ -12,7 +12,7 @@ const defaultFlags: Flags = {
   contrast: null,
   debug: false,
   differentiateWithoutColor: false,
-  hallwayStreamEnable: false,
+  globalStreams: null,
   inactivityTimeout: null,
   language: null,
   motionEffects: null,
@@ -93,6 +93,14 @@ export const flagsLoaded = Promise.all(
 )
   .catch()
   .then(() => undefined);
+
+/** What was set for a flag that isn't there anymore. It's only told once. */
+export const takeOldFlag = async (key: string): Promise<unknown> => {
+  const value = await get(key, store);
+  await del(key, store);
+
+  return value;
+};
 
 addEventListener('hashchange', ({ newURL }) => {
   for (const [key_, payload] of new URLSearchParams(

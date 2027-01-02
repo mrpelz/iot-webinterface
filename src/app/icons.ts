@@ -241,6 +241,13 @@ export const objectIcons: Record<string, CardIcon> = {
 };
 
 /** The sun, by how far it is above or below the horizon. */
+/** By where a stream comes from. */
+export const streamIcons = {
+  camera: sfVideo,
+  person: sfPerson,
+  tracker: sfFigureWalkMotion,
+} as const satisfies Record<string, SymbolIcon>;
+
 export const sunIcons = {
   astronomicalTwilight: sfMoonStars,
   civilTwilight: sfSunHorizon,

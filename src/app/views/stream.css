@@ -196,6 +196,9 @@ body:has(.stream-screen[data-fullscreen]:not([data-swiping])) {
 
 .stream-carousel .stream {
   max-width: var(--stream-carousel-width);
+
+  /* all of them are as high, also those of people */
+  aspect-ratio: 16 / 9;
   margin-inline: 16px;
 }
 

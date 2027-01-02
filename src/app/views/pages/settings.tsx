@@ -86,10 +86,6 @@ const NavigationSection: FunctionComponent = () => {
             />
           ))}
         </SelectItem>
-        <FlagItem
-          flag="hallwayStreamEnable"
-          i18nKey="enableCameras"
-        />
         <TextItem
           i18nKey="inactivityTimeout"
           inputMode="numeric"
@@ -111,6 +107,11 @@ const NavigationSection: FunctionComponent = () => {
 const PagesSection: FunctionComponent = () => (
   <List.Section>
     <List.Group>
+      <LinkItem
+        detail={flags$.globalStreams.value?.length || t(($) => $.off)}
+        i18nKey="globalStreams"
+        route={getSettingsRoute('globalStreams')}
+      />
       <LinkItem
         i18nKey="streamOverlays"
         route={getSettingsRoute('streamOverlays')}
