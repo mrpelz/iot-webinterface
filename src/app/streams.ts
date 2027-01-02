@@ -4,6 +4,8 @@ import { getName } from './state/translation.js';
 // those of the household, guests and strangers come and go
 const members = ['mrpelz', 'tsia'] as const;
 
+export const streamKinds = ['camera', 'tracker', 'person'] as const;
+
 /** A stream which can be chosen to be shown somewhere. */
 export type StreamSource = { id: string } & (
   | { camera: Camera; kind: 'camera' }
@@ -59,3 +61,6 @@ export const getStreamKey = (source: StreamSource): string | undefined => {
     }
   }
 };
+
+export const getFullStreamName = (source: StreamSource): string =>
+  [getStreamName(source), getStreamKey(source) ?? []].flat().join(' · ');

@@ -31,8 +31,12 @@ export type Flags = {
   overlayPeople: boolean;
   overlayTrails: boolean;
   region: string | null;
+  screensaverContent: 'grid' | 'map' | 'room' | 'stream';
   screensaverEnable: boolean;
+  screensaverGrid: readonly string[] | null;
+  screensaverRoom: string;
   screensaverRotateMap: boolean;
+  screensaverStream: string;
   startPage: string | null;
   textSize: string | null;
   theme: string | null;

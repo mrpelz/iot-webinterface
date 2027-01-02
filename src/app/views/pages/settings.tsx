@@ -15,7 +15,7 @@ import {
   staticPages,
 } from '../../state/navigation.js';
 import { themes } from '../../state/theme.js';
-import { language$, t } from '../../state/translation.js';
+import { getName, language$, t } from '../../state/translation.js';
 import { swProxy } from '../../sw.js';
 import { clear, flags$ } from '../../util/flags.js';
 import { baseUrl } from '../../util/path.js';
@@ -117,9 +117,13 @@ const PagesSection: FunctionComponent = () => (
         route={getSettingsRoute('streamOverlays')}
       />
       <LinkItem
-        detail={t(($) => $[flags$.screensaverEnable.value ? 'on' : 'off'])}
         i18nKey="screensaver"
         route={getSettingsRoute('screensaver')}
+        detail={getName(
+          flags$.screensaverEnable.value
+            ? flags$.screensaverContent.value
+            : 'off',
+        )}
       />
     </List.Group>
   </List.Section>

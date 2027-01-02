@@ -3,7 +3,13 @@ import './map.css';
 import { ensureKeys } from '@mrpelz/misc-utils/oop';
 import { ActivityIndicator, useAnchorSize } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'preact/hooks';
 
 import { serialized } from '../../api.js';
 import { getLampColor } from '../../colors.js';
@@ -313,15 +319,17 @@ const LiveMap: FunctionComponent<{
   );
 };
 
-/** The map only to be looked at. */
-export const PassiveMap: FunctionComponent<{ isRotating: boolean }> = ({
-  isRotating,
-}) => (
+/** The map, or a room on it, only to be looked at. */
+export const PassiveMap: FunctionComponent<{
+  isRotating: boolean;
+  room?: RoomName;
+}> = ({ isRotating, room }) => (
   <LiveMap
     options={useMemo(
       () => ({ isInteractive: false, isRotating }),
       [isRotating],
     )}
+    onChange={useCallback((scene?: MapScene) => scene?.focus(room), [room])}
   />
 );
 

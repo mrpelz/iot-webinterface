@@ -845,11 +845,15 @@ export const showMap = async (
   const focus = (room?: RoomName) => {
     focused = room;
     // it's told by what covers the map, and would only be in the way
-    for (const { label, name } of rooms) label.hidden = name === room;
+    for (const { label, name } of rooms) {
+      label.hidden = isInteractive && name === room;
+    }
     hasFocused = true;
 
     setTurned(false);
     aim();
+    // nobody sees the way there, and turning by itself, it would never arrive
+    if (!isInteractive) fly(1);
   };
 
   let isCoverKnown = false;

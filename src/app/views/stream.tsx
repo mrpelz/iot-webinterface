@@ -5,8 +5,13 @@ import { sfArrowUpLeftAndArrowDownRight } from '@bradleyhodges/sfsymbols/sfArrow
 import { sfInsetFilledBottomrightRectangle } from '@bradleyhodges/sfsymbols/sfInsetFilledBottomrightRectangle';
 import { ActivityIndicator, Symbol, Typography } from '@mrpelz/uikit-ish';
 import { Signal } from '@preact/signals';
-import { ComponentChildren, FunctionComponent, RefObject } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import {
+  ComponentChildren,
+  createContext,
+  FunctionComponent,
+  RefObject,
+} from 'preact';
+import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 
 import { useFullscreen } from '../hooks/use-fullscreen.js';
 import { useInView } from '../hooks/use-in-view.js';
@@ -22,9 +27,12 @@ import { useSubtitles } from '../hooks/use-subtitles.js';
 import { TextKey } from '../i18n/main.js';
 import { isScreensaverActive$ } from '../state/screensaver.js';
 import { t } from '../state/translation.js';
-import { isVisible$ } from '../state/visibility.js';
+import { isBrowserVisible$, isVisible$ } from '../state/visibility.js';
 import { KnownMetadata } from '../util/stream-metadata.js';
 import { Readable } from './readable.js';
+
+/** Streams in there are only looked at, also while nobody touches anything. */
+export const PassiveStreams = createContext(false);
 
 /** In fullscreen, there is only the picture at first, as on iOS. */
 const useActionsShown = (isFullscreen: boolean) => {
@@ -33,6 +41,16 @@ const useActionsShown = (isFullscreen: boolean) => {
   useEffect(() => setShown(false), [isFullscreen]);
 
   return [areShown, () => setShown((wereShown) => !wereShown)] as const;
+};
+
+const useIsSeen = (ref: RefObject<Element | null>, isPassive: boolean) => {
+  const isShown = useIsShown();
+  const isInView = useInView(ref);
+
+  const isUsed = isVisible$.value && !isScreensaverActive$.value;
+  const isBrowserVisible = isBrowserVisible$.value;
+
+  return isShown && isInView && (isPassive ? isBrowserVisible : isUsed);
 };
 
 /** Shows a stream elsewhere than on the page, once it has a picture. */
@@ -165,9 +183,8 @@ export const Stream: FunctionComponent<{
   const [areActionsShown, toggleActions] = useActionsShown(isFullscreen);
   const isPictureInPicture = useIsPictureInPicture(videoRef);
 
-  const isInView = useInView(screenRef);
-  const isCovered = isScreensaverActive$.value;
-  const isSeen = useIsShown() && isInView && !isCovered && isVisible$.value;
+  const isPassive = useContext(PassiveStreams);
+  const isSeen = useIsSeen(screenRef, isPassive);
   const isRunning = isPictureInPicture || isSeen;
 
   const isPlaying = useLiveVideo(videoRef, {
@@ -215,23 +232,24 @@ export const Stream: FunctionComponent<{
         >
           {children}
         </StreamText>
-        {src ? (
+        {src && isRunning && !isPlaying ? (
+          <div className="stream-loading">
+            <ActivityIndicator
+              aria-label={t(($) => $.loading)}
+              color="white"
+            />
+          </div>
+        ) : null}
+        {src && !isPassive ? (
           <button
             aria-expanded={isFullscreen ? areActionsShown : undefined}
             aria-label={t(($) => $[isFullscreen ? 'controls' : 'fullscreen'])}
             className="stream-button"
             type="button"
             onClick={isFullscreen ? toggleActions : toggleFullscreen}
-          >
-            {isRunning && !isPlaying ? (
-              <ActivityIndicator
-                aria-label={t(($) => $.loading)}
-                color="white"
-              />
-            ) : null}
-          </button>
+          />
         ) : null}
-        {title && (isFullscreen ? areActionsShown : isPlaying) ? (
+        {!isPassive && title && (isFullscreen ? areActionsShown : isPlaying) ? (
           <Actions
             isFullscreen={isFullscreen}
             videoRef={videoRef}

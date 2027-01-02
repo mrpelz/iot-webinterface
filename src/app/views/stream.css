@@ -78,7 +78,7 @@ body:has(.stream-screen[data-fullscreen]:not([data-swiping])) {
 }
 
 .stream-screen[data-swiping]
-  > :is(.stream-actions, .stream-caption, .stream-info) {
+  > :is(.stream-actions, .stream-caption, .stream-info, .stream-loading) {
   display: none;
 }
 
@@ -134,17 +134,21 @@ body:has(.stream-screen[data-fullscreen]:not([data-swiping])) {
   inset-block-end: 0;
 }
 
-.stream-button {
+.stream-loading {
   position: absolute;
   display: grid;
+  inset: 0;
+  place-items: center;
+}
+
+/* All of it, the actions are above. */
+.stream-button {
+  position: absolute;
   padding: 0;
   border: none;
   background: none;
-  color: inherit;
   cursor: pointer;
-  font-size: 40px;
   inset: 0;
-  place-items: center;
 }
 
 .stream-actions {

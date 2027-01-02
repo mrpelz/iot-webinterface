@@ -1,9 +1,24 @@
-import { List } from '@mrpelz/uikit-ish';
-import { FunctionComponent } from 'preact';
+import { List, Menu } from '@mrpelz/uikit-ish';
+import { Fragment, FunctionComponent } from 'preact';
 
-import { SettingsPage as Page } from '../../state/navigation.js';
+import type { Flags } from '../../../common/types.js';
+import {
+  RoomName,
+  rooms$,
+  SettingsPage as Page,
+} from '../../state/navigation.js';
 import { textSizes } from '../../state/settings.js';
+import { t } from '../../state/translation.js';
+import {
+  cameraStreams,
+  getFullStreamName,
+  getStreamSources,
+  streamKinds,
+  streamSources,
+} from '../../streams.js';
 import { flags$ } from '../../util/flags.js';
+import { Option, SelectItem } from '../items.js';
+import { mapRooms } from './map-rooms.js';
 import { ChoiceItem, FlagItem } from './settings-items.js';
 import { StreamSelection } from './settings-streams.js';
 
@@ -82,22 +97,145 @@ const GlobalStreams: FunctionComponent = () => (
   />
 );
 
-const Screensaver: FunctionComponent = () => (
-  <List.Section>
-    <List.Group>
-      <FlagItem
-        flag="screensaverEnable"
-        i18nKey="enableScreensaver"
-      />
-      {flags$.screensaverEnable.value ? (
-        <FlagItem
-          flag="screensaverRotateMap"
-          i18nKey="rotateMap"
+const RotateItem: FunctionComponent = () => (
+  <FlagItem
+    flag="screensaverRotateMap"
+    i18nKey="rotateMap"
+  />
+);
+
+const RoomItem: FunctionComponent = () => {
+  const rooms = (rooms$.value ?? []).filter(({ $ }) => mapRooms[$ as RoomName]);
+
+  return (
+    <SelectItem
+      i18nKey="room"
+      value={flags$.screensaverRoom.value}
+      onChange={(value) => {
+        flags$.screensaverRoom.value = value;
+      }}
+    >
+      {rooms.map(({ $ }) => (
+        <Option
+          key={$}
+          value={$}
+        />
+      ))}
+    </SelectItem>
+  );
+};
+
+type ScreensaverContent = Flags['screensaverContent'];
+
+const contents = [
+  'map',
+  'room',
+  'stream',
+  'grid',
+] as const satisfies readonly ScreensaverContent[];
+
+const StreamItem: FunctionComponent = () => {
+  const { value: id } = flags$.screensaverStream;
+  const [chosen] = getStreamSources([id]);
+
+  return (
+    <SelectItem
+      i18nKey="stream"
+      label={chosen && getFullStreamName(chosen)}
+      value={id}
+      onChange={(value) => {
+        flags$.screensaverStream.value = value;
+      }}
+    >
+      {streamKinds.map((kind, index) => (
+        <Fragment key={kind}>
+          {index > 0 ? <Menu.Separator /> : null}
+          <Menu.Group>
+            <Menu.GroupLabel>{t(($) => $[kind])}</Menu.GroupLabel>
+            {streamSources
+              .filter((source) => source.kind === kind)
+              .map((source) => (
+                <Option
+                  key={source.id}
+                  value={source.id}
+                >
+                  {getFullStreamName(source)}
+                </Option>
+              ))}
+          </Menu.Group>
+        </Fragment>
+      ))}
+    </SelectItem>
+  );
+};
+
+/** What belongs to the chosen content. */
+const ContentItems: FunctionComponent = () => {
+  switch (flags$.screensaverContent.value) {
+    case 'room': {
+      return (
+        <>
+          <RoomItem />
+          <RotateItem />
+        </>
+      );
+    }
+    case 'stream': {
+      return <StreamItem />;
+    }
+    case 'grid': {
+      return null;
+    }
+    default: {
+      return <RotateItem />;
+    }
+  }
+};
+
+const Screensaver: FunctionComponent = () => {
+  const { value: isEnabled } = flags$.screensaverEnable;
+  const { value: content } = flags$.screensaverContent;
+
+  return (
+    <>
+      <List.Section>
+        <List.Group>
+          <FlagItem
+            flag="screensaverEnable"
+            i18nKey="enableScreensaver"
+          />
+          {isEnabled ? (
+            <>
+              <SelectItem
+                i18nKey="content"
+                value={content}
+                onChange={(value) => {
+                  flags$.screensaverContent.value = value as ScreensaverContent;
+                }}
+              >
+                {contents.map((value) => (
+                  <Option
+                    key={value}
+                    value={value}
+                  />
+                ))}
+              </SelectItem>
+              <ContentItems />
+            </>
+          ) : null}
+        </List.Group>
+      </List.Section>
+      {isEnabled && content === 'grid' ? (
+        <StreamSelection
+          ids={flags$.screensaverGrid.value ?? cameraStreams}
+          onChange={(ids) => {
+            flags$.screensaverGrid.value = ids;
+          }}
         />
       ) : null}
-    </List.Group>
-  </List.Section>
-);
+    </>
+  );
+};
 
 const pages = {
   accessibility: Accessibility,

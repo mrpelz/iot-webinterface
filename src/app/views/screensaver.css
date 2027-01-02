@@ -25,3 +25,39 @@
   inset-block-start: calc(16px + var(--uikit-safe-area-inset-top, 0px));
   inset-inline-start: calc(16px + var(--uikit-safe-area-inset-left, 0px));
 }
+
+.screensaver-streams {
+  display: grid;
+  height: 100%;
+  container-type: size;
+  place-content: center;
+}
+
+.screensaver-grid {
+  /* as large as it can be, all of them being 16:9 */
+  --width: min(100cqw / var(--columns), 100cqh / var(--rows) * 16 / 9);
+
+  display: flex;
+  width: calc(var(--width) * var(--columns));
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.screensaver-stream {
+  /* not wrapped too early as it's rounded */
+  width: calc(var(--width) - 0.1px);
+  aspect-ratio: 16 / 9;
+}
+
+.screensaver-stream .stream {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: none;
+}
+
+/* The time is where they usually are. */
+.screensaver-streams .screensaver-stream .stream .stream-caption {
+  justify-items: end;
+  padding-inline-end: 16px;
+}
