@@ -20,8 +20,8 @@ import { tiles } from '../../tiles.js';
 import { flags$ } from '../../util/flags.js';
 import { Option, SelectItem } from '../items.js';
 import { mapRooms } from './map-rooms.js';
-import { ChoiceItem, FlagItem } from './settings-items.js';
-import { ClockItem, TileSelection } from './settings-tiles.js';
+import { ChoiceItem, FlagItem, ResetSection } from './settings-items.js';
+import { TileSelection } from './settings-tiles.js';
 
 const Accessibility: FunctionComponent = () => (
   <List.Section>
@@ -90,13 +90,17 @@ const StreamOverlays: FunctionComponent = () => (
 
 /** The streams on “Global”, one of them or a carousel. */
 const GlobalStreams: FunctionComponent = () => (
-  <TileSelection
-    ids={flags$.globalStreams.value ?? []}
-    tiles={streamSources}
-    onChange={(ids) => {
-      flags$.globalStreams.value = ids;
-    }}
-  />
+  <>
+    <TileSelection
+      ids={flags$.globalStreams.value ?? []}
+      tiles={streamSources}
+      onChange={(ids) => {
+        // nothing is the default
+        flags$.globalStreams.value = ids.length > 0 ? ids : null;
+      }}
+    />
+    <ResetSection flags={['globalStreams']} />
+  </>
 );
 
 const RotateItem: FunctionComponent = () => (
@@ -194,6 +198,16 @@ const ContentItems: FunctionComponent = () => {
   }
 };
 
+// all but whether there is one at all
+const screensaverFlags = [
+  'screensaverClock',
+  'screensaverContent',
+  'screensaverGrid',
+  'screensaverRoom',
+  'screensaverRotateMap',
+  'screensaverStream',
+] as const;
+
 const Screensaver: FunctionComponent = () => {
   const { value: isEnabled } = flags$.screensaverEnable;
   const { value: content } = flags$.screensaverContent;
@@ -233,14 +247,20 @@ const Screensaver: FunctionComponent = () => {
       </List.Section>
       {isEnabled && content === 'grid' ? (
         <TileSelection
-          first={flags$.screensaverClock.value ? <ClockItem /> : null}
           ids={flags$.screensaverGrid.value ?? cameraStreams}
           tiles={tiles}
+          clock={{
+            isShown: flags$.screensaverClock.value,
+            onChange: (isShown) => {
+              flags$.screensaverClock.value = isShown;
+            },
+          }}
           onChange={(ids) => {
             flags$.screensaverGrid.value = ids;
           }}
         />
       ) : null}
+      {isEnabled ? <ResetSection flags={screensaverFlags} /> : null}
     </>
   );
 };

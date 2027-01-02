@@ -1,10 +1,11 @@
-import { Menu } from '@mrpelz/uikit-ish';
+import { List, Menu } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
 import type { Flags } from '../../../common/types.js';
 import { TextKey } from '../../i18n/main.js';
-import { flags$ } from '../../util/flags.js';
-import { Option, SelectItem, SwitchItem } from '../items.js';
+import { t } from '../../state/translation.js';
+import { areChanged, flags$, resetFlags } from '../../util/flags.js';
+import { ButtonItem, Option, SelectItem, SwitchItem } from '../items.js';
 
 /** Nothing is chosen. */
 export const AUTO = 'auto';
@@ -51,3 +52,17 @@ export const ChoiceItem: FunctionComponent<{
     ))}
   </SelectItem>
 );
+
+/** Sets everything on a page back, as long as there is something to be. */
+export const ResetSection: FunctionComponent<{
+  flags: readonly (keyof Flags)[];
+}> = ({ flags }) =>
+  areChanged(flags) ? (
+    <List.Section>
+      <List.Group>
+        <ButtonItem onClick={() => resetFlags(flags)}>
+          {t(($) => $.resetToDefault)}
+        </ButtonItem>
+      </List.Group>
+    </List.Section>
+  ) : null;

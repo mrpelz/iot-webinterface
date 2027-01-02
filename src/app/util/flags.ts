@@ -99,6 +99,16 @@ export const flagsLoaded = Promise.all(
   .catch()
   .then(() => undefined);
 
+/** Whether something else than the default was chosen. */
+export const areChanged = (keys: readonly (keyof Flags)[]): boolean =>
+  keys.some((key) => isMeaningfulValue(key, flags$[key].value));
+
+export const resetFlags = (keys: readonly (keyof Flags)[]): void => {
+  for (const key of keys) {
+    (flags$[key] as Signal<unknown>).value = defaultFlags[key];
+  }
+};
+
 /** What was set for a flag that isn't there anymore. It's only told once. */
 export const takeOldFlag = async (key: string): Promise<unknown> => {
   const value = await get(key, store);
