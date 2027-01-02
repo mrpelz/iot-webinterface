@@ -11,15 +11,6 @@ export const roomSorting = [
   'testRoom',
 ] as const;
 
-export const actuated = ['lighting'] as const;
-
-export const measuredCategories = {
-  airQuality: ['temperature', 'relativeHumidity'],
-  airSafety: ['pm025', 'pm10', 'co2', 'tvoc'],
-  environmental: ['brightness', 'uvIndex', 'pressure'],
-  security: ['motion'],
-} as const;
-
 export const kitchenAdjacent$ = [
   'hallway',
   'kitchen',
@@ -53,7 +44,6 @@ export const measuredNumberFormats: Record<string, Intl.NumberFormatOptions> = {
     minimumFractionDigits: 0,
     useGrouping: false,
   },
-  relativeHumidity: defaultNumberFormat,
   temperature: defaultNumberFormat,
   uvIndex: {
     ...defaultNumberFormat,

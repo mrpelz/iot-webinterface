@@ -226,24 +226,37 @@ const DishwasherRow: FunctionComponent<{ dishwasher: TDishwasher }> = ({
 /** What the appliances do, and for how long. */
 const Appliances: FunctionComponent = () => {
   const { kitchen, storageRoom } = building$.value?.firstFloor ?? {};
-  if (!kitchen || !storageRoom) return null;
-
-  const { dryer, washer } = storageRoom;
+  const { dishwasher } = kitchen ?? {};
+  const { dryer, washer } = storageRoom ?? {};
 
   return (
     <Rows
       rows={[
-        ...[washer, dryer].map((appliance) => (
+        washer ? (
           <ApplianceRow
-            key={appliance.$}
-            appliance={appliance}
+            key="washer"
+            appliance={washer}
           />
-        )),
-        <DishwasherRow
-          key="dishwasher"
-          dishwasher={kitchen.dishwasher}
-        />,
-      ]}
+        ) : (
+          []
+        ),
+        dryer ? (
+          <ApplianceRow
+            key="dryer"
+            appliance={dryer}
+          />
+        ) : (
+          []
+        ),
+        dishwasher ? (
+          <DishwasherRow
+            key="dishwasher"
+            dishwasher={dishwasher}
+          />
+        ) : (
+          []
+        ),
+      ].flat()}
     />
   );
 };

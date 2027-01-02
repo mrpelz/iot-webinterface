@@ -156,7 +156,8 @@ const shownValues: Record<string, string[]> = {
   ],
   trackedSubarea: ['confidence', 'motion', 'occupied', 'people', 'since'],
   triggerElement: ['lastSeen'],
-  tvoc: NUMERIC_SENSOR,
+  // what it's made of is among the measurements
+  tvoc: [...NUMERIC_SENSOR, 'eco2.main', 'ethanol.main', 'h2.main'],
   washer: APPLIANCE,
   window: OPEN_SENSOR,
 };
@@ -207,8 +208,15 @@ const ValueItem: FunctionComponent<{ name: string; object: Value }> = ({
       return object.unit === 'date' ? (
         <TimeLabel time={value} />
       ) : (
-        getValueLabel('', value, object.unit)
+        getValueLabel('', value, object.unit, { minimumFractionDigits: 0 })
       );
+    }
+
+    if (Array.isArray(value)) {
+      if (value.length === 0) return t(($) => $.none);
+      if (value.every((item) => typeof item !== 'object')) {
+        return value.join(', ');
+      }
     }
 
     return typeof value === 'string' ? value : JSON.stringify(value);
