@@ -29,7 +29,7 @@ const getStream = (...path: string[]) =>
 
 export const getCameraStream = (camera: string): string => getStream(camera);
 
-/** Only the cameras have stills, not what the tracker makes of them. */
+/** What the camera has seen lately, also for what the tracker makes of it. */
 export const getCameraStill = (camera: string): string =>
   [NVR_URL, camera, 'still', 'jpg', ''].join('/');
 

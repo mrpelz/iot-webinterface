@@ -47,6 +47,7 @@ export const TrackerStream: FunctionComponent<{ camera: Camera }> = ({
       metadata$={metadata$}
       overlay={<CameraOverlay metadata$={metadata$} />}
       src={getTrackerStream(camera.trackerName)}
+      still={getCameraStill(camera.name)}
       subtitle={<Key>{camera.trackerName}</Key>}
       subtitles={subtitles$.value}
       title={getRooms(camera)}

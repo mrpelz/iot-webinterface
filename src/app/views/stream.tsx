@@ -75,6 +75,26 @@ const Actions: FunctionComponent<{
   );
 };
 
+/**
+ * What was seen lately, below the video until that has a picture. It isn't the
+ * `poster` of the video: that's gone as soon as it starts loading.
+ */
+const Still: FunctionComponent<{
+  isRefreshed: boolean;
+  isShown: boolean;
+  url: string;
+}> = ({ isRefreshed, isShown, url }) => {
+  const src = useStill(url, isShown && isRefreshed);
+
+  return src && isShown ? (
+    <img
+      alt=""
+      className="stream-still"
+      src={src}
+    />
+  ) : null;
+};
+
 /** Puts something exactly on the picture of a stream, wherever that is. */
 const OverPicture: FunctionComponent<{
   aspectRatio: number;
@@ -157,7 +177,6 @@ export const Stream: FunctionComponent<{
     src,
   });
   useSubtitles(videoRef, subtitles, isPictureInPicture);
-  const poster = useStill(still, isSeen && !isPlaying);
 
   return (
     <figure
@@ -171,12 +190,19 @@ export const Stream: FunctionComponent<{
         data-fullscreen={isFullscreen ? '' : undefined}
         popover="auto"
       >
+        {still ? (
+          <Still
+            isRefreshed={isSeen}
+            isShown={!isPlaying}
+            url={still}
+          />
+        ) : null}
         <video
           ref={videoRef}
           muted
           playsInline
           className="stream-video"
-          poster={poster}
+          data-playing={isPlaying ? '' : undefined}
           onResize={({ currentTarget: { videoHeight, videoWidth } }) => {
             if (videoHeight > 0) setAspectRatio(videoWidth / videoHeight);
           }}

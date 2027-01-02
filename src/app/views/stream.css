@@ -57,14 +57,23 @@ body:has(.stream-screen[data-fullscreen]:not([data-swiping])) {
   visibility: hidden;
 }
 
+.stream-still,
 .stream-video {
+  position: absolute;
   width: 100%;
   height: 100%;
+  inset: 0;
   object-fit: contain;
 }
 
+/* Nor does it cover the still as long as it's empty. */
+.stream-video:not([data-playing]) {
+  opacity: 0;
+}
+
 /* Only the picture follows the finger. */
-.stream-screen[data-swiping] > :is(.stream-video, .stream-overlay) {
+.stream-screen[data-swiping]
+  > :is(.stream-still, .stream-video, .stream-overlay) {
   transform: translate(var(--swipe-x), var(--swipe-y)) scale(var(--swipe-scale));
 }
 
