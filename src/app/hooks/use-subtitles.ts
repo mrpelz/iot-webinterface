@@ -1,4 +1,3 @@
-import { RefObject } from 'preact';
 import { useEffect } from 'preact/hooks';
 
 import { language$ } from '../state/translation.js';
@@ -26,15 +25,12 @@ const showSubtitles = (video: HTMLVideoElement, text: string) => {
  * is up to the browser.
  */
 export const useSubtitles = (
-  ref: RefObject<HTMLVideoElement | null>,
+  video: HTMLVideoElement | undefined,
   text: string | undefined,
   isShown: boolean,
 ): void => {
   useEffect(
-    () =>
-      ref.current && isShown && text
-        ? showSubtitles(ref.current, text)
-        : undefined,
-    [isShown, ref, text],
+    () => (video && isShown && text ? showSubtitles(video, text) : undefined),
+    [isShown, text, video],
   );
 };

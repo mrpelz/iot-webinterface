@@ -3,7 +3,7 @@ import { CLOCK_RATE, METADATA_UUID } from './stream-metadata.js';
 
 type PlayOptions = {
   /** Called if it fails. */
-  onError: () => void;
+  onError: (reason: string) => void;
   onMetadata?: OnMetadata;
   /** Ends it. */
   signal: AbortSignal;
@@ -16,7 +16,8 @@ export const playHLS = async (
   { onError, onMetadata, signal }: PlayOptions,
 ): Promise<void> => {
   const { default: HLS } = await import(/* webpackChunkName: "hls" */ 'hls.js');
-  if (signal.aborted || !HLS.isSupported()) return;
+  if (signal.aborted) return;
+  if (!HLS.isSupported()) throw new Error('hls.js: not supported');
 
   const player = new HLS({
     ignorePlaylistParsingErrors: true,
@@ -28,8 +29,8 @@ export const playHLS = async (
   });
   signal.addEventListener('abort', () => player.destroy(), { once: true });
 
-  player.on(HLS.Events.ERROR, (_, { fatal }) => {
-    if (fatal) onError();
+  player.on(HLS.Events.ERROR, (_, { details, error, fatal }) => {
+    if (fatal) onError(`${details}, ${error.message}`);
   });
 
   player.on(HLS.Events.FRAG_PARSING_USERDATA, (_, { samples }) => {

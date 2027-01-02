@@ -139,6 +139,11 @@ body:has(.stream-screen[data-fullscreen]:not([data-swiping])) {
   display: grid;
   inset: 0;
   place-items: center;
+  pointer-events: none;
+}
+
+.stream-loading > button {
+  pointer-events: auto;
 }
 
 /* All of it, the actions are above. */

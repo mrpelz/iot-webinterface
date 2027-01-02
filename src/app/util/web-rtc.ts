@@ -1,7 +1,9 @@
-import { sleep } from '@mrpelz/misc-utils/sleep';
-
 import { OnFrame, readFrames } from './encoded-frames.js';
+import { logStream } from './stream-log.js';
 import { withTimeout } from './timeout.js';
+
+// for what the browser does on its own
+const STEP_TIME = 5000;
 
 // How long the server may take to answer: some streams are only made once
 // somebody wants to see them, and it waits 15 s for that.
@@ -10,21 +12,19 @@ const ANSWER_TIME = 20_000;
 // the server doesn't wait any longer
 const CONNECT_TIME = 10_000;
 
-const CHECK_TIME = 500;
-
-// cameras only send a whole picture from time to time, and it starts with one
-const FIRST_PICTURE_TIME = 15_000;
-
-// from there on, they come all the time
-const NEXT_PICTURE_TIME = 3000;
-
-/** There's nothing to play, which has nothing to do with WebRTC. */
-export class NoAnswerError extends Error {}
-
-type OpenOptions = {
+type Options = {
   onFrame?: OnFrame;
   /** Ends it. */
   signal: AbortSignal;
+};
+
+/** What there is to know about a connection if there is no picture. */
+type Stats = {
+  decoded?: number;
+  keyFrames?: number;
+  lost?: number;
+  packets?: number;
+  received?: number;
 };
 
 const request = async (url: string, body: string, signal: AbortSignal) => {
@@ -42,22 +42,42 @@ const request = async (url: string, body: string, signal: AbortSignal) => {
   return text;
 };
 
-/** Sends what we can play, and gets what is played and from where (WHEP). */
-const getAnswer = async (url: string, offer: string, signal: AbortSignal) => {
-  try {
-    return await withTimeout(request(url, offer, signal), ANSWER_TIME, url);
-  } catch (error) {
-    throw new NoAnswerError(url, { cause: error });
-  }
-};
+const waitForConnection = (connection: RTCPeerConnection) =>
+  new Promise<void>((resolve, reject) => {
+    const check = () => {
+      if (connection.connectionState === 'connected') {
+        resolve();
+      } else if (connection.connectionState === 'failed') {
+        reject(new Error('connection: failed'));
+      }
+    };
 
-/** Asks for a stream by WebRTC. From there on, the browser connects to it. */
-export const openConnection = async (
+    connection.addEventListener('connectionstatechange', check);
+    check();
+  });
+
+/**
+ * Connects to a stream by WebRTC (WHEP): we send what we can play, and get what
+ * is played and from where. None of the steps is waited for forever, as
+ * browsers don't always tell if something went wrong.
+ */
+export const connect = async (
   url: string,
-  { onFrame, signal }: OpenOptions,
+  { onFrame, signal }: Options,
 ): Promise<{ connection: RTCPeerConnection; media: MediaStream }> => {
+  const step = async <T>(name: string, promise: Promise<T>, time: number) => {
+    const start = Date.now();
+    const result = await withTimeout(promise, time, name, signal);
+    logStream(url, name, { took: (Date.now() - start) / 1000 });
+
+    return result;
+  };
+
   const connection = new RTCPeerConnection();
   signal.addEventListener('abort', () => connection.close(), { once: true });
+  connection.addEventListener('iceconnectionstatechange', () =>
+    logStream(url, `ICE ${connection.iceConnectionState}`),
+  );
 
   const { receiver } = connection.addTransceiver('video', {
     direction: 'recvonly',
@@ -65,73 +85,55 @@ export const openConnection = async (
   if (onFrame) readFrames(receiver, onFrame, signal);
 
   // our addresses aren't in there, as we reach the server, not it us
-  const { sdp = '' } = await connection.createOffer();
-  await connection.setLocalDescription({ sdp, type: 'offer' });
+  const { sdp = '' } = await step('offer', connection.createOffer(), STEP_TIME);
+  await step(
+    'local description',
+    connection.setLocalDescription({ sdp, type: 'offer' }),
+    STEP_TIME,
+  );
 
-  await connection.setRemoteDescription({
-    sdp: await getAnswer(url, sdp, signal),
-    type: 'answer',
-  });
+  const answer = await step('answer', request(url, sdp, signal), ANSWER_TIME);
+  await step(
+    'remote description',
+    connection.setRemoteDescription({ sdp: answer, type: 'answer' }),
+    STEP_TIME,
+  );
+
+  // fails e.g. in the network of a hotel, which lets nothing but HTTP through
+  await step('connected', waitForConnection(connection), CONNECT_TIME);
 
   return { connection, media: new MediaStream([receiver.track]) };
 };
 
-/** Fails e.g. in the network of a hotel, which lets nothing but HTTP through. */
-export const waitForConnection = (
+/** Resolves once a connection is lost, which browsers only tell after a while. */
+export const waitForEnd = (
   connection: RTCPeerConnection,
+  signal: AbortSignal,
 ): Promise<void> =>
-  withTimeout(
-    new Promise((resolve) => {
-      const check = () => {
-        if (connection.connectionState === 'connected') resolve();
-      };
+  new Promise((resolve) => {
+    signal.addEventListener('abort', () => resolve(), { once: true });
+    connection.addEventListener('connectionstatechange', () => {
+      if (connection.connectionState === 'failed') resolve();
+    });
+  });
 
-      connection.addEventListener('connectionstatechange', check);
-      check();
-    }),
-    CONNECT_TIME,
-    'connection',
-  );
-
-const countPictures = async (connection: RTCPeerConnection) => {
-  const stats = await connection.getStats();
+export const getStats = async (
+  connection: RTCPeerConnection,
+): Promise<Stats> => {
+  const stats = await withTimeout(connection.getStats(), STEP_TIME, 'stats');
 
   // there is only one track
-  for (const { framesDecoded, type } of stats.values()) {
-    if (type === 'inbound-rtp') return (framesDecoded ?? 0) as number;
+  for (const entry of stats.values()) {
+    if (entry.type === 'inbound-rtp') {
+      return {
+        decoded: entry.framesDecoded,
+        keyFrames: entry.keyFramesDecoded,
+        lost: entry.packetsLost,
+        packets: entry.packetsReceived,
+        received: entry.framesReceived,
+      };
+    }
   }
 
-  return 0;
-};
-
-/**
- * Calls `onPicture` as pictures arrive, and waits until there are no more of
- * them. Browsers only tell so after a while, and not at all if it's the camera
- * that has stopped. It goes by the clock, as timers stand still while an app
- * sleeps: a connection that was lost meanwhile is noticed at once.
- */
-export const followPictures = async (
-  connection: RTCPeerConnection,
-  onPicture: () => void,
-  signal: AbortSignal,
-): Promise<void> => {
-  let pictures = 0;
-  let waitsUntil = Date.now() + FIRST_PICTURE_TIME;
-
-  while (!signal.aborted && Date.now() < waitsUntil) {
-    // eslint-disable-next-line no-await-in-loop
-    await sleep(CHECK_TIME);
-    // eslint-disable-next-line no-await-in-loop
-    const count = await withTimeout(
-      countPictures(connection),
-      NEXT_PICTURE_TIME,
-      'statistics',
-    ).catch(() => 0);
-
-    if (count <= pictures) continue;
-
-    pictures = count;
-    waitsUntil = Date.now() + NEXT_PICTURE_TIME;
-    onPicture();
-  }
+  return {};
 };

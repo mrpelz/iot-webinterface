@@ -3,7 +3,12 @@ import './stream.css';
 import { sfArrowDownRightAndArrowUpLeft } from '@bradleyhodges/sfsymbols/sfArrowDownRightAndArrowUpLeft';
 import { sfArrowUpLeftAndArrowDownRight } from '@bradleyhodges/sfsymbols/sfArrowUpLeftAndArrowDownRight';
 import { sfInsetFilledBottomrightRectangle } from '@bradleyhodges/sfsymbols/sfInsetFilledBottomrightRectangle';
-import { ActivityIndicator, Symbol, Typography } from '@mrpelz/uikit-ish';
+import {
+  ActivityIndicator,
+  Button,
+  Symbol,
+  Typography,
+} from '@mrpelz/uikit-ish';
 import { Signal } from '@preact/signals';
 import {
   ComponentChildren,
@@ -11,11 +16,16 @@ import {
   FunctionComponent,
   RefObject,
 } from 'preact';
-import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'preact/hooks';
 
 import { useFullscreen } from '../hooks/use-fullscreen.js';
 import { useInView } from '../hooks/use-in-view.js';
-import { useLiveVideo } from '../hooks/use-live-video.js';
 import {
   enterPictureInPicture,
   useIsPictureInPicture,
@@ -28,7 +38,9 @@ import { TextKey } from '../i18n/main.js';
 import { isScreensaverActive$ } from '../state/screensaver.js';
 import { t } from '../state/translation.js';
 import { isBrowserVisible$, isVisible$ } from '../state/visibility.js';
+import { logStream } from '../util/stream-log.js';
 import { KnownMetadata } from '../util/stream-metadata.js';
+import { LiveVideo } from './live-video.js';
 import { Readable } from './readable.js';
 
 /** Streams in there are only looked at, also while nobody touches anything. */
@@ -43,23 +55,41 @@ const useActionsShown = (isFullscreen: boolean) => {
   return [areShown, () => setShown((wereShown) => !wereShown)] as const;
 };
 
-const useIsSeen = (ref: RefObject<Element | null>, isPassive: boolean) => {
+const useIsSeen = (
+  ref: RefObject<Element | null>,
+  isPassive: boolean,
+  src?: string,
+) => {
   const isShown = useIsShown();
   const isInView = useInView(ref);
 
-  const isUsed = isVisible$.value && !isScreensaverActive$.value;
-  const isBrowserVisible = isBrowserVisible$.value;
+  const isScreensaverActive = isScreensaverActive$.value;
+  const isVisible = isPassive ? isBrowserVisible$.value : isVisible$.value;
 
-  return isShown && isInView && (isPassive ? isBrowserVisible : isUsed);
+  const isSeen =
+    isShown && isInView && isVisible && (isPassive || !isScreensaverActive);
+
+  useEffect(() => {
+    if (!src) return;
+
+    logStream(src, isSeen ? 'seen' : 'not seen', {
+      isInView,
+      isScreensaverActive,
+      isShown,
+      isVisible,
+    });
+  }, [isInView, isScreensaverActive, isSeen, isShown, isVisible, src]);
+
+  return isSeen;
 };
 
 /** Shows a stream elsewhere than on the page, once it has a picture. */
 const Actions: FunctionComponent<{
   isFullscreen: boolean;
   onFullscreenClick: () => void;
-  videoRef: RefObject<HTMLVideoElement | null>;
-}> = ({ isFullscreen, onFullscreenClick, videoRef }) => {
-  const isPictureInPictureSupported = useIsPictureInPictureSupported(videoRef);
+  video?: HTMLVideoElement;
+}> = ({ isFullscreen, onFullscreenClick, video }) => {
+  const isPictureInPictureSupported = useIsPictureInPictureSupported(video);
 
   return (
     <div className="stream-actions">
@@ -83,7 +113,7 @@ const Actions: FunctionComponent<{
           className="stream-action"
           type="button"
           onClick={() => {
-            if (videoRef.current) enterPictureInPicture(videoRef.current);
+            if (video) enterPictureInPicture(video);
           }}
         >
           <Symbol icon={sfInsetFilledBottomrightRectangle} />
@@ -112,6 +142,28 @@ const Still: FunctionComponent<{
     />
   ) : null;
 };
+
+/** As long as there is no picture, which may be up to whoever looks at it. */
+const Waiting: FunctionComponent<{
+  isRefused: boolean;
+  onPlayClick: () => void;
+}> = ({ isRefused, onPlayClick }) => (
+  <div className="stream-loading">
+    {isRefused ? (
+      <Button.Root
+        variant="glass"
+        onClick={onPlayClick}
+      >
+        <Button.Label>{t(($) => $.touchToPlay)}</Button.Label>
+      </Button.Root>
+    ) : (
+      <ActivityIndicator
+        aria-label={t(($) => $.loading)}
+        color="white"
+      />
+    )}
+  </div>
+);
 
 /** Puts something exactly on the picture of a stream, wherever that is. */
 const OverPicture: FunctionComponent<{
@@ -175,24 +227,46 @@ export const Stream: FunctionComponent<{
   title,
 }) => {
   const [aspectRatio, setAspectRatio] = useState(16 / 9);
+  const [isPlaying, setPlaying] = useState(false);
+  const [isRefused, setRefused] = useState(false);
+  // the one which has a picture, or had it last
+  const [video, setVideo] = useState<HTMLVideoElement>();
 
   const screenRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
 
   const [isFullscreen, toggleFullscreen] = useFullscreen(screenRef);
   const [areActionsShown, toggleActions] = useActionsShown(isFullscreen);
-  const isPictureInPicture = useIsPictureInPicture(videoRef);
+  const isPictureInPicture = useIsPictureInPicture(video);
 
   const isPassive = useContext(PassiveStreams);
-  const isSeen = useIsSeen(screenRef, isPassive);
+  const isSeen = useIsSeen(screenRef, isPassive, src);
   const isRunning = isPictureInPicture || isSeen;
 
-  const isPlaying = useLiveVideo(videoRef, {
-    isWanted: isRunning,
-    metadata$,
-    src,
-  });
-  useSubtitles(videoRef, subtitles, isPictureInPicture);
+  const onShown = useCallback(
+    (shownVideo?: HTMLVideoElement) => {
+      setPlaying(Boolean(shownVideo));
+      // that in a window of its own stays the one
+      if (shownVideo && !isPictureInPicture) setVideo(shownVideo);
+    },
+    [isPictureInPicture],
+  );
+  const onResize = useCallback(
+    ({ videoHeight, videoWidth }: HTMLVideoElement) => {
+      if (videoHeight > 0) setAspectRatio(videoWidth / videoHeight);
+    },
+    [],
+  );
+
+  useSubtitles(video, subtitles, isPictureInPicture);
+
+  // what a browser refuses at first, it allows by a touch
+  const playByTouch = () => {
+    for (const refused of screenRef.current?.querySelectorAll('video') ?? []) {
+      refused.play().catch(() => {
+        // it's still refused
+      });
+    }
+  };
 
   return (
     <figure
@@ -213,16 +287,17 @@ export const Stream: FunctionComponent<{
             url={still}
           />
         ) : null}
-        <video
-          ref={videoRef}
-          muted
-          playsInline
-          className="stream-video"
-          data-playing={isPlaying ? '' : undefined}
-          onResize={({ currentTarget: { videoHeight, videoWidth } }) => {
-            if (videoHeight > 0) setAspectRatio(videoWidth / videoHeight);
-          }}
-        />
+        {src ? (
+          <LiveVideo
+            isPictureInPicture={isPictureInPicture}
+            isWanted={isRunning}
+            metadata$={metadata$}
+            src={src}
+            onRefused={setRefused}
+            onResize={onResize}
+            onShown={onShown}
+          />
+        ) : null}
         {overlay ? (
           <OverPicture aspectRatio={aspectRatio}>{overlay}</OverPicture>
         ) : null}
@@ -232,14 +307,6 @@ export const Stream: FunctionComponent<{
         >
           {children}
         </StreamText>
-        {src && isRunning && !isPlaying ? (
-          <div className="stream-loading">
-            <ActivityIndicator
-              aria-label={t(($) => $.loading)}
-              color="white"
-            />
-          </div>
-        ) : null}
         {src && !isPassive ? (
           <button
             aria-expanded={isFullscreen ? areActionsShown : undefined}
@@ -249,10 +316,16 @@ export const Stream: FunctionComponent<{
             onClick={isFullscreen ? toggleActions : toggleFullscreen}
           />
         ) : null}
+        {src && isRunning && !isPlaying ? (
+          <Waiting
+            isRefused={isRefused}
+            onPlayClick={playByTouch}
+          />
+        ) : null}
         {!isPassive && title && (isFullscreen ? areActionsShown : isPlaying) ? (
           <Actions
             isFullscreen={isFullscreen}
-            videoRef={videoRef}
+            video={video}
             onFullscreenClick={toggleFullscreen}
           />
         ) : null}
