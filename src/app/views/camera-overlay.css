@@ -38,6 +38,30 @@
   color: var(--color-ui-system-green);
 }
 
+/* Rooms fill most of the picture, so they are only outlined. */
+.overlay-area[data-room] polygon {
+  fill: none;
+}
+
+.overlay-area[data-occupied] polygon {
+  stroke-dasharray: none;
+}
+
+/* Its name stays white, as blue is hard to read. */
+.overlay-area[data-occupied='true'] polygon {
+  color: var(--color-ui-system-blue);
+}
+
+.overlay-grid,
+.overlay-tile {
+  opacity: 0.5;
+  stroke-width: 1px;
+}
+
+.overlay-grid[data-half] {
+  opacity: 0.2;
+}
+
 .overlay-box {
   position: absolute;
   box-sizing: border-box;

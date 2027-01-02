@@ -98,6 +98,21 @@ export const readMetadata = (frame: ArrayBuffer): string | undefined => {
 /** What the app knows to read. There is no use for the one of the plan. */
 export type KnownMetadata = CameraMetadata | PersonMetadata;
 
+/** Older trackers don't tell all of it, their version is the same. */
+const withDefaults = (metadata: KnownMetadata): KnownMetadata =>
+  metadata.kind === 'camera'
+    ? {
+        ...metadata,
+        rooms: metadata.rooms ?? [],
+        scene: metadata.scene && {
+          ...metadata.scene,
+          outlines: metadata.scene.outlines ?? [],
+          tiles: metadata.scene.tiles ?? [],
+          trails: metadata.scene.trails ?? [],
+        },
+      }
+    : metadata;
+
 /** `undefined` if it's nothing the app knows to read. */
 export const parseMetadata = (text: string): KnownMetadata | undefined => {
   try {
@@ -106,7 +121,7 @@ export const parseMetadata = (text: string): KnownMetadata | undefined => {
       return undefined;
     }
 
-    return metadata;
+    return withDefaults(metadata);
   } catch {
     return undefined;
   }

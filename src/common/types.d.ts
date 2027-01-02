@@ -29,6 +29,7 @@ export type Flags = {
   overlayDevices: boolean;
   overlayDoors: boolean;
   overlayPeople: boolean;
+  overlayRooms: boolean;
   overlayTrails: boolean;
   region: string | null;
   screensaverClock: boolean;

@@ -7,10 +7,12 @@ import { useEffect, useState } from 'preact/hooks';
 import type {
   CameraMetadata,
   CameraPerson,
+  FloorGrid,
   Point,
   Polygon,
 } from '../../common/stream-metadata.js';
 import {
+  getDoubtLabel,
   getPersonName,
   getPictureFacts,
   getPlaceLabel,
@@ -60,12 +62,16 @@ const Shapes: FunctionComponent = ({ children }) => (
 
 /** A part of the picture and what it is, `isOpen` as far as that's known. */
 const Area: FunctionComponent<{
+  isOccupied?: boolean;
   isOpen?: boolean;
+  isRoom?: boolean;
   polygon: Polygon;
-}> = ({ children, isOpen, polygon }) => (
+}> = ({ children, isOccupied, isOpen, isRoom = false, polygon }) => (
   <div
     className="overlay-area"
+    data-occupied={isOccupied}
     data-open={isOpen}
+    data-room={isRoom ? '' : undefined}
   >
     <Shapes>
       <polygon points={getPoints(polygon)} />
@@ -104,11 +110,12 @@ const Box: FunctionComponent<{
 );
 
 /** The name of someone, or who it might be. Too new, there is none. */
-const getLabel = ({ maybe, who }: CameraPerson) => {
+const getLabel = ({ id, maybe, who }: CameraPerson) => {
   if (!who) return undefined;
   if (!who.uuid && maybe) return `${maybe.name}?`;
 
-  return getPersonName(who);
+  // the number tells them apart, it's the same for all cameras
+  return [getPersonName(who), who.name || !id ? [] : `#${id}`].flat().join(' ');
 };
 
 /** Who is in the picture, one in each line. */
@@ -148,6 +155,17 @@ type Trail = {
   track: number;
 };
 
+/** Where someone has been before the stream was started. */
+const getEarlierSteps = (
+  scene: CameraMetadata['scene'],
+  track: number,
+): Trail['steps'] => {
+  const { points = [], times = [] } =
+    scene?.trails.find((trail) => trail.track === track) ?? {};
+
+  return points.map((at, index) => ({ at, t: times[index] ?? 0 }));
+};
+
 /** Where everybody has just been, and the way of those who have left. */
 const Trails: FunctionComponent<{ metadata: CameraMetadata }> = ({
   metadata: { people, scene, t },
@@ -157,21 +175,23 @@ const Trails: FunctionComponent<{ metadata: CameraMetadata }> = ({
   useEffect(
     () =>
       setTrails((last) =>
-        people.map(({ foot, track, who }) => {
-          const { steps = [] } =
-            last.find((trail) => trail.track === track) ?? {};
+        people.map(({ detected, foot, track, who }) => {
+          const steps =
+            last.find((trail) => trail.track === track)?.steps ??
+            getEarlierSteps(scene, track);
 
           return {
             color: who?.color,
             steps: [
-              ...steps.filter((step) => step.t > t - TRAIL_TIME),
-              { at: foot, t },
+              ...steps.filter((step) => step.t > t - TRAIL_TIME && step.t < t),
+              // otherwise, it's only where they were before
+              ...(detected ? [{ at: foot, t }] : []),
             ],
             track,
           };
         }),
       ),
-    [people, t],
+    [people, scene, t],
   );
 
   return (
@@ -218,7 +238,7 @@ const Devices: FunctionComponent<{ metadata: CameraMetadata }> = ({
 }) => (
   <>
     {scene?.devices.map(({ device, part, polygon }) => {
-      const { atRest, state } =
+      const { atRest, looks, state } =
         devices.find(
           (other) => other.device === device && other.part === part,
         ) ?? {};
@@ -232,7 +252,11 @@ const Devices: FunctionComponent<{ metadata: CameraMetadata }> = ({
           {/* a device with a single part may have the same name for both */}
           {[
             ...[...new Set([device, part])].map((name) => getName(name)),
-            getStateName(state ?? 'unknown'),
+            // a change has to last before it counts
+            [state ?? 'unknown', looks && looks !== state ? looks : []]
+              .flat()
+              .map((name) => getStateName(name))
+              .join(' → '),
           ].join(' · ')}
         </Area>
       );
@@ -240,11 +264,88 @@ const Devices: FunctionComponent<{ metadata: CameraMetadata }> = ({
   </>
 );
 
+/** How large a part of the picture is, as far as it matters to compare them. */
+const getSize = (polygon: Polygon) => {
+  const xs = polygon.map(([x]) => x);
+  const ys = polygon.map(([, y]) => y);
+
+  return (
+    (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys))
+  );
+};
+
+/** The rooms in the picture and their areas, and whether somebody is there. */
+const Rooms: FunctionComponent<{ metadata: CameraMetadata }> = ({
+  metadata: { rooms, scene },
+}) => {
+  const outlines = scene?.outlines ?? [];
+
+  return (
+    <>
+      {outlines.map(({ name, parent, polygon }, index) => {
+        const parts = outlines.filter(
+          (other) => other.name === name && other.parent === parent,
+        );
+        const isLargest = parts.every(
+          (part) => getSize(part.polygon) <= getSize(polygon),
+        );
+        const { confidence, occupied } =
+          rooms.find((room) => room.name === name && room.parent === parent) ??
+          {};
+
+        return (
+          <Area
+            // one room may have several parts
+            key={index}
+            isOccupied={occupied ?? undefined}
+            isRoom={parent === null}
+            polygon={polygon}
+          >
+            {isLargest
+              ? [getName(name), (occupied && getDoubtLabel(confidence)) || []]
+                  .flat()
+                  .join(' · ')
+              : null}
+          </Area>
+        );
+      })}
+    </>
+  );
+};
+
+/** The floor as the tracker knows it, to see whether that fits. */
+const Grid: FunctionComponent<{ grid: FloorGrid }> = ({
+  grid: { halfMeters, meters, posts },
+}) => (
+  <Shapes>
+    {[...halfMeters, ...meters, ...posts].map((points, index) => (
+      <polyline
+        key={index}
+        className="overlay-grid"
+        data-half={index < halfMeters.length ? '' : undefined}
+        points={getPoints(points)}
+      />
+    ))}
+  </Shapes>
+);
+
 /** How the tracker sees it: what isn't a person, and where it doesn't look. */
 const Detection: FunctionComponent<{ metadata: CameraMetadata }> = ({
   metadata: { candidates, people, scene },
 }) => (
   <>
+    {scene?.grid ? <Grid grid={scene.grid} /> : null}
+    {scene?.tiles.map(([x, y, width, height], index) => (
+      <Shapes key={index}>
+        <rect
+          className="overlay-tile"
+          height={height}
+          width={width}
+          x={x}
+          y={y}
+        />
+      </Shapes>
+    ))}
     {scene?.ignore.map((polygon, index) => (
       <Area
         key={index}
@@ -293,6 +394,7 @@ export const CameraOverlay: FunctionComponent<{
   return (
     <>
       {flags$.overlayDetection.value ? <Detection metadata={metadata} /> : null}
+      {flags$.overlayRooms.value ? <Rooms metadata={metadata} /> : null}
       {flags$.overlayDoors.value ? <Doors metadata={metadata} /> : null}
       {flags$.overlayDevices.value ? <Devices metadata={metadata} /> : null}
       {flags$.overlayTrails.value ? <Trails metadata={metadata} /> : null}

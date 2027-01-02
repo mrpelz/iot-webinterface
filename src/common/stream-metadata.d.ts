@@ -28,6 +28,10 @@ export type Point = [number, number];
  */
 export type Movement = 'standing' | 'walking';
 /**
+ * [width, height] in pixels.
+ */
+export type SizePx = [number, number];
+/**
  * Corners of an area, in order. Closed: the last one connects to the first.
  */
 export type Polygon = Point[];
@@ -49,6 +53,10 @@ export type CameraMetadata = {
    */
   stream: string;
   /**
+   * The tracker's local time is this much ahead of UTC then: for the times of day that it writes on its streams.
+   */
+  utcOffsetMinutes: number;
+  /**
    * The moment that the picture shows, by the tracker's clock, with the cameras' known delays taken off. The stream keeps its frame rate by repeating pictures: a repeated one has the `t` of the first. For display, go by the frame this came with, not by this time.
    */
   t: Time;
@@ -65,6 +73,10 @@ export type CameraMetadata = {
    */
   candidates: Candidate[];
   /**
+   * The rooms this camera looks at, and their sub-areas.
+   */
+  rooms: RoomState[];
+  /**
    * State of every door that something reports (a contact, a camera's door sensor, a hint), by the door's name: true = open or moving, false = closed. A door that is missing here: nobody knows.
    */
   doors: {
@@ -75,7 +87,7 @@ export type CameraMetadata = {
    */
   devices: DeviceState[];
   /**
-   * Only with keyframes (by default one a second): keep it until the next one.
+   * With every keyframe (by default one a second), and when something other than `trails` has changed: keep it until the next one.
    */
   scene?: CameraScene;
 };
@@ -87,6 +99,10 @@ export type CameraPerson = {
    * Number of this person in this camera's picture, from coming into view until they leave it. Never used for two people at once.
    */
   track: number;
+  /**
+   * The number the tracker shows them with (`#12`), the same on every stream as long as it is known to be the same person. null: too new to have one.
+   */
+  id: number | null;
   /**
    * null: too new to say anything of.
    */
@@ -104,7 +120,7 @@ export type CameraPerson = {
    */
   box: Box;
   /**
-   * Where they touch the floor: the middle of the box's lower edge. Collect these of the last 5 s to draw the trail that the tracker draws.
+   * Where they touch the floor: the middle of the box's lower edge. Add it, where `detected`, to the trail (`scene.trails`).
    */
   foot: Point;
   /**
@@ -188,6 +204,27 @@ export type Candidate = {
   score: number;
 };
 /**
+ * Whether a room, or a sub-area of one, is in use.
+ */
+export type RoomState = {
+  /**
+   * The room's, or the sub-area's name.
+   */
+  name: string;
+  /**
+   * The room a sub-area belongs to. null: it is a room.
+   */
+  parent: string | null;
+  /**
+   * Somebody is in there, seen or not. null: cannot be said.
+   */
+  occupied: boolean | null;
+  /**
+   * How likely somebody is in there.
+   */
+  confidence: number;
+};
+/**
  * A device's part and what it is doing (`dishwasher`, `running`, `on`).
  */
 export type DeviceState = {
@@ -203,6 +240,10 @@ export type DeviceState = {
    * One of the states set up for this part, by name (`on`, `open`). null: unknown.
    */
   state: string | null;
+  /**
+   * What it looks like right now, by the same names. Not the same as `state` for the moment that a change has to last before it counts. null: cannot be said.
+   */
+  looks: string | null;
   /**
    * In its first state, the one in which nothing is going on (`off`, `closed`). null: unknown.
    */
@@ -220,6 +261,60 @@ export type CameraScene = {
    * The camera's name.
    */
   camera: string;
+  /**
+   * The camera's picture. The stream may be scaled down from it; sizes of lines and text in the tracker's own overlays go by this one.
+   */
+  sizePx: SizePx;
+  /**
+   * What the stream with overlays shows of all this, by the names of the tracker's switches: `tracks`, `heading`, `candidates`, `labels`, `trails`, `paths`, `zones` (doors), `ignore`, `sensors` (door sensors), `devices`, `tiles`, `grid`, `status` (the line at the bottom), `time` (in it). Names may be added. All of it is here either way, but for `grid`.
+   */
+  overlays: string[];
+  /**
+   * The rooms this camera looks at, and their sub-areas: those that have an outline on the floor plan, if the camera's place is known (a full calibration), and those drawn on its picture. One that is partly hidden can come in several pieces with the same name. The tracker's own overlays do not show them on cameras.
+   *
+   * Items: A room or a sub-area in the picture.
+   */
+  outlines: {
+    /**
+     * Its name, as in `rooms` outside of `scene`.
+     */
+    name: string;
+    /**
+     * The room a sub-area belongs to. null: it is a room.
+     */
+    parent: string | null;
+    /**
+     * Its floor, as far as the camera sees it; or as drawn on the camera's picture.
+     */
+    polygon: Polygon;
+  }[];
+  /**
+   * For those you have no trail of yet, because you have just started to watch: up to half a second before this picture. Go on with `foot`. Theirs is over once they are no longer in `people`.
+   *
+   * Items: Where somebody in the picture walked in the last 5 s.
+   */
+  trails: {
+    /**
+     * Whose: see `CameraPerson.track`.
+     */
+    track: number;
+    /**
+     * Where their feet were, oldest first.
+     */
+    points: Point[];
+    /**
+     * When, for each of the points: the tracker lets them fade out in 5 s.
+     */
+    times: Time[];
+  }[];
+  /**
+   * Parts of the picture that the detector looks at one by one. Empty: the whole picture.
+   */
+  tiles: Box[];
+  /**
+   * The floor as a grid, to check the calibration. null: switched off (`overlays` without `grid`).
+   */
+  grid: FloorGrid | null;
   /**
    * The rooms it looks at.
    */
@@ -299,6 +394,23 @@ export type CameraScene = {
   keepMs: number;
 };
 /**
+ * The floor as a grid in the camera's picture. Every line is a list of points: straight lines are curved in a fisheye picture.
+ */
+export type FloorGrid = {
+  /**
+   * Every meter.
+   */
+  meters: Point[][];
+  /**
+   * In between.
+   */
+  halfMeters: Point[][];
+  /**
+   * 1.7 m up from every point that the camera was calibrated with. Empty: its height is not known.
+   */
+  posts: Point[][];
+};
+/**
  * Where somebody went who has just gone out of view. The tracker lets it fade out in `keepMs`.
  */
 export type Path = {
@@ -311,7 +423,7 @@ export type Path = {
    */
   name: string | null;
   /**
-   * See `Who.color`.
+   * See `Who.color`; gray for somebody nobody knows.
    */
   color: string;
   /**
@@ -340,6 +452,10 @@ export type PlanMetadata = {
    */
   stream: string;
   /**
+   * The tracker's local time is this much ahead of UTC then: for the times of day that it writes on its streams.
+   */
+  utcOffsetMinutes: number;
+  /**
    * The moment that the picture shows, by the tracker's clock, with the cameras' known delays taken off. The stream keeps its frame rate by repeating pictures: a repeated one has the `t` of the first. For display, go by the frame this came with, not by this time.
    */
   t: Time;
@@ -366,7 +482,7 @@ export type PlanMetadata = {
    */
   devices: DeviceState[];
   /**
-   * Only with keyframes (by default one a second): keep it until the next one.
+   * With every keyframe (by default one a second), and when something other than `trails` has changed: keep it until the next one.
    */
   scene?: PlanScene;
 };
@@ -374,6 +490,10 @@ export type PlanMetadata = {
  * Somebody a camera sees, on the plan.
  */
 export type PlanPerson = {
+  /**
+   * The number the tracker shows them with (`#12`), the same on every stream as long as it is known to be the same person.
+   */
+  id: number;
   /**
    * Who they are.
    */
@@ -387,7 +507,7 @@ export type PlanPerson = {
    */
   maybe: Guess | null;
   /**
-   * Where they stand. Collect these to draw the trail; the tracker draws the last 50.
+   * Where they stand. Add it to the trail (`scene.trails`), at most five times a second.
    */
   at: Point;
   /**
@@ -461,27 +581,6 @@ export type Occupant = {
   at: Point;
 };
 /**
- * Whether a room, or a sub-area of one, is in use.
- */
-export type RoomState = {
-  /**
-   * The room's, or the sub-area's name.
-   */
-  name: string;
-  /**
-   * The room a sub-area belongs to. null: it is a room.
-   */
-  parent: string | null;
-  /**
-   * Somebody is in there, seen or not. null: cannot be said.
-   */
-  occupied: boolean | null;
-  /**
-   * How likely somebody is in there.
-   */
-  confidence: number;
-};
-/**
  * What rarely changes on a plan.
  */
 export type PlanScene = {
@@ -489,6 +588,29 @@ export type PlanScene = {
    * The plan's name.
    */
   plan: string;
+  /**
+   * The plan's drawing. The stream may be scaled from it.
+   */
+  sizePx: SizePx;
+  /**
+   * What the stream with overlays shows of all this, by the names of the tracker's switches: `people`, `labels`, `trails`, `occupants`, `paths`, `zones` (doors), `doors` (their states), `rooms`, `room_occupancy`, `sensors` (door sensors), `devices`, `coverage`, `cameras`, `status` (the line at the bottom), `time` (in it). Names may be added. All of it is here either way.
+   */
+  overlays: string[];
+  /**
+   * For those you have no trail of yet, because you have just started to watch: up to half a second before this picture. Go on with `at`. Theirs is over once they are no longer in `people`.
+   *
+   * Items: Where somebody a camera sees walked lately.
+   */
+  trails: {
+    /**
+     * Whose: see `PlanPerson.id`.
+     */
+    id: number;
+    /**
+     * Oldest first: the last 50, five a second.
+     */
+    points: Point[];
+  }[];
   /**
    * Width and height of the whole drawing in meters, to turn a Point into meters. null: the plan has no scale yet.
    */
@@ -614,6 +736,10 @@ export type PersonMetadata = {
    */
   stream: string;
   /**
+   * The tracker's local time is this much ahead of UTC then: for the times of day that it writes on its streams.
+   */
+  utcOffsetMinutes: number;
+  /**
    * The moment that the picture shows, by the tracker's clock, with the camera's known delay taken off; while it is black (`view` null), the time now. A repeated picture has the `t` of the first. For display, go by the frame this came with, not by this time.
    */
   t: Time;
@@ -621,6 +747,10 @@ export type PersonMetadata = {
    * Whom this stream follows.
    */
   who: Who;
+  /**
+   * Who it might be, while `who.uuid` is null.
+   */
+  maybe: Guess | null;
   /**
    * What they are doing, in the same words as on the tracker's automation endpoint. standing (also sitting or lying) and walking: a camera sees them, or nobody has left the spot where it last did (`view.detected` false). out of sight: at home, in `whereabouts.room`. away: out. unknown: cannot be said.
    */

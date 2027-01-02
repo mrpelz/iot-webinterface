@@ -60,12 +60,15 @@ const getPlaceLine = ({ t: now, view, whereabouts }: PersonMetadata) => {
 
 /** What else there is to tell about someone. */
 const getFacts = (metadata: PersonMetadata) => {
-  const { activity, view, whereabouts, who } = metadata;
+  const { activity, maybe, view, whereabouts, who } = metadata;
 
   if (isInPicture(metadata)) {
     const { heightM = null, identityConfidence = 0 } = view ?? {};
 
-    return getPictureFacts({ activity, heightM, identityConfidence, who });
+    return [
+      !who.uuid && maybe ? `${maybe.name}?` : [],
+      getPictureFacts({ activity, heightM, identityConfidence, who }),
+    ].flat();
   }
 
   return [

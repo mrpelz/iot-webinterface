@@ -345,7 +345,7 @@ export const en = {
     'Where they are, what they do, how tall they are, and any doubts.',
   overlayDetection: 'Show Detection',
   overlayDetectionDescription:
-    'How the tracker works: what may be a person, where someone is going, areas it ignores, and those where it watches doors.',
+    'How the tracker works: what may be a person, where someone is going, areas it ignores, those where it watches doors, which parts of the picture it looks at one by one, and the floor as a grid if that is switched on in the tracker.',
   overlayDevices: 'Show Devices',
   overlayDevicesDescription:
     'Those which are watched by the camera, and what they do.',
@@ -354,6 +354,9 @@ export const en = {
   overlayPeople: 'Show People',
   overlayPeopleDescription:
     'In the pictures of the tracker: a box around everyone, and their name.',
+  overlayRooms: 'Show Rooms and Areas',
+  overlayRoomsDescription:
+    'Blue while somebody is there, and how sure that is.',
   overlayTrails: 'Show Trails',
   overlayTrailsDescription:
     'Where everyone has just been, and the way of those who have left.',

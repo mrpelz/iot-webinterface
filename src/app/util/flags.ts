@@ -21,6 +21,7 @@ const defaultFlags: Flags = {
   overlayDevices: false,
   overlayDoors: false,
   overlayPeople: true,
+  overlayRooms: false,
   overlayTrails: false,
   region: null,
   screensaverClock: true,

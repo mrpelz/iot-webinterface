@@ -73,6 +73,10 @@ const StreamOverlays: FunctionComponent = () => (
         i18nKey="overlayTrails"
       />
       <FlagItem
+        flag="overlayRooms"
+        i18nKey="overlayRooms"
+      />
+      <FlagItem
         flag="overlayDoors"
         i18nKey="overlayDoors"
       />

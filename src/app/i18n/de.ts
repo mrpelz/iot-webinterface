@@ -343,7 +343,7 @@ export const de: Record<keyof typeof en, string> = {
     'Wo sie sind, was sie tun, wie groß sie sind und was unsicher ist.',
   overlayDetection: 'Erkennung Anzeigen',
   overlayDetectionDescription:
-    'Wie der Tracker arbeitet: was eine Person sein könnte, wohin jemand geht, Bereiche, die er ignoriert, und die, in denen er Türen beobachtet.',
+    'Wie der Tracker arbeitet: was eine Person sein könnte, wohin jemand geht, Bereiche, die er ignoriert, die, in denen er Türen beobachtet, welche Teile des Bilds er einzeln ansieht, und der Boden als Raster, falls das im Tracker eingeschaltet ist.',
   overlayDevices: 'Geräte Anzeigen',
   overlayDevicesDescription:
     'Die von der Kamera beobachteten, und was sie tun.',
@@ -352,6 +352,9 @@ export const de: Record<keyof typeof en, string> = {
   overlayPeople: 'Personen Anzeigen',
   overlayPeopleDescription:
     'In den Bildern des Trackers: ein Rahmen um alle, mit ihrem Namen.',
+  overlayRooms: 'Räume und Bereiche Anzeigen',
+  overlayRoomsDescription:
+    'Blau, solange dort jemand ist, und wie sicher das ist.',
   overlayTrails: 'Spuren Anzeigen',
   overlayTrailsDescription:
     'Wo alle gerade waren, und der Weg derer, die gegangen sind.',
