@@ -242,45 +242,29 @@ const UpdateSection: FunctionComponent = () => (
   </List.Section>
 );
 
-const ActionSections: FunctionComponent = () => (
-  <>
-    <List.Section>
-      <List.Group>
-        <ButtonItem onClick={() => swProxy?.removeRegistration()}>
-          update
-        </ButtonItem>
-        <ButtonItem
-          onClick={() => (swProxy ? swProxy.reload() : location.reload())}
-        >
-          reload
-        </ButtonItem>
-        <ButtonItem
-          destructive
-          onClick={() => {
-            localStorage.clear();
-            clear();
-            api.clearStores();
-          }}
-        >
-          reset local storage
-        </ButtonItem>
-      </List.Group>
-    </List.Section>
-    <List.Section>
-      <List.Group>
-        <ButtonItem
-          onClick={() =>
-            swProxy?.showNotification('test', { requireInteraction: true })
-          }
-        >
-          test notification
-        </ButtonItem>
-        <ButtonItem onClick={() => swProxy?.clearNotifications()}>
-          remove notifications
-        </ButtonItem>
-      </List.Group>
-    </List.Section>
-  </>
+const ActionSection: FunctionComponent = () => (
+  <List.Section>
+    <List.Group>
+      <ButtonItem onClick={() => swProxy?.removeRegistration()}>
+        update
+      </ButtonItem>
+      <ButtonItem
+        onClick={() => (swProxy ? swProxy.reload() : location.reload())}
+      >
+        reload
+      </ButtonItem>
+      <ButtonItem
+        destructive
+        onClick={() => {
+          localStorage.clear();
+          clear();
+          api.clearStores();
+        }}
+      >
+        reset local storage
+      </ButtonItem>
+    </List.Group>
+  </List.Section>
 );
 
 export const Settings: FunctionComponent = () => (
@@ -291,6 +275,6 @@ export const Settings: FunctionComponent = () => (
     <LanguageSection />
     <DebugSection />
     <UpdateSection />
-    <ActionSections />
+    <ActionSection />
   </List.Root>
 );

@@ -14,6 +14,7 @@ import {
   getLog,
   getSettingsPage,
   isPage,
+  TEST_ROUTE,
 } from '../../state/navigation.js';
 import { activeRoot$, popRoute } from '../../state/stacks.js';
 import { getName, t } from '../../state/translation.js';
@@ -64,9 +65,6 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
     case 'surveillance': {
       return <Surveillance />;
     }
-    case 'test': {
-      return <Test />;
-    }
     default: {
       return <Room name={page} />;
     }
@@ -74,7 +72,7 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
 };
 
 // a route is either a page, a place in the hierarchy, a log with a source, the
-// devices of a room, a part of the settings or the `$id` of an object
+// devices of a room, a part of the settings, the test or the `$id` of an object
 const Route: FunctionComponent<{ route: string }> = ({ route }) => {
   const object = api.findObject(route);
   const hierarchyPath = getHierarchyPath(route);
@@ -106,6 +104,14 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
     return (
       <Screen title={t(($) => $[settingsPage])}>
         <SettingsPage page={settingsPage} />
+      </Screen>
+    );
+  }
+
+  if (route === TEST_ROUTE) {
+    return (
+      <Screen title={t(($) => $.test)}>
+        <Test />
       </Screen>
     );
   }

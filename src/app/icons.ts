@@ -130,7 +130,6 @@ export const pageIcons: Record<StaticPage, SymbolIcon> = {
   map: sfMap,
   settings: sfGearshape,
   surveillance: sfWebCamera,
-  test: sfFlask,
 };
 
 /** States of a room, shown next to its name. */

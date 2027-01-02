@@ -206,7 +206,6 @@ export const staticPagesBottom = [
   'diagnostics',
   'logicReasoning',
   'log',
-  'test',
 ] as const;
 
 export const staticPages = [...staticPagesTop, ...staticPagesBottom];
@@ -283,6 +282,13 @@ export const getSettingsPage = (route: string): SettingsPage | undefined => {
     ? settingsPages.find((settingsPage) => settingsPage === page)
     : undefined;
 };
+
+/**
+ * DIAGNOSTICS
+ */
+
+/** The route of the page to try out the navigation. */
+export const TEST_ROUTE = 'diagnostics.test';
 
 /**
  * LOGS

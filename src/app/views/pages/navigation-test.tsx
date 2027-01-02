@@ -3,9 +3,10 @@ import { FunctionComponent } from 'preact';
 import { useContext, useState } from 'preact/hooks';
 
 import { RouteContext, useCloseOnLeave } from '../../hooks/use-route.js';
+import { TEST_ROUTE } from '../../state/navigation.js';
 import { popRoute, pushRoute, resetStack } from '../../state/stacks.js';
 
-const ROUTES = ['test', 'livingRoom', 'settings'];
+const ROUTES = [TEST_ROUTE, 'livingRoom', 'settings'];
 
 const CloseOnLeave: FunctionComponent = () => {
   useCloseOnLeave();

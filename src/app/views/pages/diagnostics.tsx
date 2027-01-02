@@ -20,13 +20,13 @@ import { installationId, instanceId } from '../../main.js';
 import { RECONNECT_NOTIFIER } from '../../reload.js';
 import { isFocused$ } from '../../state/focus.js';
 import { mountedStacks$ } from '../../state/mounted-stacks.js';
-import { getHierarchyRoute } from '../../state/navigation.js';
+import { getHierarchyRoute, TEST_ROUTE } from '../../state/navigation.js';
 import { isScreensaverActive$ } from '../../state/screensaver.js';
-import { activeRoot$, pushRoute, Stack, stacks$ } from '../../state/stacks.js';
+import { activeRoot$, Stack, stacks$ } from '../../state/stacks.js';
 import { theme$ } from '../../state/theme.js';
 import { country$, language$, locale$, t } from '../../state/translation.js';
 import { isVisible$ } from '../../state/visibility.js';
-import { pushSubscribeResult$ } from '../../sw.js';
+import { pushSubscribeResult$, swProxy } from '../../sw.js';
 import { flags$ } from '../../util/flags.js';
 import { baseUrl, getPath } from '../../util/path.js';
 import {
@@ -36,7 +36,7 @@ import {
   isPWA,
   isSafari,
 } from '../../util/useragent.js';
-import { DetailItem } from '../items.js';
+import { ButtonItem, DetailItem, LinkItem } from '../items.js';
 
 const ValuesSection: FunctionComponent<{
   title: TextKey;
@@ -59,26 +59,34 @@ const ValuesSection: FunctionComponent<{
   </List.Section>
 );
 
-const HierarchySection: FunctionComponent = () => (
+const PagesSection: FunctionComponent = () => (
   <List.Section>
     <List.Group>
-      <List.Item>
-        <List.Content>
-          <List.Title
-            render={
-              <button
-                type="button"
-                onClick={() => pushRoute(getHierarchyRoute())}
-              />
-            }
-          >
-            {t(($) => $.hierarchy)}
-          </List.Title>
-        </List.Content>
-        <List.Trailing>
-          <List.DrillIn />
-        </List.Trailing>
-      </List.Item>
+      <LinkItem
+        i18nKey="hierarchy"
+        route={getHierarchyRoute()}
+      />
+      <LinkItem
+        i18nKey="test"
+        route={TEST_ROUTE}
+      />
+    </List.Group>
+  </List.Section>
+);
+
+const NotificationSection: FunctionComponent = () => (
+  <List.Section>
+    <List.Group>
+      <ButtonItem
+        onClick={() =>
+          swProxy?.showNotification('test', { requireInteraction: true })
+        }
+      >
+        test notification
+      </ButtonItem>
+      <ButtonItem onClick={() => swProxy?.clearNotifications()}>
+        remove notifications
+      </ButtonItem>
     </List.Group>
   </List.Section>
 );
@@ -139,7 +147,8 @@ const getPaths = (stacks: readonly Stack[]) =>
 
 export const Diagnostics: FunctionComponent = () => (
   <List.Root>
-    <HierarchySection />
+    <PagesSection />
+    <NotificationSection />
     <ValuesSection
       title="app"
       values={{

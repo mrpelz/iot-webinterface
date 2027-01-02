@@ -472,6 +472,7 @@ export const en = {
   terrariumLedRed: 'Terrarium LED Red',
   terrariumLedTop: 'Terrarium LED Top',
   terrariumLedsOverride: 'Terrarium LEDs Override',
+  test: 'Test',
   testRoom: 'Test Room',
   textSize: 'Text Size',
   theme: 'Theme',

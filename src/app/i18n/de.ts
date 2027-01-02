@@ -474,6 +474,7 @@ export const de: Record<keyof typeof en, string> = {
   terrariumLedRed: 'Terrarium LED Rot',
   terrariumLedTop: 'Terrarium LED Oben',
   terrariumLedsOverride: 'Terrarium LEDs Übersteuern',
+  test: 'Test',
   testRoom: 'Testraum',
   textSize: 'Textgröße',
   theme: 'Theme',
