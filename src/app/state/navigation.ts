@@ -257,6 +257,33 @@ export const getDevicesRoom = (route: string): string | undefined => {
 };
 
 /**
+ * SETTINGS
+ */
+
+const SETTINGS = 'settings';
+
+const settingsPages = [
+  'accessibility',
+  'screensaver',
+  'streamOverlays',
+] as const;
+
+export type SettingsPage = (typeof settingsPages)[number];
+
+/** The route of those settings which have a page of their own. */
+export const getSettingsRoute = (page: SettingsPage): string =>
+  [SETTINGS, page].join('.');
+
+/** Which of these pages a route opens. */
+export const getSettingsPage = (route: string): SettingsPage | undefined => {
+  const [name, page] = route.split('.');
+
+  return name === SETTINGS
+    ? settingsPages.find((settingsPage) => settingsPage === page)
+    : undefined;
+};
+
+/**
  * LOGS
  */
 

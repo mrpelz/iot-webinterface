@@ -6,6 +6,7 @@ export const de: Record<keyof typeof en, string> = {
   absoluteTimes: 'Absolutes Zeitformat',
   absoluteTimesDescription:
     'Zeigt, wann etwas war, statt wie lange es her ist.',
+  accessibility: 'Bedienungshilfen',
   active: 'Aktiv',
   activity: 'Aktivität',
   add: 'Hinzufügen',
@@ -389,6 +390,7 @@ export const de: Record<keyof typeof en, string> = {
   stoneLamp: 'Steinlampe',
   stopTimer: 'Timer Stoppen',
   storageRoom: 'Abstellraum',
+  streamOverlays: 'Stream-Einblendungen',
   sunElevation: 'Sonne',
   sure: '{{share}} sicher',
   surveillance: 'Überwachung',

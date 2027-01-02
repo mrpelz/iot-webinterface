@@ -1,12 +1,12 @@
 import { List, Menu } from '@mrpelz/uikit-ish';
 import { FunctionComponent } from 'preact';
 
-import type { Flags } from '../../../common/types.js';
-import { Language, languages, TextKey } from '../../i18n/main.js';
+import { Language, languages } from '../../i18n/main.js';
 import { api } from '../../main.js';
 import {
   building$,
   buildings$,
+  getSettingsRoute,
   home$,
   homes$,
   rooms$,
@@ -14,43 +14,25 @@ import {
   setHomeName,
   staticPages,
 } from '../../state/navigation.js';
-import { textSizes } from '../../state/settings.js';
 import { themes } from '../../state/theme.js';
-import { language$ } from '../../state/translation.js';
+import { language$, t } from '../../state/translation.js';
 import { swProxy } from '../../sw.js';
 import { clear, flags$ } from '../../util/flags.js';
 import { baseUrl } from '../../util/path.js';
 import {
   ButtonItem,
+  LinkItem,
   Option,
   SelectItem,
-  SwitchItem,
   TextItem,
 } from '../items.js';
-
-const AUTO = 'auto';
-
-type BooleanFlag = {
-  [K in keyof Flags]: Flags[K] extends boolean ? K : never;
-}[keyof Flags];
-
-const FlagItem: FunctionComponent<{
-  flag: BooleanFlag;
-  i18nKey: TextKey;
-}> = ({ flag, i18nKey }) => (
-  <SwitchItem
-    i18nKey={i18nKey}
-    isOn={flags$[flag].value}
-    onChange={(isOn) => {
-      flags$[flag].value = isOn;
-    }}
-  />
-);
+import { AUTO, ChoiceItem, FlagItem } from './settings-items.js';
 
 const NavigationSection: FunctionComponent = () => {
   const homes = homes$.value ?? [];
   const buildings = buildings$.value ?? [];
   const rooms = rooms$.value ?? [];
+  const { value: inactivityTimeout } = flags$.inactivityTimeout;
 
   return (
     <List.Section>
@@ -108,69 +90,38 @@ const NavigationSection: FunctionComponent = () => {
           flag="hallwayStreamEnable"
           i18nKey="enableCameras"
         />
+        <TextItem
+          i18nKey="inactivityTimeout"
+          inputMode="numeric"
+          placeholder="0"
+          unit="s"
+          value={inactivityTimeout && inactivityTimeout / 1000}
+          onChange={(value) => {
+            const seconds = Number.parseInt(value, 10);
+            flags$.inactivityTimeout.value =
+              seconds > 0 ? Math.max(seconds, 10) * 1000 : null;
+          }}
+        />
       </List.Group>
     </List.Section>
   );
 };
 
-/** What is drawn on the pictures of the tracker. */
-const OverlaySection: FunctionComponent = () => (
+/** Those settings which have a page of their own. */
+const PagesSection: FunctionComponent = () => (
   <List.Section>
     <List.Group>
-      <FlagItem
-        flag="overlayPeople"
-        i18nKey="overlayPeople"
+      <LinkItem
+        i18nKey="streamOverlays"
+        route={getSettingsRoute('streamOverlays')}
       />
-      {flags$.overlayPeople.value ? (
-        <FlagItem
-          flag="overlayDetails"
-          i18nKey="overlayDetails"
-        />
-      ) : null}
-      <FlagItem
-        flag="overlayTrails"
-        i18nKey="overlayTrails"
-      />
-      <FlagItem
-        flag="overlayDoors"
-        i18nKey="overlayDoors"
-      />
-      <FlagItem
-        flag="overlayDevices"
-        i18nKey="overlayDevices"
-      />
-      <FlagItem
-        flag="overlayDetection"
-        i18nKey="overlayDetection"
+      <LinkItem
+        detail={t(($) => $[flags$.screensaverEnable.value ? 'on' : 'off'])}
+        i18nKey="screensaver"
+        route={getSettingsRoute('screensaver')}
       />
     </List.Group>
   </List.Section>
-);
-
-type TextFlag =
-  'contrast' | 'motionEffects' | 'textSize' | 'theme' | 'transparency';
-
-/** As the system has it, unless something else is chosen. */
-const ChoiceItem: FunctionComponent<{
-  choices: readonly TextKey[];
-  flag: TextFlag;
-}> = ({ choices, flag }) => (
-  <SelectItem
-    i18nKey={flag}
-    value={flags$[flag].value ?? AUTO}
-    onChange={(value) => {
-      flags$[flag].value = value === AUTO ? null : value;
-    }}
-  >
-    <Option value={AUTO} />
-    <Menu.Separator />
-    {choices.map((choice) => (
-      <Option
-        key={choice}
-        value={choice}
-      />
-    ))}
-  </SelectItem>
 );
 
 const AppearanceSection: FunctionComponent = () => (
@@ -180,29 +131,9 @@ const AppearanceSection: FunctionComponent = () => (
         choices={themes}
         flag="theme"
       />
-      <ChoiceItem
-        choices={textSizes}
-        flag="textSize"
-      />
-      <FlagItem
-        flag="boldText"
-        i18nKey="boldText"
-      />
-      <ChoiceItem
-        choices={['standard', 'increased']}
-        flag="contrast"
-      />
-      <ChoiceItem
-        choices={['full', 'reduced', 'solidHeaders']}
-        flag="transparency"
-      />
-      <ChoiceItem
-        choices={['full', 'reduced']}
-        flag="motionEffects"
-      />
-      <FlagItem
-        flag="differentiateWithoutColor"
-        i18nKey="differentiateWithoutColor"
+      <LinkItem
+        i18nKey="accessibility"
+        route={getSettingsRoute('accessibility')}
       />
     </List.Group>
   </List.Section>
@@ -258,39 +189,6 @@ const LanguageSection: FunctionComponent = () => {
           flag="absoluteTimes"
           i18nKey="absoluteTimes"
         />
-      </List.Group>
-    </List.Section>
-  );
-};
-
-const ScreensaverSection: FunctionComponent = () => {
-  const { value: inactivityTimeout } = flags$.inactivityTimeout;
-
-  return (
-    <List.Section>
-      <List.Group>
-        <TextItem
-          i18nKey="inactivityTimeout"
-          inputMode="numeric"
-          placeholder="0"
-          unit="s"
-          value={inactivityTimeout && inactivityTimeout / 1000}
-          onChange={(value) => {
-            const seconds = Number.parseInt(value, 10);
-            flags$.inactivityTimeout.value =
-              seconds > 0 ? Math.max(seconds, 10) * 1000 : null;
-          }}
-        />
-        <FlagItem
-          flag="screensaverEnable"
-          i18nKey="enableScreensaver"
-        />
-        {flags$.screensaverEnable.value ? (
-          <FlagItem
-            flag="screensaverRotateMap"
-            i18nKey="rotateMap"
-          />
-        ) : null}
       </List.Group>
     </List.Section>
   );
@@ -383,10 +281,9 @@ const ActionSections: FunctionComponent = () => (
 export const Settings: FunctionComponent = () => (
   <List.Root>
     <NavigationSection />
-    <OverlaySection />
+    <PagesSection />
     <AppearanceSection />
     <LanguageSection />
-    <ScreensaverSection />
     <DebugSection />
     <UpdateSection />
     <ActionSections />

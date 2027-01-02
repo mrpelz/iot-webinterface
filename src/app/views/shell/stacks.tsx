@@ -11,6 +11,7 @@ import {
   getDevicesRoom,
   getHierarchyPath,
   getLog,
+  getSettingsPage,
   isPage,
 } from '../../state/navigation.js';
 import { activeRoot$, popRoute, stacks$ } from '../../state/stacks.js';
@@ -30,6 +31,7 @@ import { Test } from '../pages/navigation-test.js';
 import { Quote } from '../pages/quote.js';
 import { Global, Room } from '../pages/room.js';
 import { Settings } from '../pages/settings.js';
+import { SettingsPage } from '../pages/settings-pages.js';
 import { Surveillance } from '../pages/surveillance.js';
 import { Screen } from './screen.js';
 
@@ -71,12 +73,13 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
 };
 
 // a route is either a page, a place in the hierarchy, a log with a source, the
-// devices of a room or the `$id` of an object
+// devices of a room, a part of the settings or the `$id` of an object
 const Route: FunctionComponent<{ route: string }> = ({ route }) => {
   const object = api.findObject(route);
   const hierarchyPath = getHierarchyPath(route);
   const log = getLog(route);
   const devicesRoom = getDevicesRoom(route);
+  const settingsPage = getSettingsPage(route);
 
   if (log) {
     return (
@@ -94,6 +97,14 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
     return (
       <Screen title={t(($) => $.devices)}>
         <Devices room={devicesRoom} />
+      </Screen>
+    );
+  }
+
+  if (settingsPage) {
+    return (
+      <Screen title={t(($) => $[settingsPage])}>
+        <SettingsPage page={settingsPage} />
       </Screen>
     );
   }

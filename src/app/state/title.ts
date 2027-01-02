@@ -8,6 +8,7 @@ import {
   getDevicesRoom,
   getHierarchyPath,
   getLog,
+  getSettingsPage,
   isPage,
   root$,
   shortenedPath,
@@ -91,6 +92,9 @@ export const title$ = computed(() => {
   if (log) return t(($) => $[log.page]);
 
   if (getDevicesRoom(route)) return t(($) => $.devices);
+
+  const settingsPage = getSettingsPage(route);
+  if (settingsPage) return t(($) => $[settingsPage]);
 
   if (getHierarchyPath(route)) {
     return t(($) => $.hierarchy);

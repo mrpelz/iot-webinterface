@@ -8,6 +8,7 @@ export const en = {
   absoluteTimes: 'Absolute Time Format',
   absoluteTimesDescription:
     'Shows when something happened, instead of how long ago.',
+  accessibility: 'Accessibility',
   active: 'Active',
   activity: 'Activity',
   add: 'Add',
@@ -388,6 +389,7 @@ export const en = {
   stoneLamp: 'Stone Lamp',
   stopTimer: 'Stop Timer',
   storageRoom: 'Storage Room',
+  streamOverlays: 'Stream Overlays',
   sunElevation: 'Sun',
   sure: '{{share}} sure',
   surveillance: 'Surveillance',
