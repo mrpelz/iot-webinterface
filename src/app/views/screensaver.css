@@ -34,24 +34,44 @@
 }
 
 .screensaver-grid {
+  --gap: 8px;
+
   /* as large as it can be, all of them being 16:9 */
-  --width: min(100cqw / var(--columns), 100cqh / var(--rows) * 16 / 9);
+  --width: min(
+    100cqw / var(--columns) - var(--gap),
+    (100cqh / var(--rows) - var(--gap)) * 16 / 9
+  );
 
   display: flex;
-  width: calc(var(--width) * var(--columns));
+
+  /* with a gap to spare, not to be wrapped too early */
+  width: calc((var(--width) + var(--gap)) * var(--columns));
   flex-wrap: wrap;
   justify-content: center;
+  gap: var(--gap);
 }
 
 .screensaver-tile {
-  /* not wrapped too early as it's rounded */
-  width: calc(var(--width) - 0.1px);
+  overflow: hidden;
+  width: var(--width);
+  border-radius: 24px;
   aspect-ratio: 16 / 9;
+  background: rgb(28 28 30);
 }
 
 .screensaver-tile .stream {
   width: 100%;
   height: 100%;
+  border-radius: 0;
+  background: none;
+}
+
+/* A stream chosen instead of a grid goes from edge to edge. */
+.screensaver-tiles[data-edgeless] > .screensaver-grid {
+  --gap: 0px;
+}
+
+.screensaver-tiles[data-edgeless] .screensaver-tile {
   border-radius: 0;
   background: none;
 }

@@ -1,12 +1,7 @@
 /* To be read from afar: all sizes depend on how large the tile is. */
 .screensaver-info {
   display: grid;
-  overflow: hidden;
-  height: calc(100% - 8px);
-  box-sizing: border-box;
-  border-radius: 24px;
-  margin: 4px;
-  background: rgb(28 28 30);
+  height: 100%;
   color: white;
   container-type: size;
 }

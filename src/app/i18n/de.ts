@@ -94,6 +94,8 @@ export const de: Record<keyof typeof en, string> = {
   connected: 'Verbunden',
   connection: 'Verbindung',
   content: 'Inhalt',
+  contentDescription:
+    '„Stream“ füllt den ganzen Bildschirm mit einem Stream. In einem „Raster“ haben alle Kacheln runde Ecken und einen Rand, auch eine einzelne.',
   contrast: 'Kontrast',
   controls: 'Steuert',
   cooling: 'Abkühlen',

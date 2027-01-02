@@ -96,6 +96,8 @@ export const en = {
   connected: 'Connected',
   connection: 'Connection',
   content: 'Content',
+  contentDescription:
+    '“Stream” fills the whole screen with one stream. In a “Grid”, all tiles have round corners and a margin, even a single one.',
   contrast: 'Contrast',
   controls: 'Controls',
   cooling: 'Cooling',

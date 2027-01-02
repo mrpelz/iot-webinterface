@@ -60,7 +60,9 @@ const TileGrid: FunctionComponent<{
   /** The clock is always the first one. */
   hasClock?: boolean;
   ids: readonly string[];
-}> = ({ hasClock = false, ids }) => {
+  /** For a stream chosen instead of a grid, it takes all of the screen. */
+  isEdgeless?: boolean;
+}> = ({ hasClock = false, ids, isEdgeless = false }) => {
   const { height, width } = screenSize$.value;
 
   const tiles = getTiles(ids);
@@ -70,7 +72,10 @@ const TileGrid: FunctionComponent<{
 
   return (
     <PassiveStreams.Provider value>
-      <div className="screensaver-tiles">
+      <div
+        className="screensaver-tiles"
+        data-edgeless={isEdgeless ? '' : undefined}
+      >
         <div
           className="screensaver-grid"
           style={`--columns: ${columns}; --rows: ${rows}`}
@@ -116,7 +121,12 @@ const Content: FunctionComponent = () => {
       );
     }
     case 'stream': {
-      return <TileGrid ids={[flags$.screensaverStream.value]} />;
+      return (
+        <TileGrid
+          isEdgeless
+          ids={[flags$.screensaverStream.value]}
+        />
+      );
     }
     default: {
       return <PassiveMap isRotating={isRotating} />;
