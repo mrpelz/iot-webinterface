@@ -229,7 +229,8 @@ const Devices: FunctionComponent<{ metadata: CameraMetadata }> = ({
           isOpen={typeof atRest === 'boolean' ? !atRest : undefined}
           polygon={polygon}
         >
-          {[device, state ?? 'unknown']
+          {/* a device with a single part may have the same name for both */}
+          {[...new Set([device, part]), state ?? 'unknown']
             .map((name) => getName(name))
             .join(' · ')}
         </Area>
