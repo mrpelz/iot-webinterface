@@ -13,8 +13,9 @@ export type OnMetadata = (time: number, text: string) => void;
 // changed: going on is at once, starting takes seconds.
 const LINGER_TIME = 15_000;
 
-// how long to wait after each try in a row without a picture
-const RETRY_TIMES = [500, 3000, 10_000];
+// How long to wait after each try in a row without a picture. As a phone wakes
+// up, it takes a moment until there is a network.
+const RETRY_TIMES = [500, 1000, 2000, 5000, 10_000];
 
 const CHECK_TIME = 500;
 

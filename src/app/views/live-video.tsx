@@ -13,10 +13,11 @@ import { logStream } from '../util/stream-log.js';
 import { KnownMetadata } from '../util/stream-metadata.js';
 
 type PlayerProps = {
+  /** Whether the browser doesn't allow it to be played, see `onRefused`. */
+  isRefused: boolean;
   isWanted: boolean;
   /** For what the tracker tells about the picture. */
   metadata$?: Signal<KnownMetadata | undefined>;
-  /** Whether the browser doesn't allow it to be played. */
   onRefused: (isRefused: boolean) => void;
   onResize: (video: HTMLVideoElement) => void;
   /** Gets the video which shows pictures, as long as it does. */
@@ -44,6 +45,7 @@ const HOLD_TIME = 3000;
 const WebRTCPlayer: FunctionComponent<
   PlayerProps & { media?: MediaStream; stream: LiveStream; url: string }
 > = ({
+  isRefused,
   isWanted,
   media,
   metadata$,
@@ -77,12 +79,12 @@ const WebRTCPlayer: FunctionComponent<
   useKeepsPlaying(ref, url, isWanted, onRefused);
 
   // Without a picture, neither the connection nor the video is trusted: both
-  // are replaced by new ones.
+  // are replaced by new ones. If it's refused, those wouldn't be allowed either.
   const time = stream.hasPicture$.value ? SHOW_TIME : FIRST_PICTURE_TIME;
 
   useEffect(() => {
     if (hasPictures) stream.setShown();
-    if (hasPictures || !isWanted || !media) return undefined;
+    if (hasPictures || isRefused || !isWanted || !media) return undefined;
 
     const timeout = setTimeout(() => {
       if (ref.current) logVideo(ref.current, url, 'NOT SHOWN');
@@ -90,7 +92,7 @@ const WebRTCPlayer: FunctionComponent<
     }, time);
 
     return () => clearTimeout(timeout);
-  }, [hasPictures, isWanted, media, stream, time, url]);
+  }, [hasPictures, isRefused, isWanted, media, stream, time, url]);
 
   return (
     <video
@@ -113,6 +115,7 @@ const HLSPlayer: FunctionComponent<
   }
 > = ({
   isNative,
+  isRefused,
   isWanted,
   metadata$,
   onFailed,
@@ -164,7 +167,7 @@ const HLSPlayer: FunctionComponent<
   useKeepsPlaying(ref, url, isWanted, onRefused);
 
   useEffect(() => {
-    if (hasPictures && !hasFailed) return undefined;
+    if ((hasPictures || isRefused) && !hasFailed) return undefined;
 
     const timeout = setTimeout(
       () => {
@@ -175,7 +178,7 @@ const HLSPlayer: FunctionComponent<
     );
 
     return () => clearTimeout(timeout);
-  }, [hasFailed, hasPictures, onFailed, url]);
+  }, [hasFailed, hasPictures, isRefused, onFailed, url]);
 
   return (
     <video
@@ -246,7 +249,7 @@ export const LiveVideo: FunctionComponent<
     src: string;
   }
 > = ({ isPictureInPicture, onShown, src, ...props }) => {
-  const { isWanted, metadata$ } = props;
+  const { isRefused, isWanted, metadata$ } = props;
   const { value: transport } = flags$.streamTransport;
 
   const hasMetadata = Boolean(metadata$);
@@ -261,7 +264,7 @@ export const LiveVideo: FunctionComponent<
 
   const isHeld = useHeld(isWanted, HOLD_TIME);
   const isLate = useIsLate(
-    isHeld && !webRTCVideo && transport === null,
+    isHeld && !isRefused && !webRTCVideo && transport === null,
     useMemo(
       () => () => logStream(src, 'no picture by WebRTC, trying HLS'),
       [src],

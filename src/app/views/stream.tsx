@@ -144,15 +144,13 @@ const Still: FunctionComponent<{
 };
 
 /** As long as there is no picture, which may be up to whoever looks at it. */
-const Waiting: FunctionComponent<{
-  isRefused: boolean;
-  onPlayClick: () => void;
-}> = ({ isRefused, onPlayClick }) => (
+const Waiting: FunctionComponent<{ isRefused: boolean }> = ({ isRefused }) => (
   <div className="stream-loading">
     {isRefused ? (
+      // any touch plays it, see `useKeepsPlaying`
       <Button.Root
+        disabled={false}
         variant="glass"
-        onClick={onPlayClick}
       >
         <Button.Label>{t(($) => $.touchToPlay)}</Button.Label>
       </Button.Root>
@@ -259,15 +257,6 @@ export const Stream: FunctionComponent<{
 
   useSubtitles(video, subtitles, isPictureInPicture);
 
-  // what a browser refuses at first, it allows by a touch
-  const playByTouch = () => {
-    for (const refused of screenRef.current?.querySelectorAll('video') ?? []) {
-      refused.play().catch(() => {
-        // it's still refused
-      });
-    }
-  };
-
   return (
     <figure
       className="stream"
@@ -290,6 +279,7 @@ export const Stream: FunctionComponent<{
         {src ? (
           <LiveVideo
             isPictureInPicture={isPictureInPicture}
+            isRefused={isRefused}
             isWanted={isRunning}
             metadata$={metadata$}
             src={src}
@@ -317,10 +307,7 @@ export const Stream: FunctionComponent<{
           />
         ) : null}
         {src && isRunning && !isPlaying ? (
-          <Waiting
-            isRefused={isRefused}
-            onPlayClick={playByTouch}
-          />
+          <Waiting isRefused={isRefused} />
         ) : null}
         {!isPassive && title && (isFullscreen ? areActionsShown : isPlaying) ? (
           <Actions
