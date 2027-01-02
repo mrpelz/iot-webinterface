@@ -20,7 +20,10 @@ import { installationId, instanceId } from '../../main.js';
 import { RECONNECT_NOTIFIER } from '../../reload.js';
 import { isFocused$ } from '../../state/focus.js';
 import { mountedStacks$ } from '../../state/mounted-stacks.js';
-import { getHierarchyRoute, TEST_ROUTE } from '../../state/navigation.js';
+import {
+  getDiagnosticsRoute,
+  getHierarchyRoute,
+} from '../../state/navigation.js';
 import { isScreensaverActive$ } from '../../state/screensaver.js';
 import { activeRoot$, Stack, stacks$ } from '../../state/stacks.js';
 import { theme$ } from '../../state/theme.js';
@@ -67,8 +70,12 @@ const PagesSection: FunctionComponent = () => (
         route={getHierarchyRoute()}
       />
       <LinkItem
+        i18nKey="streams"
+        route={getDiagnosticsRoute('streams')}
+      />
+      <LinkItem
         i18nKey="test"
-        route={TEST_ROUTE}
+        route={getDiagnosticsRoute('test')}
       />
     </List.Group>
   </List.Section>

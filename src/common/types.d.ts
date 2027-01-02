@@ -39,6 +39,7 @@ export type Flags = {
   screensaverRotateMap: boolean;
   screensaverStream: string;
   startPage: string | null;
+  streamTransport: string | null;
   textSize: string | null;
   theme: string | null;
   transparency: string | null;

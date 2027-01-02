@@ -10,11 +10,11 @@ import { api } from '../../main.js';
 import { mountedStacks$ } from '../../state/mounted-stacks.js';
 import {
   getDevicesRoom,
+  getDiagnosticsPage,
   getHierarchyPath,
   getLog,
   getSettingsPage,
   isPage,
-  TEST_ROUTE,
 } from '../../state/navigation.js';
 import { activeRoot$, popRoute } from '../../state/stacks.js';
 import { getName, t } from '../../state/translation.js';
@@ -34,6 +34,7 @@ import { Quote } from '../pages/quote.js';
 import { Global, Room } from '../pages/room.js';
 import { Settings } from '../pages/settings.js';
 import { SettingsPage } from '../pages/settings-pages.js';
+import { StreamDiagnostics } from '../pages/stream-diagnostics.js';
 import { Surveillance } from '../pages/surveillance.js';
 import { Screen } from './screen.js';
 
@@ -72,12 +73,13 @@ const Page: FunctionComponent<{ page: string }> = ({ page }) => {
 };
 
 // a route is either a page, a place in the hierarchy, a log with a source, the
-// devices of a room, a part of the settings, the test or the `$id` of an object
+// devices of a room, a part of the settings or of the diagnostics, or the `$id` of an object
 const Route: FunctionComponent<{ route: string }> = ({ route }) => {
   const object = api.findObject(route);
   const hierarchyPath = getHierarchyPath(route);
   const log = getLog(route);
   const devicesRoom = getDevicesRoom(route);
+  const diagnosticsPage = getDiagnosticsPage(route);
   const settingsPage = getSettingsPage(route);
 
   if (log) {
@@ -108,10 +110,10 @@ const Route: FunctionComponent<{ route: string }> = ({ route }) => {
     );
   }
 
-  if (route === TEST_ROUTE) {
+  if (diagnosticsPage) {
     return (
-      <Screen title={t(($) => $.test)}>
-        <Test />
+      <Screen title={t(($) => $[diagnosticsPage])}>
+        {diagnosticsPage === 'test' ? <Test /> : <StreamDiagnostics />}
       </Screen>
     );
   }

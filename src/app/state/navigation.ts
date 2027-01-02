@@ -291,8 +291,26 @@ export const getSettingsPage = (route: string): SettingsPage | undefined => {
  * DIAGNOSTICS
  */
 
-/** The route of the page to try out the navigation. */
-export const TEST_ROUTE = 'diagnostics.test';
+const DIAGNOSTICS = 'diagnostics';
+
+const diagnosticsPages = ['streams', 'test'] as const;
+
+export type DiagnosticsPage = (typeof diagnosticsPages)[number];
+
+/** The route of those diagnostics which have a page of their own. */
+export const getDiagnosticsRoute = (page: DiagnosticsPage): string =>
+  [DIAGNOSTICS, page].join('.');
+
+/** Which of these pages a route opens. */
+export const getDiagnosticsPage = (
+  route: string,
+): DiagnosticsPage | undefined => {
+  const [name, page] = route.split('.');
+
+  return name === DIAGNOSTICS
+    ? diagnosticsPages.find((diagnosticsPage) => diagnosticsPage === page)
+    : undefined;
+};
 
 /**
  * LOGS

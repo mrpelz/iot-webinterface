@@ -28,7 +28,12 @@ export const FlagItem: FunctionComponent<{
 );
 
 type TextFlag =
-  'contrast' | 'motionEffects' | 'textSize' | 'theme' | 'transparency';
+  | 'contrast'
+  | 'motionEffects'
+  | 'streamTransport'
+  | 'textSize'
+  | 'theme'
+  | 'transparency';
 
 /** As the system has it, unless something else is chosen. */
 export const ChoiceItem: FunctionComponent<{

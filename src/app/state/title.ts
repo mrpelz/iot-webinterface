@@ -7,13 +7,13 @@ import { isPWA } from '../util/useragent.js';
 import {
   building$,
   getDevicesRoom,
+  getDiagnosticsPage,
   getHierarchyPath,
   getLog,
   getSettingsPage,
   isPage,
   root$,
   shortenedPath,
-  TEST_ROUTE,
 } from './navigation.js';
 import { activeStack$ } from './stacks.js';
 import { getName, t } from './translation.js';
@@ -108,7 +108,8 @@ export const title$ = computed(() => {
   const settingsPage = getSettingsPage(route);
   if (settingsPage) return t(($) => $[settingsPage]);
 
-  if (route === TEST_ROUTE) return t(($) => $.test);
+  const diagnosticsPage = getDiagnosticsPage(route);
+  if (diagnosticsPage) return t(($) => $[diagnosticsPage]);
 
   if (getHierarchyPath(route)) {
     return t(($) => $.hierarchy);

@@ -31,6 +31,7 @@ const defaultFlags: Flags = {
   screensaverRotateMap: true,
   screensaverStream: 'camera.flur',
   startPage: null,
+  streamTransport: null,
   textSize: null,
   theme: null,
   transparency: null,
